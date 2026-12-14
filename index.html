@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>CRM Estovile</title>
+<style>
+:root {
+  color-scheme: light;
+  --page: #f9f9f9; --surface: #ffffff; --ink: #191919; --ink2: #666666; --grid: #e7e7e7; --axis: #c2c2c2;
+  --border: rgba(11,11,11,0.10); --good: #006c10; --bad: #b42324;
+  --s1: #257de0; --s2: #f47230; --s3: #00b894; --s4: #f2a600; --s5: #ee7fac; --s6: #008a17; --s7: #6a4ce2; --s8: #ec4647;
+  --q1: #cce3fd; --q2: #9dc8f7; --q3: #6aabf1; --q4: #338ced; --q5: #2370cd; --q6: #1757ac; --q7: #0e3d7e;
+  --muted: #efefef;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --page: #0b0b0b; --surface: #191919; --ink: #efefef; --ink2: #9c9c9c; --grid: #303030; --axis: #474747;
+    --border: rgba(255,255,255,0.10); --good: #53c556; --bad: #eb6263;
+    --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05; --s5: #e24d8b; --s6: #0aac23; --s7: #9887ef; --s8: #eb6263;
+    --q1: #0e3d7e; --q2: #0f4a96; --q3: #1757ac; --q4: #2370cd; --q5: #338ced; --q6: #6aabf1; --q7: #b6d5f8;
+    --muted: #383838;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+a { color: var(--s1); }
+.wrap { max-width: 1240px; margin: 0 auto; padding: 0 20px 60px; }
+header.top { position: sticky; top: 0; z-index: 5; background: var(--page); border-bottom: 1px solid var(--border); }
+header.top .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; padding-top: 14px; padding-bottom: 14px; }
+h1 { font-size: 18px; margin: 0; font-weight: 650; letter-spacing: .2px; }
+.sub { color: var(--ink2); font-size: 12.5px; }
+.seg { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--surface); margin-left: auto; }
+.seg button { border: 0; background: none; color: var(--ink2); padding: 7px 12px; font: inherit; font-size: 13px; cursor: pointer; }
+.seg button + button { border-left: 1px solid var(--border); }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--surface); }
+nav.toc { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12.5px; padding: 10px 0 0; }
+nav.toc a { color: var(--ink2); text-decoration: none; }
+nav.toc a:hover { color: var(--ink); }
+section { margin-top: 34px; }
+h2 { font-size: 16px; margin: 0 0 2px; font-weight: 650; }
+h2 .n { color: var(--ink2); font-weight: 500; margin-right: 6px; }
+h3 { font-size: 13.5px; margin: 0 0 2px; font-weight: 600; }
+.lead { color: var(--ink2); margin: 0 0 14px; max-width: 900px; }
+.grid { display: grid; gap: 14px; }
+.g2 { grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); }
+.g3 { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; min-width: 0; }
+.card .sub { margin-bottom: 10px; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(178px, 1fr)); gap: 12px; }
+.tile { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
+.tile .k { color: var(--ink2); font-size: 12.5px; display: flex; gap: 6px; align-items: center; }
+.tile .v { font-size: 26px; font-weight: 600; margin-top: 4px; letter-spacing: -.3px; }
+.tile .d { color: var(--ink2); font-size: 12px; margin-top: 2px; }
+.tile.hero { grid-column: span 2; }
+.tile.hero .v { font-size: 34px; }
+.i { display: inline-grid; place-items: center; width: 15px; height: 15px; border-radius: 50%; border: 1px solid var(--axis); font-size: 10px; color: var(--ink2); cursor: help; flex: none; }
+svg { display: block; overflow: visible; }
+svg text { fill: var(--ink2); font-size: 11.5px; font-family: inherit; }
+svg text.ink { fill: var(--ink); }
+svg text.num { font-variant-numeric: tabular-nums; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12.5px; color: var(--ink2); margin: 2px 0 8px; }
+.legend span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 3px; background: var(--c); margin-right: 6px; vertical-align: -1px; }
+.legend span.ln::before { height: 3px; border-radius: 2px; vertical-align: 3px; width: 14px; }
+details.dados { margin-top: 10px; font-size: 12.5px; }
+details.dados summary { color: var(--ink2); cursor: pointer; }
+table { border-collapse: collapse; width: 100%; font-size: 12.5px; }
+th, td { padding: 6px 8px; text-align: right; border-bottom: 1px solid var(--grid); white-space: nowrap; font-variant-numeric: tabular-nums; }
+th:first-child, td:first-child { text-align: left; }
+th { color: var(--ink2); font-weight: 600; position: sticky; top: 0; background: var(--surface); }
+th.sort { cursor: pointer; user-select: none; }
+th.sort:hover { color: var(--ink); }
+.scroll { overflow: auto; max-height: 520px; }
+td.quebra, th.quebra { white-space: normal; text-align: left; }
+.pill { display: inline-block; padding: 1px 8px; border-radius: 99px; background: var(--muted); font-size: 12px; }
+.aviso { background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--s4); border-radius: 8px; padding: 10px 14px; margin-top: 16px; font-size: 13px; }
+.aviso b { font-weight: 600; }
+#tip { position: fixed; pointer-events: none; z-index: 20; background: var(--ink); color: var(--surface); padding: 7px 10px; border-radius: 8px; font-size: 12.5px; line-height: 1.4; max-width: 300px; opacity: 0; transition: opacity .08s; white-space: pre-line; }
+.funil-row { display: grid; grid-template-columns: 150px 1fr 120px; align-items: center; gap: 12px; margin: 6px 0; }
+.funil-row .lbl { font-size: 13px; }
+.funil-row .bar { height: 30px; border-radius: 4px; min-width: 2px; }
+.funil-row .val { text-align: right; font-variant-numeric: tabular-nums; }
+.funil-row .val b { font-size: 15px; }
+.funil-step { margin-left: 162px; color: var(--ink2); font-size: 12px; }
+.stack { display: flex; height: 28px; gap: 2px; border-radius: 4px; overflow: hidden; margin: 8px 0 6px; }
+.stack div { height: 100%; }
+.map { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; max-width: 420px; }
+.map .uf { aspect-ratio: 1; border-radius: 6px; display: grid; place-items: center; font-size: 12px; font-weight: 600; cursor: default; }
+.mapscale { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--ink2); margin-top: 10px; }
+.mapscale i { width: 22px; height: 10px; border-radius: 2px; display: inline-block; }
+select { font: inherit; font-size: 13px; padding: 5px 8px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--ink); }
+.coh td { text-align: center; min-width: 44px; }
+.coh td:first-child, .coh td:nth-child(2) { text-align: left; }
+.up { color: var(--good); } .down { color: var(--bad); }
+/* tela de senha */
+#lock { min-height: 100vh; display: grid; place-items: center; padding: 20px; }
+#lock form { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 28px; width: 100%; max-width: 360px; }
+#lock input[type=password] { width: 100%; font: inherit; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--axis); background: var(--page); color: var(--ink); margin: 14px 0 10px; }
+#lock button { width: 100%; font: inherit; font-weight: 600; padding: 10px; border-radius: 8px; border: 0; background: var(--ink); color: var(--surface); cursor: pointer; margin-top: 12px; }
+#lock .erro { color: var(--bad); font-size: 13px; min-height: 18px; margin-top: 8px; }
+#app { display: none; }
+@media (max-width: 640px) { .tile.hero { grid-column: span 1; } .funil-row { grid-template-columns: 96px 1fr 90px; } .funil-step { margin-left: 108px; } .g2 { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div id="lock">
+  <form id="lockform" autocomplete="on">
+    <h1>CRM Estovile</h1>
+    <div class="sub">Dados criptografados. Digite a senha para abrir.</div>
+    <input type="text" name="username" value="estovile-crm" autocomplete="username" hidden>
+    <input id="pw" type="password" placeholder="Senha" autocomplete="current-password" required autofocus>
+    <label class="sub"><input id="lembrar" type="checkbox"> Lembrar neste aparelho</label>
+    <button type="submit" id="abrir">Abrir</button>
+    <div class="erro" id="erro"></div>
+  </form>
+</div>
+
+<div id="app">
+  <header class="top"><div class="wrap">
+    <div>
+      <h1>CRM Estovile</h1>
+      <div class="sub" id="meta"></div>
+    </div>
+    <div class="seg" role="group" aria-label="Período" id="periodos"></div>
+    <nav class="toc" style="flex-basis:100%">
+      <a href="#s-funil">1. Funil</a><a href="#s-kpis">2. Clientes e receita</a><a href="#s-cashback">3. Cashback</a>
+      <a href="#s-evolucao">4. Evolução</a><a href="#s-estados">5. Estados</a><a href="#s-canais">6. Canais e aquisição</a>
+      <a href="#s-retencao">7. Retenção</a><a href="#s-saude">8. Saúde da base</a><a href="#s-glossario">Como ler</a>
+      <a href="#" id="sair" style="margin-left:auto">Sair</a>
+    </nav>
+  </div></header>
+
+  <main class="wrap">
+    <div id="avisos"></div>
+
+    <section id="s-funil">
+      <h2><span class="n">1</span>Funil da base</h2>
+      <p class="lead" id="funil-lead"></p>
+      <div class="grid g2">
+        <div class="card"><h3>Do lead à cliente fiel</h3><div class="sub">% sobre os leads do período · seta = conversão de uma etapa para a próxima</div><div id="funil"></div></div>
+        <div class="card"><h3>Quem ainda não comprou</h3><div class="sub" id="naocomprou-sub"></div><div id="naocomprou"></div>
+          <h3 style="margin-top:18px">Por onde a pessoa entrou na base</h3><div class="sub">1ª compra ou 1º cadastro</div><div id="origem"></div></div>
+      </div>
+    </section>
+
+    <section id="s-kpis">
+      <h2><span class="n">2</span>Clientes e receita no período</h2>
+      <p class="lead">Quem comprou no período (todas as fontes juntas, cada pessoa contada uma vez).</p>
+      <div class="tiles" id="kpis"></div>
+    </section>
+
+    <section id="s-cashback">
+      <h2><span class="n">3</span>Cashback</h2>
+      <p class="lead">Cashback usado no checkout do site (crédito de carteira Yampi registrado no pedido). Só dá para usar a partir da 2ª compra, por isso a base certa de comparação são as clientes que recompraram no site.</p>
+      <div class="tiles" id="cb-tiles"></div>
+      <div class="grid g2" style="margin-top:14px">
+        <div class="card"><h3>Tempo até usar o cashback</h3><div class="sub">Dias entre a compra anterior (que gerou o cashback) e a compra em que ele foi usado</div><div id="cb-dias"></div></div>
+        <div class="card"><h3>Pedidos com cashback por mês</h3><div class="sub">Todo o histórico</div><div id="cb-mes"></div></div>
+      </div>
+    </section>
+
+    <section id="s-evolucao">
+      <h2><span class="n">4</span>Evolução mês a mês</h2>
+      <p class="lead" id="evol-lead"></p>
+      <div class="grid g2">
+        <div class="card"><h3>Receita: 1ª compra × recompra</h3><div class="sub">R$ por mês</div><div id="ev-receita"></div></div>
+        <div class="card"><h3>Leads novos e clientes novas</h3><div class="sub">Pessoas por mês</div><div id="ev-leads"></div></div>
+        <div class="card"><h3>Ticket médio (AOV)</h3><div class="sub">R$ por pedido</div><div id="ev-aov"></div></div>
+        <div class="card"><h3>Receita por canal</h3><div class="sub">R$ por mês</div><div id="ev-canal"></div></div>
+      </div>
+    </section>
+
+    <section id="s-estados">
+      <h2><span class="n">5</span>Por estado</h2>
+      <p class="lead">Onde estão as clientes, quanto valem e onde a conversão e a recompra são melhores. UF = do último pedido entregue, ou do cadastro.</p>
+      <div class="grid g2">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+            <h3>Mapa</h3>
+            <select id="map-metric" aria-label="Métrica do mapa"></select>
+          </div>
+          <div class="sub" id="map-sub"></div>
+          <div class="map" id="map"></div>
+          <div class="mapscale" id="map-scale"></div>
+        </div>
+        <div class="card"><h3>Ranking</h3><div class="sub" id="rank-sub"></div><div id="rank"></div></div>
+      </div>
+      <div class="card" style="margin-top:14px"><h3>Tabela por estado</h3><div class="sub">Clique no título da coluna para ordenar</div><div class="scroll" id="tab-estados"></div></div>
+    </section>
+
+    <section id="s-canais">
+      <h2><span class="n">6</span>Canais e aquisição</h2>
+      <p class="lead">Onde a receita acontece e o que traz cliente nova.</p>
+      <div class="grid g2">
+        <div class="card"><h3>Receita por canal</h3><div class="sub">no período</div><div id="canais"></div></div>
+        <div class="card"><h3>Origem da 1ª compra (UTM)</h3><div class="sub">Clientes novas do período · "Fora do site" = venda direta, Nuvemshop, TikTok</div><div id="utm"></div></div>
+      </div>
+      <div class="card" style="margin-top:14px"><h3>Cupons e influenciadoras</h3><div class="sub" id="cupons-sub"></div><div class="scroll" id="cupons"></div></div>
+    </section>
+
+    <section id="s-retencao">
+      <h2><span class="n">7</span>Retenção e segmentos</h2>
+      <p class="lead">Foto de hoje, todo o histórico (não muda com o filtro de período).</p>
+      <div class="tiles" id="ret-tiles"></div>
+      <div class="grid g2" style="margin-top:14px">
+        <div class="card"><h3>Recompra em até N dias</h3><div class="sub">% que fez a 2ª compra até N dias depois da 1ª (só quem comprou há pelo menos N dias)</div><div id="janelas"></div></div>
+        <div class="card"><h3>Clientes por nº de compras</h3><div class="sub">Todo o histórico</div><div id="freq"></div></div>
+      </div>
+      <div class="card" style="margin-top:14px"><h3>Segmentos (RFM simplificado) e o que fazer com cada um</h3><div class="sub">Recência da última compra × nº de compras</div><div class="scroll" id="rfm"></div></div>
+      <div class="card" style="margin-top:14px"><h3>Coortes: % que voltou a comprar</h3><div class="sub">Linha = mês da 1ª compra · coluna = meses depois · acumulado</div><div class="scroll" id="coortes"></div></div>
+    </section>
+
+    <section id="s-saude">
+      <h2><span class="n">8</span>Saúde da base</h2>
+      <p class="lead">O quanto dá para trabalhar a base: quem tem contato, documento, estado, aniversário e permissão de marketing.</p>
+      <div class="grid g2">
+        <div class="card"><h3>Dados preenchidos</h3><div class="sub" id="saude-sub"></div><div id="saude"></div></div>
+        <div class="card"><h3>Fontes desta atualização</h3><div id="fontes"></div></div>
+      </div>
+    </section>
+
+    <section id="s-glossario">
+      <h2>Como ler</h2>
+      <div class="card"><table><tbody id="glossario"></tbody></table></div>
+    </section>
+  </main>
+</div>
+<div id="tip" role="tooltip"></div>
+
+<script>
+"use strict";
+// ---------------- descriptografia (AES-GCM, chave PBKDF2-SHA256) ----------------
+const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+async function abrir(pw) {
+  const r = await fetch("data.enc.json", { cache: "no-store" });
+  if (!r.ok) throw new Error("Não achei os dados (data.enc.json).");
+  const e = await r.json();
+  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveKey"]);
+  const key = await crypto.subtle.deriveKey({ name: "PBKDF2", salt: b64(e.sal), iterations: e.iter, hash: "SHA-256" },
+    base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+  const txt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(e.iv) }, key, b64(e.dados));
+  return JSON.parse(new TextDecoder().decode(txt));
+}
+const LS = "estovile-crm-pw";
+document.getElementById("lockform").addEventListener("submit", async ev => {
+  ev.preventDefault();
+  const pw = document.getElementById("pw").value, err = document.getElementById("erro");
+  err.textContent = ""; document.getElementById("abrir").textContent = "Abrindo…";
+  try {
+    const d = await abrir(pw);
+    if (document.getElementById("lembrar").checked) localStorage.setItem(LS, pw);
+    iniciar(d);
+  } catch (x) {
+    err.textContent = x.name === "OperationError" ? "Senha errada." : (x.message || "Erro ao abrir.");
+  }
+  document.getElementById("abrir").textContent = "Abrir";
+});
+document.getElementById("sair").addEventListener("click", ev => { ev.preventDefault(); localStorage.removeItem(LS); location.reload(); });
+(async () => { const pw = localStorage.getItem(LS); if (pw) { try { iniciar(await abrir(pw)); } catch { localStorage.removeItem(LS); } } })();
+
+// ---------------- formatação ----------------
+const nf0 = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 0 });
+const nf1 = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 1 });
+const brl = v => v == null ? "—" : "R$ " + new Intl.NumberFormat("pt-BR", { minimumFractionDigits: v >= 1000 ? 0 : 2, maximumFractionDigits: v >= 1000 ? 0 : 2 }).format(v);
+const brlK = v => v == null ? "—" : Math.abs(v) >= 1e6 ? "R$ " + nf1.format(v / 1e6) + " mi" : Math.abs(v) >= 1e3 ? "R$ " + nf0.format(v / 1e3) + " mil" : "R$ " + nf0.format(v);
+const n0 = v => v == null ? "—" : nf0.format(v);
+const pct = (v, c = 1) => v == null ? "—" : new Intl.NumberFormat("pt-BR", { style: "percent", maximumFractionDigits: c }).format(v);
+const dias = v => v == null ? "—" : nf1.format(v) + (v === 1 ? " dia" : " dias");
+const MES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
+const mesLbl = m => { const [a, b] = m.split("-"); return MES[+b - 1] + "/" + a.slice(2); };
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const $ = id => document.getElementById(id);
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+
+// ---------------- tooltip único ----------------
+const tip = $("tip");
+document.addEventListener("mousemove", e => {
+  const t = e.target.closest && e.target.closest("[data-tip]");
+  if (!t) { tip.style.opacity = 0; return; }
+  tip.textContent = t.getAttribute("data-tip");
+  const w = tip.offsetWidth, h = tip.offsetHeight;
+  tip.style.left = Math.min(e.clientX + 14, innerWidth - w - 8) + "px";
+  tip.style.top = (e.clientY + h + 20 > innerHeight ? e.clientY - h - 10 : e.clientY + 14) + "px";
+  tip.style.opacity = 1;
+});
+
+// ---------------- componentes ----------------
+function tabelaHTML(cols, rows, opts = {}) {
+  const head = cols.map((c, i) => `<th class="${opts.sort ? "sort" : ""} ${c.cls || ""}" data-i="${i}">${esc(c.t)}</th>`).join("");
+  const body = rows.map(r => "<tr>" + cols.map(c => `<td class="${c.cls || ""}">${c.f ? c.f(r[c.k], r) : esc(r[c.k])}</td>`).join("") + "</tr>").join("");
+  return `<table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
+}
+function dadosHTML(cols, rows) { return `<details class="dados"><summary>Ver dados</summary><div class="scroll">${tabelaHTML(cols, rows)}</div></details>`; }
+function tabelaOrdenavel(el, cols, rows, chave, desc = true) {
+  let k = chave, d = desc;
+  const draw = () => {
+    const rs = [...rows].sort((a, b) => { const x = a[k], y = b[k]; if (x == null) return 1; if (y == null) return -1; return (typeof x === "string" ? x.localeCompare(y) : x - y) * (d ? -1 : 1); });
+    el.innerHTML = tabelaHTML(cols, rs, { sort: true });
+    el.querySelectorAll("th").forEach(th => th.addEventListener("click", () => { const nk = cols[+th.dataset.i].k; if (nk === k) d = !d; else { k = nk; d = true; } draw(); }));
+  };
+  draw();
+}
+
+// barras horizontais (uma série = uma cor)
+function barrasH(el, rows, { fmt = n0, cor = "var(--s1)", tipf, labelW = 150, max } = {}) {
+  if (!rows.length) { el.innerHTML = `<div class="sub">Sem dados no período.</div>`; return; }
+  const W = Math.max(el.clientWidth || 420, 280), bh = 18, gap = 10, valW = 90;
+  const m = max ?? Math.max(...rows.map(r => r.v), 1);
+  const pw = W - labelW - valW;
+  const H = rows.length * (bh + gap);
+  let s = `<svg width="${W}" height="${H}" role="img">`;
+  rows.forEach((r, i) => {
+    const y = i * (bh + gap), w = Math.max(r.v > 0 ? 3 : 0, (r.v / m) * pw);
+    const t = tipf ? tipf(r) : `${r.l}: ${fmt(r.v)}`;
+    s += `<g data-tip="${esc(t)}"><rect x="0" y="${y - 4}" width="${W}" height="${bh + 8}" fill="transparent"/>`
+      + `<text x="0" y="${y + bh / 2 + 4}" class="ink">${esc(r.l.length > 24 ? r.l.slice(0, 23) + "…" : r.l)}</text>`
+      + `<path d="${barPath(labelW, y, w, bh)}" fill="${r.c || cor}"/>`
+      + `<text x="${labelW + w + 6}" y="${y + bh / 2 + 4}" class="num ink">${esc(fmt(r.v))}${r.extra ? `<tspan fill="var(--ink2)"> ${esc(r.extra)}</tspan>` : ""}</text></g>`;
+  });
+  el.innerHTML = s + "</svg>";
+}
+function barPath(x, y, w, h) { const r = Math.min(4, w / 2, h / 2); return `M${x},${y} h${w - r} a${r},${r} 0 0 1 ${r},${r} v${h - 2 * r} a${r},${r} 0 0 1 -${r},${r} h-${w - r} z`; }
+function colPath(x, y0, w, h) { if (h <= 0) return ""; const r = Math.min(4, w / 2, h); return `M${x},${y0} v-${h - r} a${r},${r} 0 0 1 ${r},-${r} h${w - 2 * r} a${r},${r} 0 0 1 ${r},${r} v${h - r} z`; }
+
+function ticks(max, n = 4) {
+  if (max <= 0) return [0];
+  const raw = max / n, p = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / p;
+  const step = (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * p;
+  const out = []; for (let v = 0; v <= max + step * 0.001; v += step) out.push(v);
+  if (out[out.length - 1] < max) out.push(out[out.length - 1] + step);
+  return out;
+}
+
+// colunas (empilhadas ou não) por mês
+function colunas(el, labels, series, { fmt = n0, fmtAxis = fmt, H = 220 } = {}) {
+  const W = Math.max(el.clientWidth || 500, 300), L = 58, B = 26, T = 8;
+  const tot = labels.map((_, i) => series.reduce((a, s) => a + (s.v[i] || 0), 0));
+  const tk = ticks(Math.max(...tot, 1)), top = tk[tk.length - 1];
+  const pw = W - L - 4, ph = H - B - T, step = pw / labels.length, bw = Math.max(3, Math.min(34, step - 2));
+  const y = v => T + ph - (v / top) * ph;
+  let s = `<svg width="${W}" height="${H}" role="img">`;
+  tk.forEach(t => s += `<line x1="${L}" x2="${W}" y1="${y(t)}" y2="${y(t)}" stroke="var(--grid)"/><text x="${L - 6}" y="${y(t) + 4}" text-anchor="end" class="num">${esc(fmtAxis(t))}</text>`);
+  const every = Math.ceil(labels.length / Math.floor(pw / 44));
+  labels.forEach((lb, i) => {
+    const x = L + i * step + (step - bw) / 2;
+    let acc = 0;
+    const tipTxt = mesLbl(lb) + "\n" + series.map(se => `${se.n}: ${fmt(se.v[i] || 0)}`).join("\n") + (series.length > 1 ? `\nTotal: ${fmt(tot[i])}` : "");
+    s += `<g data-tip="${esc(tipTxt)}"><rect x="${L + i * step}" y="${T}" width="${step}" height="${ph}" fill="transparent"/>`;
+    series.forEach((se, si) => {
+      const v = se.v[i] || 0, h = (v / top) * ph;
+      if (h <= 0) return;
+      const y0 = y(acc), isTop = series.slice(si + 1).every(o => !(o.v[i] > 0));
+      const hh = si > 0 && acc > 0 ? Math.max(0, h - 2) : h; // 2px de respiro entre segmentos
+      s += isTop ? `<path d="${colPath(x, y0 - (h - hh), bw, hh)}" fill="${se.c}"/>` : `<rect x="${x}" y="${y0 - h}" width="${bw}" height="${hh}" fill="${se.c}"/>`;
+      acc += v;
+    });
+    s += `</g>`;
+    if (i % every === 0) s += `<text x="${L + i * step + step / 2}" y="${H - 8}" text-anchor="middle">${mesLbl(lb)}</text>`;
+  });
+  s += `<line x1="${L}" x2="${W}" y1="${y(0)}" y2="${y(0)}" stroke="var(--axis)"/>`;
+  el.innerHTML = (series.length > 1 ? `<div class="legend">${series.map(se => `<span style="--c:${se.c}">${esc(se.n)}</span>`).join("")}</div>` : "") + s + "</svg>";
+}
+
+// linhas com cruz de leitura
+function linhas(el, labels, series, { fmt = n0, H = 220 } = {}) {
+  const W = Math.max(el.clientWidth || 500, 300), L = 58, B = 26, T = 10, R = 10;
+  const all = series.flatMap(s => s.v.filter(v => v != null));
+  const tk = ticks(Math.max(...all, 1)), top = tk[tk.length - 1];
+  const pw = W - L - R, ph = H - B - T, n = labels.length;
+  const x = i => L + (n === 1 ? pw / 2 : (i / (n - 1)) * pw), y = v => T + ph - (v / top) * ph;
+  let s = `<svg width="${W}" height="${H}" role="img">`;
+  tk.forEach(t => s += `<line x1="${L}" x2="${W - R}" y1="${y(t)}" y2="${y(t)}" stroke="var(--grid)"/><text x="${L - 6}" y="${y(t) + 4}" text-anchor="end" class="num">${esc(fmt(t))}</text>`);
+  s += `<line x1="${L}" x2="${W - R}" y1="${y(0)}" y2="${y(0)}" stroke="var(--axis)"/>`;
+  const every = Math.ceil(n / Math.floor(pw / 44));
+  labels.forEach((lb, i) => { if (i % every === 0) s += `<text x="${x(i)}" y="${H - 8}" text-anchor="middle">${mesLbl(lb)}</text>`; });
+  series.forEach(se => {
+    let d = "", pen = false;
+    se.v.forEach((v, i) => { if (v == null) { pen = false; return; } d += (pen ? "L" : "M") + x(i) + "," + y(v); pen = true; });
+    s += `<path d="${d}" fill="none" stroke="${se.c}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+    const li = se.v.map((v, i) => v == null ? -1 : i).filter(i => i >= 0).pop();
+    if (li != null) s += `<circle cx="${x(li)}" cy="${y(se.v[li])}" r="4" fill="${se.c}" stroke="var(--surface)" stroke-width="2"/>`;
+  });
+  s += `<line id="xh" x1="0" x2="0" y1="${T}" y2="${T + ph}" stroke="var(--axis)" opacity="0"/><g id="xd"></g>`;
+  s += `<rect class="hit" x="${L}" y="${T}" width="${pw}" height="${ph}" fill="transparent"/>`;
+  el.innerHTML = (series.length > 1 ? `<div class="legend">${series.map(se => `<span class="ln" style="--c:${se.c}">${esc(se.n)}</span>`).join("")}</div>` : "") + s + "</svg>";
+  const svg = el.querySelector("svg"), hit = svg.querySelector(".hit"), xh = svg.querySelector("#xh"), xd = svg.querySelector("#xd");
+  const hide = () => { xh.setAttribute("opacity", 0); xd.innerHTML = ""; tip.style.opacity = 0; hit.removeAttribute("data-tip"); };
+  hit.addEventListener("mousemove", e => {
+    const bx = svg.getBoundingClientRect(), mx = e.clientX - bx.left;
+    const i = Math.max(0, Math.min(n - 1, Math.round(((mx - L) / pw) * (n - 1))));
+    xh.setAttribute("x1", x(i)); xh.setAttribute("x2", x(i)); xh.setAttribute("opacity", 1);
+    xd.innerHTML = series.map(se => se.v[i] == null ? "" : `<circle cx="${x(i)}" cy="${y(se.v[i])}" r="4" fill="${se.c}" stroke="var(--surface)" stroke-width="2"/>`).join("");
+    hit.setAttribute("data-tip", mesLbl(labels[i]) + "\n" + series.map(se => `${se.n}: ${fmt(se.v[i])}`).join("\n"));
+  });
+  hit.addEventListener("mouseleave", hide);
+}
+
+function tile(k, v, d, info, hero) {
+  return `<div class="tile${hero ? " hero" : ""}"><div class="k">${esc(k)}${info ? ` <span class="i" data-tip="${esc(info)}" tabindex="0" aria-label="${esc(info)}">i</span>` : ""}</div><div class="v">${v}</div>${d ? `<div class="d">${d}</div>` : ""}</div>`;
+}
+
+// ---------------- dados e estado ----------------
+let D, P, PK = "tudo";
+const ORDEM = ["tudo", "ano", "12m", "90d", "30d"];
+const COR_CANAL = { "Site (Shopify)": "var(--s1)", "Venda direta (Bling)": "var(--s2)", "Site antigo (Nuvemshop)": "var(--s3)", "TikTok Shop": "var(--s4)" };
+const corCanal = c => COR_CANAL[c] || "var(--s7)";
+const COR_STATUS = { "Carrinho abandonado": "var(--s2)", "Newsletter sem compra": "var(--s3)", "Cadastro sem compra": "var(--s1)", "Contato de outros canais": "var(--s7)" };
+
+function iniciar(d) {
+  D = d;
+  $("lock").style.display = "none"; $("app").style.display = "block";
+  $("meta").textContent = `Atualizado em ${d.gerado_em} · Shopify + Bling` + (d.fontes.yampi ? " + Yampi" : "") + " · só números agregados";
+  $("periodos").innerHTML = ORDEM.map(k => `<button data-k="${k}" aria-pressed="${k === PK}">${esc(d.periodos[k].label)}</button>`).join("");
+  $("periodos").querySelectorAll("button").forEach(b => b.addEventListener("click", () => { PK = b.dataset.k; $("periodos").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); render(); }));
+  $("avisos").innerHTML = (d.avisos || []).map(a => `<div class="aviso"><b>Atenção:</b> ${esc(a)}</div>`).join("");
+  $("map-metric").innerHTML = MAPM.map((m, i) => `<option value="${i}">${esc(m.t)}</option>`).join("");
+  $("map-metric").addEventListener("change", renderEstados);
+  renderFixos();
+  render();
+  let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { renderFixos(); render(); }, 150); });
+}
+
+function render() {
+  P = D.periodos[PK];
+  renderFunil(); renderKpis(); renderCashback(); renderEvolucao(); renderEstados(); renderCanais();
+}
+
+// 1. funil
+function renderFunil() {
+  const f = P.funil, L = f.leads || 1;
+  const ini = P.ini ? new Date(P.ini + "T12:00").toLocaleDateString("pt-BR") : null;
+  $("funil-lead").textContent = (ini ? `Pessoas cujo 1º contato com a Estovile (cadastro, carrinho ou compra) foi de ${ini} até hoje` : "Todas as pessoas que já entraram na base, em qualquer fonte")
+    + ` e quantas delas já compraram. A mesma pessoa em Shopify, Bling e Yampi conta uma vez só (une por CPF, e-mail e telefone).`;
+  const etapas = [["Leads", f.leads, "var(--q3)"], ["Clientes (1+ compra)", f.clientes, "var(--q4)"], ["Recompraram (2+)", f.recorrentes, "var(--q5)"], ["Fiéis (3+)", f.fieis, "var(--q6)"]];
+  let h = "";
+  etapas.forEach(([n, v, c], i) => {
+    if (i > 0) h += `<div class="funil-step">↓ ${pct(etapas[i - 1][1] ? v / etapas[i - 1][1] : null)} de "${etapas[i - 1][0].split(" (")[0]}"</div>`;
+    h += `<div class="funil-row" data-tip="${esc(`${n}: ${n0(v)} (${pct(v / L)} dos leads)`)}"><div class="lbl">${esc(n)}</div><div><div class="bar" style="width:${Math.max(0.5, (v / L) * 100)}%;background:${c}"></div></div><div class="val"><b>${n0(v)}</b> <span class="sub">${pct(v / L)}</span></div></div>`;
+  });
+  $("funil").innerHTML = h;
+  const nc = Object.entries(f.status).filter(([k]) => k !== "Cliente"), tnc = nc.reduce((a, [, v]) => a + v, 0);
+  $("naocomprou-sub").textContent = `${n0(tnc)} pessoas (${pct(tnc / L)} dos leads) · segmentos da base sem compra`;
+  $("naocomprou").innerHTML = tnc ? `<div class="stack">${nc.filter(([, v]) => v).map(([k, v]) => `<div style="flex:${v};background:${COR_STATUS[k]}" data-tip="${esc(`${k}: ${n0(v)} (${pct(v / tnc)})`)}"></div>`).join("")}</div>`
+    + `<div class="legend">${nc.map(([k, v]) => `<span style="--c:${COR_STATUS[k]}">${esc(k)} <b style="color:var(--ink)">${n0(v)}</b></span>`).join("")}</div>` : `<div class="sub">Todos os leads do período já compraram.</div>`;
+  barrasH($("origem"), f.origem.map(([l, v]) => ({ l, v, c: corCanal(l) })), { tipf: r => `${r.l}: ${n0(r.v)} (${pct(r.v / L)})`, labelW: 170 });
+}
+
+// 2. KPIs
+function renderKpis() {
+  const k = P.kpis, f = P.funil;
+  $("kpis").innerHTML = [
+    tile("Receita", brl(k.receita), `${n0(k.pedidos)} pedidos`, "Soma dos pedidos válidos (pagos, não cancelados; reembolsos já descontados na Shopify). Bling: pedidos de venda diretos, Nuvemshop e TikTok. Pedidos Shopify que também estão no Bling contam uma vez só.", true),
+    tile("Clientes que compraram", n0(k.clientes_ativos), `${n0(k.clientes_novos)} novas · ${n0(k.clientes_recompra)} recompraram`, "Pessoas únicas com pelo menos 1 pedido no período."),
+    tile("Ticket médio (AOV)", brl(k.aov), `1ª compra ${brl(k.aov_primeira)} · recompra ${brl(k.aov_recompra)}`, "Receita ÷ pedidos."),
+    tile("Conversão de leads", pct(f.leads ? f.clientes / f.leads : null), `${n0(f.clientes)} de ${n0(f.leads)} leads`, "Dos leads que entraram no período, quantos já fizeram pelo menos 1 compra."),
+    tile("Receita de recompra", pct(k.pct_receita_recompra), brl(k.receita * (k.pct_receita_recompra || 0)), "Parte da receita que veio de pedidos que não são a 1ª compra da cliente."),
+    tile("Pedidos por cliente", nf1.format(k.pedidos_por_cliente || 0), "no período"),
+    tile("Receita por cliente", brl(k.receita_por_cliente), "no período"),
+    tile("Tempo até a 2ª compra", dias(k.dias_ate_2a_compra_mediana), `mediana · ${n0(k.n_2a_compra)} clientes`, "Para quem fez a 2ª compra no período: dias entre a 1ª e a 2ª compra (mediana)."),
+  ].join("");
+}
+
+// 3. cashback
+function renderCashback() {
+  const c = P.cashback;
+  $("cb-tiles").innerHTML = [
+    tile("% das clientes do site que usaram", pct(c.pct_clientes_site), `${n0(c.clientes)} clientes`, "Clientes que usaram cashback no período ÷ clientes que compraram no site no período.", true),
+    tile("% das que recompraram no site", pct(c.pct_clientes_recompra_site), "base certa: só dá para usar na 2ª compra+", "Clientes que usaram cashback ÷ clientes com uma compra que não era a 1ª, no site, no período."),
+    tile("Tempo até usar", dias(c.dias_mediana), `mediana · média ${dias(c.dias_media)}`, "Dias entre a compra anterior da cliente e a compra em que usou o cashback."),
+    tile("Pedidos com cashback", n0(c.pedidos), `${pct(c.pct_pedidos_recompra_site)} das recompras do site`),
+    tile("Cashback usado", brl(c.valor_usado), `médio ${brl(c.cashback_medio)} por pedido`),
+    tile("Receita com cashback", brl(c.receita_pedidos), `AOV ${brl(c.aov_com)} vs ${brl(c.aov_recompra_sem)} sem (recompras do site)`),
+  ].join("");
+  const tot = c.faixas.reduce((a, [, v]) => a + v, 0);
+  barrasH($("cb-dias"), c.faixas.map(([l, v]) => ({ l: l + " dias", v, extra: tot ? pct(v / tot, 0) : "" })), { labelW: 100 });
+  $("cb-dias").insertAdjacentHTML("beforeend", dadosHTML([{ t: "Faixa", k: 0 }, { t: "Pedidos", k: 1, f: n0 }], c.faixas));
+}
+
+// 4. evolução
+function mesesPeriodo() {
+  const ini = P.ini ? P.ini.slice(0, 7) : null;
+  const ms = D.mensal.filter(m => !ini || m.mes >= ini);
+  return ms.length >= 3 ? ms : D.mensal.slice(-3);
+}
+function renderEvolucao() {
+  const ms = mesesPeriodo(), lb = ms.map(m => m.mes);
+  $("evol-lead").textContent = P.ini ? `Meses de ${mesLbl(lb[0])} a ${mesLbl(lb[lb.length - 1])} (mês atual ainda incompleto).` : "Todo o histórico (mês atual ainda incompleto). Antes de 2026 os dados vêm só do Bling (Nuvemshop e venda direta).";
+  colunas($("ev-receita"), lb, [{ n: "1ª compra", v: ms.map(m => m.receita_novos), c: "var(--s1)" }, { n: "Recompra", v: ms.map(m => m.receita_recompra), c: "var(--s2)" }], { fmt: brl, fmtAxis: brlK });
+  $("ev-receita").insertAdjacentHTML("beforeend", dadosHTML([{ t: "Mês", k: "mes", f: mesLbl }, { t: "Receita", k: "receita", f: brl }, { t: "1ª compra", k: "receita_novos", f: brl }, { t: "Recompra", k: "receita_recompra", f: brl }, { t: "Pedidos", k: "pedidos", f: n0 }, { t: "Clientes", k: "clientes_ativos", f: n0 }], ms));
+  linhas($("ev-leads"), lb, [{ n: "Leads novos", v: ms.map(m => m.leads), c: "var(--s1)" }, { n: "Clientes novas", v: ms.map(m => m.clientes_novos), c: "var(--s2)" }, { n: "Recompraram", v: ms.map(m => m.clientes_recompra), c: "var(--s3)" }]);
+  $("ev-leads").insertAdjacentHTML("beforeend", dadosHTML([{ t: "Mês", k: "mes", f: mesLbl }, { t: "Leads", k: "leads", f: n0 }, { t: "Clientes novas", k: "clientes_novos", f: n0 }, { t: "Recompraram", k: "clientes_recompra", f: n0 }], ms));
+  linhas($("ev-aov"), lb, [{ n: "AOV", v: ms.map(m => m.aov), c: "var(--s1)" }], { fmt: brl });
+  const canais = [...new Set(ms.flatMap(m => Object.keys(m.canais)))].sort((a, b) => (COR_CANAL[a] ? 0 : 1) - (COR_CANAL[b] ? 0 : 1));
+  colunas($("ev-canal"), lb, canais.map(c => ({ n: c, v: ms.map(m => m.canais[c] || 0), c: corCanal(c) })), { fmt: brl, fmtAxis: brlK });
+}
+
+// 5. estados
+const GRID = { RR: [1, 0], AP: [3, 0], AM: [1, 1], PA: [2, 1], MA: [3, 1], CE: [4, 1], RN: [5, 1], AC: [0, 2], RO: [1, 2], TO: [2, 2], PI: [3, 2], PE: [4, 2], PB: [5, 2], MT: [1, 3], GO: [2, 3], BA: [3, 3], SE: [4, 3], AL: [5, 3], MS: [1, 4], DF: [2, 4], MG: [3, 4], ES: [4, 4], PR: [1, 5], SP: [2, 5], RJ: [3, 5], SC: [1, 6], RS: [1, 7] };
+const MAPM = [
+  { t: "Receita", k: "receita", f: brl }, { t: "Clientes que compraram", k: "clientes", f: n0 }, { t: "Leads", k: "leads", f: n0 },
+  { t: "Conversão de leads", k: "conversao", f: pct, min: 5 }, { t: "Ticket médio (AOV)", k: "aov", f: brl, min: 3 },
+  { t: "Receita por cliente", k: "receita_por_cliente", f: brl, min: 3 }, { t: "% que recompra", k: "pct_recorrentes", f: pct, min: 5 },
+  { t: "% que usou cashback", k: "pct_cashback", f: pct, min: 5 },
+];
+function renderEstados() {
+  const m = MAPM[+$("map-metric").value || 0];
+  const est = P.estados.filter(e => e.uf !== "?");
+  const ok = e => e[m.k] != null && (!m.min || (m.k === "conversao" ? e.leads : e.clientes) >= m.min);
+  const vals = est.filter(ok).map(e => e[m.k]), mx = Math.max(...vals, 0), mn = m.k.startsWith("pct") || m.k === "conversao" || m.k === "aov" || m.k === "receita_por_cliente" ? Math.min(...vals) : 0;
+  const steps = ["--q1", "--q2", "--q3", "--q4", "--q5", "--q6", "--q7"];
+  const by = Object.fromEntries(est.map(e => [e.uf, e]));
+  // faixas por quantil (7 tons): um estado muito grande não apaga o resto
+  const ord = [...vals].sort((a, b) => a - b), nq = Math.min(7, new Set(ord).size);
+  const cortes = Array.from({ length: nq - 1 }, (_, i) => ord[Math.floor(((i + 1) / nq) * ord.length)]);
+  const faixa = v => { let i = 0; while (i < cortes.length && v >= cortes[i]) i++; return Math.round(i * 6 / Math.max(1, nq - 1)); };
+  const nb = m.min ? ` · estados com menos de ${m.min} ${m.k === "conversao" ? "leads" : "clientes"} ficam cinza` : "";
+  $("map-sub").textContent = `${m.t} · ${P.label}${nb}`;
+  let h = "";
+  for (let r = 0; r < 8; r++) for (let c = 0; c < 7; c++) {
+    const uf = Object.keys(GRID).find(u => GRID[u][0] === c && GRID[u][1] === r);
+    if (!uf) { h += "<div></div>"; continue; }
+    const e = by[uf];
+    let bg = "var(--muted)", fg = "var(--ink2)";
+    if (e && ok(e) && mx > mn) { const i = faixa(e[m.k]); bg = `var(${steps[i]})`; fg = (i >= 4) !== matchMedia("(prefers-color-scheme: dark)").matches ? "#fff" : "#0b0b0b"; }
+    else if (e && ok(e)) { bg = "var(--q4)"; fg = "#fff"; }
+    const t = e ? `${uf}\n${m.t}: ${ok(e) ? m.f(e[m.k]) : "poucos dados"}\nClientes: ${n0(e.clientes)} · Receita: ${brl(e.receita)}\nLeads: ${n0(e.leads)} · Conversão: ${pct(e.conversao)}` : `${uf}: sem clientes no período`;
+    h += `<div class="uf" style="background:${bg};color:${fg}" data-tip="${esc(t)}">${uf}</div>`;
+  }
+  $("map").innerHTML = h;
+  $("map-scale").innerHTML = vals.length ? `${esc(m.f(ord[0]))} ${steps.map(s => `<i style="background:var(${s})"></i>`).join("")} ${esc(m.f(mx))} <span>· tons por faixa (quantis), não proporcionais</span>` : "";
+  const rk = est.filter(ok).sort((a, b) => b[m.k] - a[m.k]).slice(0, 12);
+  $("rank-sub").textContent = `Top ${rk.length} por ${m.t.toLowerCase()} · ${P.label}`;
+  barrasH($("rank"), rk.map(e => ({ l: e.uf, v: e[m.k] })), { fmt: m.f, labelW: 40, tipf: r => { const e = by[r.l]; return `${r.l}\n${m.t}: ${m.f(r.v)}\nClientes: ${n0(e.clientes)} · Receita: ${brl(e.receita)}`; } });
+  tabelaOrdenavel($("tab-estados"), [
+    { t: "UF", k: "uf" }, { t: "Leads", k: "leads", f: n0 }, { t: "Conversão", k: "conversao", f: v => pct(v) }, { t: "Clientes", k: "clientes", f: n0 }, { t: "Novas", k: "novos", f: n0 },
+    { t: "Pedidos", k: "pedidos", f: n0 }, { t: "Receita", k: "receita", f: brl }, { t: "% receita", k: "pct_receita", f: v => pct(v) }, { t: "AOV", k: "aov", f: brl },
+    { t: "Receita/cliente", k: "receita_por_cliente", f: brl }, { t: "% recompra", k: "pct_recorrentes", f: v => pct(v) }, { t: "% cashback", k: "pct_cashback", f: v => pct(v) },
+  ], P.estados.map(e => ({ ...e, uf: e.uf === "?" ? "Sem UF" : e.uf })), "receita");
+}
+
+// 6. canais
+function renderCanais() {
+  const tot = P.canais.reduce((a, c) => a + c.receita, 0);
+  barrasH($("canais"), P.canais.map(c => ({ l: c.canal, v: c.receita, c: corCanal(c.canal), extra: tot ? pct(c.receita / tot, 0) : "" })), { fmt: brlK, labelW: 170, tipf: r => { const c = P.canais.find(x => x.canal === r.l); return `${r.l}\nReceita: ${brl(c.receita)}\nPedidos: ${n0(c.pedidos)} · Clientes: ${n0(c.clientes)}\nAOV: ${brl(c.aov)}`; } });
+  $("canais").insertAdjacentHTML("beforeend", dadosHTML([{ t: "Canal", k: "canal" }, { t: "Receita", k: "receita", f: brl }, { t: "Pedidos", k: "pedidos", f: n0 }, { t: "Clientes", k: "clientes", f: n0 }, { t: "AOV", k: "aov", f: brl }], P.canais));
+  const tu = P.aquisicao_utm.reduce((a, [, v]) => a + v, 0);
+  barrasH($("utm"), P.aquisicao_utm.map(([l, v]) => ({ l, v, extra: tu ? pct(v / tu, 0) : "" })), { labelW: 150 });
+  $("cupons-sub").textContent = `${P.label} · ${pct(P.pct_novos_com_cupom)} das clientes novas usaram cupom na 1ª compra · "Voltaram" = clientes novas do cupom que já fizeram 2ª compra`;
+  tabelaOrdenavel($("cupons"), [{ t: "Cupom", k: "cupom" }, { t: "Clientes novas", k: "novos", f: n0 }, { t: "Pedidos", k: "pedidos", f: n0 }, { t: "Receita", k: "receita", f: brl }, { t: "Voltaram", k: "voltaram", f: n0 }, { t: "% voltaram", k: "pct_voltaram", f: v => pct(v) }], P.cupons, "novos");
+}
+
+// fixos (não dependem do período)
+function renderFixos() {
+  const cl = D.clientes_total;
+  const rec = D.janelas.find(j => j.dias === 90);
+  $("ret-tiles").innerHTML = [
+    tile("Clientes (todo o histórico)", n0(cl), `${n0(D.clientes_multicanal)} compraram em mais de um canal`, null, true),
+    tile("LTV médio", brl(D.ltv_medio), `mediana ${brl(D.ltv_mediana)}`, "Soma de tudo que a cliente já comprou (todas as fontes)."),
+    tile("Recompra em 90 dias", pct(rec && rec.pct), `${n0(rec && rec.elegiveis)} clientes elegíveis`, "% das clientes que fizeram a 2ª compra até 90 dias depois da 1ª."),
+    tile("Base ativa (≤180 dias)", n0(D.rfm.filter(r => ["Campeãs", "Fiéis", "Novas", "Promissoras"].includes(r.segmento)).reduce((a, r) => a + r.clientes, 0)), "Campeãs + Fiéis + Novas + Promissoras"),
+  ].join("");
+  barrasH($("janelas"), D.janelas.map(j => ({ l: `${j.dias} dias`, v: j.pct || 0, extra: `(${n0(j.elegiveis)})` })), { fmt: v => pct(v), labelW: 70, max: Math.max(...D.janelas.map(j => j.pct || 0), 0.01), tipf: r => `${r.l}: ${pct(r.v)} ${r.extra} clientes elegíveis` });
+  const ft = D.frequencia.reduce((a, [, v]) => a + v, 0);
+  barrasH($("freq"), D.frequencia.map(([l, v]) => ({ l: l === "1" ? "1 compra" : l + " compras", v, extra: pct(v / ft, 0) })), { labelW: 90 });
+  const segCor = { "Campeãs": "var(--s6)", "Fiéis": "var(--s1)", "Novas": "var(--s3)", "Promissoras": "var(--s7)", "Em risco": "var(--s2)", "Esfriando": "var(--s4)", "Perdidas": "var(--s8)" };
+  $("rfm").innerHTML = tabelaHTML([
+    { t: "Segmento", k: "segmento", f: (v) => `<span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${segCor[v]};margin-right:6px"></span>${esc(v)}` },
+    { t: "Regra", k: "regra", cls: "quebra" }, { t: "Clientes", k: "clientes", f: v => `${n0(v)} <span class="sub">${pct(v / cl, 0)}</span>` },
+    { t: "Receita na vida", k: "receita_vida", f: brl }, { t: "O que fazer", k: "acao", cls: "quebra" }], D.rfm);
+  const maxK = Math.max(...D.coortes.map(c => c.ret.length), 0);
+  const cel = v => { if (v == null) return "<td></td>"; const a = Math.min(1, v / 0.4); return `<td style="background:color-mix(in srgb, var(--s1) ${Math.round(a * 85)}%, transparent);color:${a > 0.55 ? "#fff" : "var(--ink)"}" data-tip="${pct(v)}">${pct(v, 0)}</td>`; };
+  $("coortes").innerHTML = `<table class="coh"><thead><tr><th>1ª compra</th><th>Clientes</th>${Array.from({ length: maxK }, (_, i) => `<th>+${i + 1}m</th>`).join("")}</tr></thead><tbody>`
+    + D.coortes.map(c => `<tr><td>${mesLbl(c.mes)}</td><td>${n0(c.clientes)}</td>${Array.from({ length: maxK }, (_, i) => cel(c.ret[i])).join("")}</tr>`).join("") + "</tbody></table>";
+  $("saude-sub").textContent = `% das ${n0(D.saude.pessoas)} pessoas da base`;
+  barrasH($("saude"), D.saude.itens.map(([l, v]) => ({ l, v: v || 0 })), { fmt: v => pct(v, 0), labelW: 220, max: 1 });
+  const f = D.fontes, li = [];
+  if (f.shopify) li.push(["Shopify", `${n0(f.shopify.clientes)} clientes · ${n0(f.shopify.pedidos)} pedidos (${n0(f.shopify.pedidos_validos)} válidos)`]);
+  if (f.bling) li.push(["Bling", `${n0(f.bling.contatos)} contatos · ${n0(f.bling.pedidos_validos_fora_shopify)} pedidos fora da Shopify (${Object.entries(f.bling.por_canal).map(([k, v]) => `${k}: ${n0(v)}`).join(", ")})`]);
+  li.push(["Yampi", f.yampi ? `${n0(f.yampi.clientes)} clientes · ${n0(f.yampi.carrinhos)} carrinhos abandonados` : "ainda não conectada"]);
+  li.push(["Base unificada", `${n0(D.saude.pessoas)} pessoas`]);
+  $("fontes").innerHTML = tabelaHTML([{ t: "Fonte", k: 0 }, { t: "O que entrou", k: 1, cls: "quebra" }], li);
+  const G = [
+    ["Lead", "Qualquer pessoa com dado na base: cadastro na loja, carrinho abandonado, newsletter, contato no Bling (showroom, WhatsApp, Instagram) ou quem comprou. Data = 1º contato."],
+    ["Cliente", "Lead com pelo menos 1 pedido válido em qualquer canal."],
+    ["Mesma pessoa", "Shopify, Bling e Yampi são unidos por CPF, e-mail ou telefone (DDD + 8 últimos dígitos)."],
+    ["Pedido válido", "Shopify: pago/autorizado, não cancelado, valor atual depois de reembolso > 0. Bling: não cancelado. Pedidos da Shopify que também aparecem no Bling contam só pela Shopify."],
+    ["Recompra", "Qualquer pedido que não seja a 1ª compra da cliente (em qualquer canal)."],
+    ["Cashback", "Pedido do site com crédito de carteira (wallet_credit) usado no checkout. Tempo até usar = dias desde a compra anterior da cliente."],
+    ["UF", "Estado do último pedido entregue; sem pedido, o do cadastro."],
+    ["Conversão por estado", "Leads do estado no período que já compraram ÷ leads do estado no período."],
+    ["Privacidade", "Esta página só tem números agregados, criptografados com senha. Nenhum nome, e-mail, telefone ou CPF sai do computador."],
+  ];
+  $("glossario").innerHTML = G.map(([a, b]) => `<tr><td style="vertical-align:top;font-weight:600">${esc(a)}</td><td class="quebra">${esc(b)}</td></tr>`).join("");
+  // cashback por mês (histórico)
+  const ms = D.mensal.filter(m => m.mes >= "2026-01");
+  colunas($("cb-mes"), ms.map(m => m.mes), [{ n: "Pedidos com cashback", v: ms.map(m => m.pedidos_cashback), c: "var(--s1)" }], { H: 200 });
+}
+</script>
+</body>
+</html>
