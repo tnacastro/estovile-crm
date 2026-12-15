@@ -174,8 +174,8 @@ tr.click { cursor: pointer; } tr.click:hover td { background: var(--hover); }
       <div class="seg" role="group" aria-label="Período" id="presets"></div>
       <div class="datas"><input type="date" id="d-ini" aria-label="Início"> até <input type="date" id="d-fim" aria-label="Fim"></div>
       <nav class="toc">
-        <a href="#s-visao">1. Visão geral</a><a href="#s-onde">2. Onde está</a><a href="#s-perfil">3. Perfil</a>
-        <a href="#s-funil">4. Funil</a><a href="#s-evol">5. Evolução</a><a href="#s-ret">6. Retenção</a><a href="#s-plano"><b>7. Plano de ação</b></a>
+        <a href="#s-visao">1. Visão geral</a><a href="#s-meta">2. Meta Ads</a><a href="#s-onde">3. Onde está</a><a href="#s-perfil">4. Perfil</a>
+        <a href="#s-funil">5. Funil</a><a href="#s-evol">6. Evolução</a><a href="#s-ret">7. Retenção</a><a href="#s-plano"><b>8. Plano de ação</b></a>
         <a href="#" id="sair">Sair</a>
       </nav>
     </div>
@@ -196,9 +196,21 @@ tr.click { cursor: pointer; } tr.click:hover td { background: var(--hover); }
       <div class="teaser" id="teaser"></div>
     </section>
 
+    <section id="s-meta">
+      <h2><span class="n">2</span>Meta Ads: quanto custa trazer uma cliente</h2>
+      <p class="lead" id="meta-lead"></p>
+      <div class="tiles" id="meta-tiles"></div>
+      <div class="grid g2" style="margin-top:14px">
+        <div class="card"><h3>Investimento × receita por mês</h3><div class="sub">R$ · receita com UTM da Meta (último clique, Shopify) e a que a própria Meta informa</div><div id="meta-ev"></div></div>
+        <div class="card"><h3>Mês a mês</h3><div class="sub">CAC = investimento ÷ clientes novas que vieram pela Meta</div><div class="scroll" id="meta-mes"></div></div>
+        <div class="card" style="grid-column:1/-1"><div class="cardhead"><h3>Por estado</h3><span class="sub">onde a Meta entregou × onde estão as clientes novas da Meta · clique para filtrar</span></div><div class="scroll" id="meta-uf"></div></div>
+        <div class="card" style="grid-column:1/-1"><div class="cardhead"><h3>Por campanha</h3><span class="sub">investimento da Meta × pedidos com utm_campaign da campanha · % que recomprou = das clientes novas que ela trouxe</span></div><div class="scroll" id="meta-camp"></div></div>
+      </div>
+    </section>
+
     <section id="s-onde">
       <div class="cardhead">
-        <div><h2><span class="n">2</span>Onde está o resultado</h2><p class="lead">Quebras da receita com os filtros aplicados. A quebra do próprio filtro mostra todas as opções, com as escolhidas destacadas.</p></div>
+        <div><h2><span class="n">3</span>Onde está o resultado</h2><p class="lead">Quebras da receita com os filtros aplicados. A quebra do próprio filtro mostra todas as opções, com as escolhidas destacadas.</p></div>
         <label class="sub">Ver por <select id="metrica"></select></label>
       </div>
       <div class="grid g2">
@@ -213,7 +225,7 @@ tr.click { cursor: pointer; } tr.click:hover td { background: var(--hover); }
     </section>
 
     <section id="s-perfil">
-      <h2><span class="n">3</span>Perfil das clientes</h2>
+      <h2><span class="n">4</span>Perfil das clientes</h2>
       <p class="lead" id="perfil-lead"></p>
       <div class="tiles" id="perfil-tiles"></div>
       <div class="grid g3" style="margin-top:14px">
@@ -227,7 +239,7 @@ tr.click { cursor: pointer; } tr.click:hover td { background: var(--hover); }
     </section>
 
     <section id="s-funil">
-      <h2><span class="n">4</span>Funil de leads</h2>
+      <h2><span class="n">5</span>Funil de leads</h2>
       <p class="lead" id="funil-lead"></p>
       <div class="grid g2">
         <div class="card"><h3>Do lead à cliente fiel</h3><div class="sub">% sobre os leads · seta = conversão de uma etapa para a próxima</div><div id="funil"></div></div>
@@ -237,7 +249,7 @@ tr.click { cursor: pointer; } tr.click:hover td { background: var(--hover); }
     </section>
 
     <section id="s-evol">
-      <h2><span class="n">5</span>Evolução mês a mês</h2>
+      <h2><span class="n">6</span>Evolução mês a mês</h2>
       <p class="lead" id="evol-lead"></p>
       <div class="grid g2">
         <div class="card"><h3>Receita: 1ª compra × recompra</h3><div class="sub">R$ por mês</div><div id="ev-rec"></div></div>
@@ -248,7 +260,7 @@ tr.click { cursor: pointer; } tr.click:hover td { background: var(--hover); }
     </section>
 
     <section id="s-ret">
-      <h2><span class="n">6</span>Retenção</h2>
+      <h2><span class="n">7</span>Retenção</h2>
       <p class="lead">Para as clientes do filtro (não muda com o período, que aqui não faz sentido). Com filtro de canal, vale o canal da 1ª compra.</p>
       <div class="grid g2">
         <div class="card"><h3>Recompra em até N dias</h3><div class="sub">% que fez a 2ª compra até N dias depois da 1ª (só quem comprou há pelo menos N dias)</div><div id="janelas"></div></div>
@@ -258,7 +270,7 @@ tr.click { cursor: pointer; } tr.click:hover td { background: var(--hover); }
 
     <section id="s-plano">
       <div class="cardhead">
-        <div><h2><span class="n">7</span>Plano de ação</h2>
+        <div><h2><span class="n">8</span>Plano de ação</h2>
         <p class="lead">Oportunidades calculadas para o filtro atual, ordenadas pelo potencial de receita. O potencial = público × taxa de resposta × ticket. <b>Ajuste a taxa</b> com o que você acredita (o padrão é conservador e vem do histórico quando dá). "Ver público" filtra o painel; "Copiar comando" gera a lista de contatos no seu PC (<code>crm_lista.py</code>, nada sai do computador).</p></div>
         <button class="btn" onclick="window.print()">Imprimir / salvar PDF</button>
       </div>
@@ -354,7 +366,7 @@ function segmento(p) {
 function preparar() {
   const B = D.base, T = B.tabelas, nm = (t, i) => i < 0 ? null : T[t][i];
   PS = B.pessoas.map((r, i) => ({ i, uf: r[0] || "Sem UF", status: nm("status", r[1]), origem: nm("origem", r[2]), pc: r[3] || null, fl: r[4], etapa: nm("etapa", r[5]), ped: [] }));
-  ORD = B.pedidos.map(o => { const x = { p: PS[o[0]], d: o[1], v: o[2], canal: nm("canal", o[3]), cb: o[4], cupom: nm("cupom", o[5]), utm: nm("utm", o[6]) }; x.p.ped.push(x); return x; });
+  ORD = B.pedidos.map(o => { const x = { p: PS[o[0]], d: o[1], v: o[2], canal: nm("canal", o[3]), cb: o[4], cupom: nm("cupom", o[5]), utm: nm("utm", o[6]), camp: T.camp && o[7] >= 0 ? T.camp[o[7]] : null }; x.p.ped.push(x); return x; });
   PS.forEach(p => {
     p.ped.sort((a, b) => a.d < b.d ? -1 : a.d > b.d ? 1 : 0);
     p.ped.forEach((o, k) => { o.n = k + 1; o.dPrev = k ? diffD(p.ped[k - 1].d, o.d) : null; });
@@ -405,11 +417,11 @@ function calc(ini, fim, ign) {
 function periodoAnterior() { if (!F.ini) return null; const n = diffD(F.ini, F.fim) + 1; return [addDays(F.ini, -n), addDays(F.ini, -1)]; }
 
 // ================= componentes =================
-function delta(cur, prev, { pp = false } = {}) {
+function delta(cur, prev, { pp = false, inv = false } = {}) {
   if (prev == null || cur == null || (!pp && !prev)) return "";
   const d = pp ? cur - prev : cur / prev - 1;
   if (!isFinite(d)) return "";
-  const cls = Math.abs(d) < 0.005 ? "flat" : d > 0 ? "up" : "down", ar = cls === "flat" ? "→" : d > 0 ? "▲" : "▼";
+  const cls = Math.abs(d) < 0.005 ? "flat" : (d > 0) !== inv ? "up" : "down", ar = cls === "flat" ? "→" : d > 0 ? "▲" : "▼";
   const txt = pp ? `${d > 0 ? "+" : ""}${nf1.format(d * 100)} p.p.` : `${d > 0 ? "+" : ""}${nf0.format(d * 100)}%`;
   return `<span class="dl ${cls}">${ar} ${txt}</span>`;
 }
@@ -538,7 +550,7 @@ function render() {
     + `<span class="dica" style="margin-left:auto">${F.ini ? dataBR(F.ini) : "início"} → ${dataBR(F.fim)}</span>`;
   $("chips").querySelectorAll(".chip").forEach(c => c.addEventListener("click", () => toggle(c.dataset.k, c.dataset.v)));
   if ($("limpar")) $("limpar").addEventListener("click", () => setFiltro({}));
-  renderVisao(); renderOnde(); renderPerfil(); renderFunil(); renderEvol(); renderRet(); renderPlano();
+  renderVisao(); renderMeta(); renderOnde(); renderPerfil(); renderFunil(); renderEvol(); renderRet(); renderPlano();
 }
 
 // 1. árvore top-down
@@ -587,7 +599,99 @@ function renderVisao() {
   $("split").querySelectorAll("tr.click").forEach(tr => tr.addEventListener("click", () => toggle("canal", g[+tr.dataset.i].k)));
 }
 
-// 2. quebras
+// 2. Meta Ads
+const normC = s => String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+function fracMes(mes, ini, fim) {   // fração do mês que cai dentro do período (gasto por estado/campanha vem por mês)
+  const dim = new Date(+mes.slice(0, 4), +mes.slice(5, 7), 0).getDate(), a = mes + "-01", z = mes + "-" + String(dim).padStart(2, "0");
+  const i0 = !ini || ini < a ? a : ini, f0 = fim > z ? z : fim;
+  return f0 < i0 ? 0 : (diffD(i0, f0) + 1) / dim;
+}
+function metaIni() { return D.meta && D.meta.diario.length ? D.meta.diario[0][0] : null; }
+// tudo da Meta num período: gasto (proporcional aos estados filtrados), pedidos com UTM da Meta, clientes novas
+function metaCalc(ini, fim) {
+  const M = D.meta, i0 = metaIni();
+  if (!M || !i0) return null;
+  if (!ini || ini < i0) ini = i0;                     // antes disso o token não vê gasto: não comparar
+  if (fim < ini) return null;
+  const inP = d => d >= ini && d <= fim, dia = M.diario.filter(r => inP(r[0]));
+  const gUF = {}, fr = {};
+  M.regiao.forEach(([m, u, v]) => { const f = fr[m] ??= fracMes(m, ini, fim); if (f) gUF[u] = (gUF[u] || 0) + v * f; });
+  const totUF = sum(Object.values(gUF)), gTot = sum(dia, r => r[1]);
+  const share = F.uf.size ? (totUF ? sum([...F.uf], u => gUF[u] || 0) / totUF : 0) : 1;
+  const c = calc(ini, fim, "utm"), mo = c.ords.filter(o => o.utm === "Meta Ads");
+  const novas = new Set(mo.filter(o => o.n === 1).map(o => o.p)), novasSite = new Set(c.ords.filter(o => o.n === 1 && o.canal === SITE).map(o => o.p));
+  const gasto = gTot * share, receita = sum(mo, o => o.v);
+  const ltv = novas.size ? sum([...novas], p => p.ltv) / novas.size : null, cac = div(gasto, novas.size);
+  return { ini, fim, gasto, gTot, gUF, totUF, share, compras: sum(dia, r => r[2]) * share, valor: sum(dia, r => r[3]) * share,
+    c, mo, receita, novas, novasSite, cac, ltv, roas: div(receita, gasto), roasMeta: div(sum(dia, r => r[3]) * share, gasto),
+    recomp: novas.size ? [...novas].filter(p => p.ped.length > 1).length / novas.size : null };
+}
+function renderMeta() {
+  const M = D.meta, sec = $("s-meta");
+  if (!M) { $("meta-lead").innerHTML = "Meta Ads ainda não conectada (falta o META_ACCESS_TOKEN no .env do PC)."; ["meta-tiles", "meta-ev", "meta-mes", "meta-uf", "meta-camp"].forEach(id => $(id).innerHTML = ""); return; }
+  const m = metaCalc(F.ini, F.fim);
+  if (!m) { $("meta-lead").innerHTML = `Sem investimento da Meta neste período (os dados da conta começam em ${dataBR(metaIni())}).`; ["meta-tiles", "meta-ev", "meta-mes", "meta-uf", "meta-camp"].forEach(id => $(id).innerHTML = ""); return; }
+  const pa = periodoAnterior(), p = pa && pa[0] >= metaIni() ? metaCalc(pa[0], pa[1]) : null;
+  const P = (f, o) => p ? delta(f(m), f(p), o) : "";
+  const cortado = !F.ini || F.ini < m.ini;
+  $("meta-lead").innerHTML = `Conta <b>${esc(M.conta)}</b>, de ${dataBR(m.ini)} a ${dataBR(m.fim)}${cortado ? ` (o período começa antes dos dados da conta, então a Meta é medida só a partir de ${dataBR(m.ini)})` : ""}. `
+    + (M.moeda === "USD" ? `A conta é cobrada em dólar: o gasto foi convertido pelo dólar PTAX de cada dia (média ${n1(M.cambio_medio)}), sem IOF. ` : "")
+    + (F.uf.size ? `Com filtro de estado, o investimento é a parte entregue nesses estados (${pct(m.share, 0)}). ` : "")
+    + `Receita "real" = pedidos do site com utm_source da Meta. Ela fica abaixo do que a Meta informa porque a Meta conta também quem viu o anúncio e comprou depois por outro caminho.`;
+  $("meta-tiles").innerHTML = [
+    tile("Investimento", brl(m.gasto), `${P(x => x.gasto)} ${p ? "vs. período anterior" : ""}`, "Valor gasto na Meta no período, em R$."),
+    tile("Receita com UTM da Meta", brl(m.receita), `${n0(m.mo.length)} pedidos · ${pct(div(m.receita, m.c.receita), 0)} da receita ${P(x => x.receita)}`, "Pedidos do site cuja UTM é da Meta (último clique)."),
+    tile("ROAS real", m.roas == null ? "—" : n1(m.roas) + "x", `receita UTM ÷ investimento ${P(x => x.roas)}`, "Quantos R$ de venda com UTM da Meta para cada R$ 1 investido."),
+    tile("ROAS que a Meta informa", m.roasMeta == null ? "—" : n1(m.roasMeta) + "x", `${n0(m.compras)} compras atribuídas pela Meta`, "Pela janela de atribuição da própria Meta (clique e visualização)."),
+    tile("Clientes novas pela Meta", n0(m.novas.size), `${pct(div(m.novas.size, m.novasSite.size), 0)} das ${n0(m.novasSite.size)} novas do site ${P(x => x.novas.size)}`, "1ª compra da cliente veio com UTM da Meta."),
+    tile("CAC Meta", brl(m.cac), `investimento ÷ novas pela Meta ${P(x => x.cac, { inv: true })}`, "Custo para trazer uma cliente nova pela Meta. Quanto menor, melhor."),
+    tile("Custo por cliente nova do site", brl(div(m.gasto, m.novasSite.size)), "investimento ÷ todas as novas do site", "Visão otimista: considera que a Meta ajuda também quem chega por Instagram, Google ou direto."),
+    tile("LTV ÷ CAC", m.ltv && m.cac ? n1(m.ltv / m.cac) + "x" : "—", `LTV até hoje ${brl(m.ltv)} · ${pct(m.recomp, 0)} já recompraram`, "Quanto as clientes que a Meta trouxe já gastaram (todas as compras, todos os canais) ÷ o custo de trazer cada uma. Acima de 3x é saudável."),
+  ].join("");
+
+  // mês a mês
+  const meses = [...new Set(M.diario.filter(r => r[0] >= m.ini && r[0] <= m.fim).map(r => r[0].slice(0, 7)))].sort();
+  const porMes = meses.map(mes => {
+    const a = mes + "-01" < m.ini ? m.ini : mes + "-01", z0 = mes + "-31", z = z0 > m.fim ? m.fim : z0;
+    const x = metaCalc(a, z) || {}; return { mes, gasto: x.gasto || 0, receita: x.receita || 0, valor: x.valor || 0, novas: x.novas ? x.novas.size : 0, roas: x.roas, roasMeta: x.roasMeta, cac: x.cac };
+  });
+  linhas($("meta-ev"), meses, [
+    { n: "Investimento", v: porMes.map(r => r.gasto), c: "var(--s2)" },
+    { n: "Receita UTM Meta", v: porMes.map(r => r.receita), c: "var(--s1)" },
+    { n: "Receita informada pela Meta", v: porMes.map(r => r.valor), c: "var(--s3)" }], { fmt: brlK });
+  const xR = v => v == null ? "—" : n1(v) + "x";
+  $("meta-mes").innerHTML = tabela([{ t: "Mês", k: "mes", f: mesLbl }, { t: "Investimento", k: "gasto", f: brl }, { t: "Receita UTM", k: "receita", f: brl },
+    { t: "ROAS real", k: "roas", f: xR }, { t: "ROAS Meta", k: "roasMeta", f: xR }, { t: "Novas", k: "novas", f: n0 }, { t: "CAC", k: "cac", f: brl }], [...porMes].reverse());
+
+  // estados (ignora o filtro de estado para mostrar todos, destacando os escolhidos)
+  const cu = calc(m.ini, m.fim, "uf"), moU = cu.ords.filter(o => o.utm === "Meta Ads"), ufs = {};
+  Object.entries(m.gUF).forEach(([u, g]) => (ufs[u] ||= { k: u, gasto: 0, novas: new Set(), receita: 0 }).gasto = g);
+  moU.forEach(o => { const u = ufs[o.p.uf] ||= { k: o.p.uf, gasto: 0, novas: new Set(), receita: 0 }; u.receita += o.v; if (o.n === 1) u.novas.add(o.p); });
+  const cacMed = div(m.gTot, sum(Object.values(ufs), u => u.novas.size));
+  const rowsU = Object.values(ufs).map(u => ({ ...u, nn: u.novas.size, pg: div(u.gasto, m.totUF), cac: div(u.gasto, u.novas.size), roas: div(u.receita, u.gasto) }))
+    .filter(u => u.gasto >= 1 || u.nn).sort((a, b) => b.gasto - a.gasto);
+  const sel = v => F.uf.has(v) ? " ✓" : "";
+  $("meta-uf").innerHTML = tabela([{ t: "Estado", k: "k", f: v => esc(v) + sel(v) }, { t: "Investimento", k: "gasto", f: brl }, { t: "% do invest.", k: "pg", f: v => pct(v, 0) },
+    { t: "Novas pela Meta", k: "nn", f: n0 }, { t: "Receita UTM", k: "receita", f: brl }, { t: "ROAS real", k: "roas", f: xR },
+    { t: "CAC", k: "cac", f: (v, r) => r.nn ? `${brl(v)}${cacMed && r.nn >= 3 ? (v < cacMed * 0.7 ? ' <span class="dl up">barato</span>' : v > cacMed * 1.4 ? ' <span class="dl down">caro</span>' : "") : ""}` : (r.gasto > 0 ? '<span class="sub">sem cliente nova</span>' : "—") }],
+    rowsU, { click: true }) + `<div class="sub" style="padding:6px">CAC médio: ${brl(cacMed)}. "Barato"/"caro" = 30% abaixo / 40% acima da média, com 3+ clientes novas. Estados com UF desconhecida ficam fora.</div>`;
+  $("meta-uf").querySelectorAll("tr.click").forEach(tr => tr.addEventListener("click", () => toggle("uf", rowsU[+tr.dataset.i].k)));
+
+  // campanhas
+  const idNome = {}; M.campanhas.forEach(r => { if (r[5]) idNome[r[5]] = r[1]; });
+  const cps = {}, key = n => normC(n), get = (k, nome) => cps[k] ||= { nome, gasto: 0, compras: 0, valor: 0, ped: 0, receita: 0, novas: new Set() };
+  M.campanhas.forEach(([mes, nome, g, cp, val]) => { const f = fracMes(mes, m.ini, m.fim); if (!f) return; const x = get(key(nome), nome); x.gasto += g * f * m.share; x.compras += cp * f * m.share; x.valor += val * f * m.share; });
+  m.mo.forEach(o => { const nome = o.camp && /^\d{9,}$/.test(o.camp) && idNome[o.camp] ? idNome[o.camp] : (o.camp || "Sem nome de campanha"); const x = get(key(nome), nome); x.ped++; x.receita += o.v; if (o.n === 1) x.novas.add(o.p); });
+  const rowsC = Object.values(cps).map(x => ({ ...x, nn: x.novas.size, roasMeta: div(x.valor, x.gasto), roas: div(x.receita, x.gasto), cac: div(x.gasto, x.novas.size),
+    rc: x.novas.size ? [...x.novas].filter(p => p.ped.length > 1).length / x.novas.size : null })).filter(x => x.gasto >= 1 || x.ped).sort((a, b) => b.gasto - a.gasto || b.receita - a.receita);
+  $("meta-camp").innerHTML = tabela([{ t: "Campanha", k: "nome", cls: "quebra", f: (v, r) => esc(v) + (r.gasto < 1 ? ' <span class="sub">(sem gasto nesta conta/período)</span>' : "") },
+    { t: "Investimento", k: "gasto", f: brl }, { t: "ROAS Meta", k: "roasMeta", f: xR }, { t: "Pedidos UTM", k: "ped", f: n0 }, { t: "Receita UTM", k: "receita", f: brl },
+    { t: "ROAS real", k: "roas", f: xR }, { t: "Novas", k: "nn", f: n0 }, { t: "CAC", k: "cac", f: brl }, { t: "% que recomprou", k: "rc", f: v => pct(v, 0) }], rowsC.slice(0, 25))
+    + (rowsC.length > 25 ? `<div class="sub" style="padding:6px">+ ${rowsC.length - 25} campanhas menores.</div>` : "")
+    + `<div class="sub" style="padding:6px">Investimento por campanha vem por mês: em períodos que cortam um mês no meio, é proporcional aos dias. Pedidos "sem gasto" vieram de campanhas de outras contas (CA 01/02) ou de nomes antigos.</div>`;
+}
+
+// 3. quebras
 const GRID = { RR: [1, 0], AP: [3, 0], AM: [1, 1], PA: [2, 1], MA: [3, 1], CE: [4, 1], RN: [5, 1], AC: [0, 2], RO: [1, 2], TO: [2, 2], PI: [3, 2], PE: [4, 2], PB: [5, 2], MT: [1, 3], GO: [2, 3], BA: [3, 3], SE: [4, 3], AL: [5, 3], MS: [1, 4], DF: [2, 4], MG: [3, 4], ES: [4, 4], PR: [1, 5], SP: [2, 5], RJ: [3, 5], SC: [1, 6], RS: [1, 7] };
 function renderOnde() {
   // mapa
@@ -814,6 +918,38 @@ function renderPlano() {
     acao: `<b>Campanha de Meta Ads geolocalizada</b> nesses estados com público semelhante (lookalike) às clientes de lá; criativo com frete/prazo para o estado.`,
     filtro: { uf: bons.map(([k]) => k) }, cmd: null });
 
+  // Meta Ads: estados baratos/caros e campanhas que não se pagam (período atual)
+  const mm = D.meta ? metaCalc(F.ini, F.fim) : null;
+  if (mm && mm.gasto > 0) {
+    const cu = calc(mm.ini, mm.fim, "uf"), nU = {};
+    cu.ords.forEach(o => { if (o.utm === "Meta Ads" && o.n === 1) (nU[o.p.uf] ||= new Set()).add(o.p); });
+    const totN = sum(Object.values(nU), s => s.size), cacMed = div(mm.gTot, totN);
+    const linhasU = Object.entries(mm.gUF).map(([u, g]) => ({ u, g, n: nU[u]?.size || 0, cac: div(g, nU[u]?.size || 0) })).filter(x => !F.uf.size || F.uf.has(x.u));
+    const baratos = linhasU.filter(x => x.n >= 3 && cacMed && x.cac < cacMed * 0.7).sort((a, b) => a.cac - b.cac).slice(0, 4);
+    if (baratos.length) ops.push({ id: "meta-baratos", prio: "Aquisição", titulo: "Mais verba da Meta onde a cliente sai barata", n: sum(baratos, x => x.n), taxa: null, ticket: null,
+      pq: baratos.map(x => `<b>${x.u}</b>: CAC ${brl(x.cac)} (${n0(x.n)} novas, ${brl(x.g)} investidos)`).join(" · ") + ` · média ${brl(cacMed)}.`,
+      acao: `<b>Conjunto de anúncios só para esses estados</b> (ou aumentar o lance neles), com os criativos que já vendem. Acompanhar o CAC semanal: se subir para perto da média, parar de aumentar.`,
+      filtro: { uf: baratos.map(x => x.u) }, cmd: null });
+    const caros = linhasU.filter(x => x.g >= Math.max(300, mm.gTot * 0.04) && (x.n === 0 || (cacMed && x.n >= 1 && x.cac > cacMed * 1.6))).sort((a, b) => b.g - a.g).slice(0, 4);
+    if (caros.length) ops.push({ id: "meta-caros", prio: "Economia", titulo: "Cortar verba da Meta em estados que não trazem cliente", n: sum(caros, x => x.n), taxa: null, ticket: null,
+      pq: caros.map(x => `<b>${x.u}</b>: ${brl(x.g)} investidos, ${x.n ? `CAC ${brl(x.cac)}` : "nenhuma cliente nova com UTM"}`).join(" · ") + `. Juntos: ${brl(sum(caros, x => x.g))} no período.`,
+      acao: `<b>Excluir esses estados</b> dos conjuntos de conversão (ou deixar só em reconhecimento de marca) e mover a verba para os estados baratos.`,
+      filtro: { uf: caros.map(x => x.u) }, cmd: null });
+    const idNome = {}; D.meta.campanhas.forEach(r => { if (r[5]) idNome[r[5]] = r[1]; });
+    const cps = {};
+    D.meta.campanhas.forEach(([mes, nome, g]) => { const f = fracMes(mes, mm.ini, mm.fim); if (f) (cps[normC(nome)] ||= { nome, g: 0, r: 0 }).g += g * f * mm.share; });
+    mm.mo.forEach(o => { const nome = o.camp && /^\d{9,}$/.test(o.camp) && idNome[o.camp] ? idNome[o.camp] : o.camp; const x = cps[normC(nome)]; if (x) x.r += o.v; });
+    const ruins = Object.values(cps).filter(x => x.g >= 500 && x.r / x.g < 1).sort((a, b) => b.g - a.g).slice(0, 4);
+    if (ruins.length) ops.push({ id: "meta-camp", prio: "Economia", titulo: "Revisar campanhas que vendem menos do que custam", n: 0, taxa: null, ticket: null,
+      pq: ruins.map(x => `<b>${esc(x.nome)}</b>: ${brl(x.g)} investidos, ${brl(x.r)} em vendas com UTM (ROAS ${n1(x.r / x.g)}x)`).join(" · ") + ".",
+      acao: `<b>Conferir no Gerenciador</b> se a UTM está no anúncio (sem UTM a venda não aparece aqui) e o ROAS que a Meta mostra. Se as duas visões forem ruins, pausar e passar a verba para as campanhas com ROAS real acima de 2x.`,
+      filtro: null, cmd: null });
+    if (mm.ltv && mm.cac && mm.novas.size >= 5) ops.push({ id: "meta-ltv", prio: "Aquisição", titulo: mm.ltv / mm.cac >= 3 ? "A cliente da Meta se paga: dá para investir mais" : "A cliente da Meta ainda não se paga: focar na 2ª compra", n: mm.novas.size, taxa: null, ticket: null,
+      pq: `As ${n0(mm.novas.size)} clientes novas que vieram pela Meta custaram ${brl(mm.cac)} cada e já gastaram ${brl(mm.ltv)} em média (LTV ÷ CAC = ${n1(mm.ltv / mm.cac)}x). ${pct(mm.recomp, 0)} já compraram de novo.`,
+      acao: mm.ltv / mm.cac >= 3 ? `<b>Subir o orçamento aos poucos (20% por semana)</b> nas campanhas e estados com CAC abaixo da média, de olho no CAC.` : `<b>Antes de aumentar a verba, melhorar a recompra</b> dessas clientes (régua de 2ª compra, cashback) para o LTV passar de 3x o CAC.`,
+      filtro: { utm: ["Meta Ads"] }, cmd: { utm: "Meta Ads" } });
+  }
+
   // permissão de marketing
   const semOpt = pool.filter(p => !(p.fl & 16)).length;
   if (pool.length) ops.push({ id: "optin", prio: "Base", titulo: "Pedir permissão de marketing e aniversário", n: semOpt, taxa: null, ticket: null,
@@ -848,9 +984,12 @@ function renderFontes() {
   if (f.shopify) li.push(["Shopify", `${n0(f.shopify.clientes)} clientes · ${n0(f.shopify.pedidos_validos)} pedidos válidos`]);
   if (f.bling) li.push(["Bling", `${n0(f.bling.contatos)} contatos · ${Object.entries(f.bling.por_canal).map(([k, v]) => `${k}: ${n0(v)} pedidos`).join(", ")}`]);
   li.push(["Yampi", f.yampi ? `${n0(f.yampi.clientes)} clientes · ${n0(f.yampi.carrinhos)} carrinhos abandonados (histórico acumulado)` : "não conectada"]);
+  li.push(["Meta Ads", f.meta ? `${esc(f.meta.conta)} · ${brl(f.meta.gasto_brl)} investidos desde ${dataBR(f.meta.desde)}${f.meta.moeda === "USD" ? ` (cobrada em US$, convertido pelo dólar PTAX do dia, média ${n1(f.meta.cambio_medio)})` : ""}` : "não conectada"]);
   li.push(["Base unificada", `${n0(PS.length)} pessoas, ${n0(ORD.length)} pedidos`]);
   $("fontes").innerHTML = tabela([{ t: "Fonte", k: 0 }, { t: "O que entrou", k: 1, cls: "quebra" }], li);
   const G = [
+    ["CAC Meta", "Investimento na Meta ÷ clientes novas cuja 1ª compra veio com UTM da Meta. Só conta o período em que a conta conectada tem dados."],
+    ["ROAS real × ROAS Meta", "Real = pedidos com UTM da Meta (último clique, Shopify) ÷ investimento. Meta = o que o Gerenciador atribui (inclui quem só viu o anúncio). A verdade fica entre os dois."],
     ["Lead", "Qualquer pessoa com dado na base: cadastro, carrinho abandonado, newsletter, contato do Bling (showroom, WhatsApp, Instagram) ou quem comprou. Data = 1º contato."],
     ["Mesma pessoa", "Shopify, Bling e Yampi são unidos por CPF, e-mail ou telefone."],
     ["Pedido válido", "Shopify: pago/autorizado, não cancelado, valor depois de reembolso. Bling: não cancelado; pedidos da Shopify que também estão no Bling contam uma vez."],
