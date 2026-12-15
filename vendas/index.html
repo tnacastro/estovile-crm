@@ -183,6 +183,15 @@ tr.tot td { font-weight: 650; border-top: 1px solid var(--axis); }
           <div class="card"><h3>Funil da Meta no período</h3><div class="sub">eventos que a Meta mede (pixel) · última linha = pedidos pagos na Shopify com UTM da Meta</div><div id="funil"></div></div>
           <div class="card"><h3>De onde vieram os pedidos do site</h3><div class="sub">utm_source do pedido (último clique, Shopify/Yampi)</div><div id="origem"></div></div>
           <div class="card"><h3>Cupons mais usados</h3><div class="sub">pedidos do site com cupom no período</div><div id="cupons"></div></div>
+          <div class="card" style="grid-column:1/-1" id="s-ads">
+            <div class="cardhead"><h3>Anúncios: os 20% piores do período</h3>
+              <span class="ctrl sub"><label>Gasto mínimo para avaliar R$ <input type="number" id="ad-min" value="20" min="0" step="5" style="width:70px"></label>
+              <label><input type="checkbox" id="ad-ativos"> só os ativos hoje</label>
+              <label><input type="checkbox" id="ad-todos"> mostrar todos</label></span></div>
+            <div class="sub" id="ads-lead" style="margin:4px 0 10px"></div>
+            <div class="tiles" id="ads-res" style="margin-bottom:12px"></div>
+            <div class="scroll" id="ads-tab"></div>
+          </div>
           <div class="card" style="grid-column:1/-1"><div class="cardhead"><h3>Campanhas</h3><span class="sub">investimento × pedidos com utm_campaign da campanha · ROAS Meta = o que a própria Meta atribui · clique no título para ordenar</span></div><div class="scroll" id="camps"></div></div>
         </div>
       </div>
@@ -275,7 +284,7 @@ document.addEventListener("mousemove", e => {
 });
 
 // ================= dados =================
-let D, HOJE, ORD = [], MD = [], PROD = [];
+let D, HOJE, ORD = [], MD = [], PROD = [], AD = [];
 const SITE = "Site", DIRETA = "Venda direta";
 const COR = { "Site": "var(--s1)", "Venda direta": "var(--s2)", "TikTok Shop": "var(--s4)", "Outros": "var(--s7)" };
 const cor = c => COR[c] || "var(--s7)";
@@ -287,8 +296,9 @@ function preparar() {
   const M = D.meta, alias = M ? M.alias_utm : {};
   ORD = D.pedidos.map(r => ({ d: r[0], canal: nm("canal", r[1]), v: r[2], nova: r[3] === 1, origem: nm("origem", r[4]), utm: nm("utm", r[5]),
     camp: r[6] >= 0 ? (M ? alias[r[6]] ?? r[6] : r[6]) : -1, cupom: nm("cupom", r[7]), desc: r[8], frete: r[9], cb: r[10],
-    itens: r[11].map(([p, q, v]) => ({ p: PROD[p], q, v })) }));
+    itens: r[11].map(([p, q, v]) => ({ p: PROD[p], q, v })), ad: r[12] >= 0 ? (M && M.alias_ad ? M.alias_ad[r[12]] ?? r[12] : r[12]) : -1 }));
   MD = M ? M.dia.map(r => ({ d: r[0], c: r[1], g: r[2], imp: r[3], cl: r[4], lpv: r[5], atc: r[6], chk: r[7], cp: r[8], val: r[9] })) : [];
+  AD = M && M.ad_dia ? M.ad_dia.map(r => ({ d: r[0], a: r[1], g: r[2], imp: r[3], cl: r[4], atc: r[5], cp: r[6], val: r[7] })) : [];
 }
 const CANAIS = () => { const s = {}; ORD.forEach(o => s[o.canal] = (s[o.canal] || 0) + o.v); return Object.keys(s).sort((a, b) => s[b] - s[a]); };
 
@@ -567,7 +577,44 @@ function renderCanal() {
     { t: "Receita UTM", k: "rec", f: brl }, { t: "ROAS UTM", k: "roas", f: rc }, { t: "CPA UTM", k: "cpa", f: brl },
     { t: "Compras Meta", k: "cpm", f: n0 }, { t: "ROAS Meta", k: "roasM", f: rc },
   ], rows, F.csort, { total: T, rerender: renderCanal });
+  renderAds();
 }
+
+// ----- anúncios: os 20% piores (só quem gastou o mínimo; retorno = o MAIOR entre receita UTM e valor que a Meta atribui)
+F.asort = { k: "roas", asc: true };
+function renderAds() {
+  const el = $("ads-tab"); if (!D.meta || !D.meta.ads) { $("s-ads").classList.add("hide"); return; }
+  const min = +$("ad-min").value || 0, soAtivos = $("ad-ativos").checked, todos = $("ad-todos").checked;
+  const A = {}, get = i => A[i] ||= { i, nome: D.meta.ads[i]?.[0] ?? "?", camp: D.meta.camp[D.meta.ads[i]?.[1]] ?? "—", st: D.meta.ads[i]?.[2] ?? "?", g: 0, imp: 0, cl: 0, atc: 0, cp: 0, val: 0, rec: 0, ped: 0 };
+  AD.filter(r => noPer(r.d, F.ini, F.fim)).forEach(r => { const z = get(r.a); z.g += r.g; z.imp += r.imp; z.cl += r.cl; z.atc += r.atc; z.cp += r.cp; z.val += r.val; });
+  ORD.filter(o => o.canal === SITE && o.ad >= 0 && noPer(o.d, F.ini, F.fim) && A[o.ad]).forEach(o => { A[o.ad].rec += o.v; A[o.ad].ped++; });
+  const all = Object.values(A).map(z => ({ ...z, ret: Math.max(z.rec, z.val), roas: div(Math.max(z.rec, z.val), z.g), roasU: div(z.rec, z.g), roasM: div(z.val, z.g), cpc: div(z.g, z.cl), cAtc: div(z.g, z.atc) }));
+  const pool = all.filter(z => !soAtivos || z.st === "Ativo");
+  const aval = pool.filter(z => z.g >= min), fora = pool.filter(z => z.g < min);
+  const ord = [...aval].sort((a, b) => a.roas - b.roas || b.g - a.g);
+  const nPior = Math.ceil(aval.length * 0.2), piores = new Set(ord.slice(0, nPior).map(z => z.i));
+  const gA = sum(aval, z => z.g), P = ord.slice(0, nPior), gP = sum(P, z => z.g), rP = sum(P, z => z.ret), zero = aval.filter(z => z.ret === 0);
+  $("ads-lead").innerHTML = `${dBRy(F.ini)} a ${dBRy(F.fim)}. Só entram anúncios com <b>${brl(min)}+</b> de investimento no período (${n0(fora.length)} anúncios com menos, somando ${brl(sum(fora, z => z.g))}, ficaram de fora: quase não rodaram). `
+    + `Retorno = o <b>maior</b> entre a receita dos pedidos com a UTM do anúncio (utm_content) e o valor de compra que a Meta atribui, para só chamar de ruim o que vai mal nas duas medidas. Os 20% piores = os ${n0(nPior)} de menor ROAS (empate: o que gastou mais vem antes).`;
+  $("ads-res").innerHTML = tile("Anúncios avaliados", n0(aval.length), `${brl(gA)} investidos`)
+    + tile("20% piores", n0(nPior), `${brl(gP)} · ${pct(div(gP, gA))} do investimento`, "", true)
+    + tile("Retorno dos 20% piores", brl(rP), `ROAS ${xx(div(rP, gP))}`)
+    + tile("Sem nenhum retorno", n0(zero.length), `${brl(sum(zero, z => z.g))} gastos sem venda`, "Nenhum pedido com a UTM e nenhuma compra atribuída pela Meta")
+    + tile("ROAS dos outros 80%", xx(div(sum(ord.slice(nPior), z => z.ret), sum(ord.slice(nPior), z => z.g))), "", "Para comparar com os piores");
+  const rows = todos ? pool : P, rc = v => v == null ? "—" : `<span class="${v < 1 ? "down" : v < 2 ? "warn" : "up"}">${xx(v)}</span>`;
+  const stc = s => `<span class="badge ${s === "Ativo" ? "down" : ""}" ${s === "Ativo" ? 'data-tip="Ainda está rodando"' : ""}>${esc(s)}</span>`;
+  tabela(el, [
+    { t: "Anúncio", k: "nome", cls: "l nome", f: (v, r) => `${piores.has(r.i) && todos ? "🔻 " : ""}<span title="${esc(v)}">${esc(v)}</span>` },
+    { t: "Campanha", k: "camp", cls: "l nome", f: v => `<span title="${esc(v)}">${esc(v)}</span>` },
+    { t: "Status hoje", k: "st", cls: "l", f: stc },
+    { t: "Investimento", k: "g", f: brl }, { t: "ROAS usado", k: "roas", f: rc },
+    { t: "Pedidos UTM", k: "ped", f: n0 }, { t: "Receita UTM", k: "rec", f: brl }, { t: "ROAS UTM", k: "roasU", f: rc },
+    { t: "Compras Meta", k: "cp", f: n0 }, { t: "ROAS Meta", k: "roasM", f: rc },
+    { t: "Carrinhos", k: "atc", f: n0 }, { t: "Custo/carrinho", k: "cAtc", f: brl }, { t: "CPC", k: "cpc", f: brl },
+  ], rows, F.asort, { rerender: renderAds });
+  if (!rows.length) el.innerHTML = `<div class="sub">Nenhum anúncio com ${brl(min)}+ de investimento no período.</div>`;
+}
+["ad-min", "ad-ativos", "ad-todos"].forEach(id => document.getElementById(id).addEventListener(id === "ad-min" ? "input" : "change", () => renderAds()));
 
 // ================= 4. produtos =================
 const AGR = [["modelo", "Modelo"], ["cor", "Modelo + cor"], ["linha", "Linha"], ["cat", "Categoria"]];
