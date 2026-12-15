@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Vendas Estovile</title>
+<style>
+:root {
+  color-scheme: light;
+  --page: #f9f9f9; --surface: #ffffff; --ink: #191919; --ink2: #666666; --grid: #e7e7e7; --axis: #c2c2c2;
+  --border: rgba(11,11,11,0.10); --good: #006c10; --bad: #b42324; --warn: #a86b00; --hover: rgba(11,11,11,0.04);
+  --s1: #257de0; --s2: #f47230; --s3: #00b894; --s4: #f2a600; --s5: #ee7fac; --s6: #008a17; --s7: #6a4ce2; --s8: #ec4647;
+  --muted: #efefef; --sel: #191919;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --page: #0b0b0b; --surface: #191919; --ink: #efefef; --ink2: #9c9c9c; --grid: #303030; --axis: #474747;
+    --border: rgba(255,255,255,0.10); --good: #53c556; --bad: #eb6263; --warn: #e0a326; --hover: rgba(255,255,255,0.05);
+    --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05; --s5: #e24d8b; --s6: #0aac23; --s7: #9887ef; --s8: #eb6263;
+    --muted: #383838; --sel: #efefef;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+button { font: inherit; color: inherit; }
+.wrap { max-width: 1280px; margin: 0 auto; padding: 0 20px; }
+main.wrap { padding-bottom: 80px; }
+header.top { position: sticky; top: 0; z-index: 6; background: var(--page); border-bottom: 1px solid var(--border); }
+.bar1 { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; padding: 12px 0 10px; }
+h1 { font-size: 18px; margin: 0; font-weight: 650; }
+.sub { color: var(--ink2); font-size: 12.5px; }
+.seg { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--surface); }
+.seg button { border: 0; background: none; color: var(--ink2); padding: 6px 11px; font-size: 13px; cursor: pointer; }
+.seg button + button { border-left: 1px solid var(--border); }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--surface); }
+.datas { display: inline-flex; gap: 6px; align-items: center; font-size: 12.5px; color: var(--ink2); }
+input[type=date], select, input[type=search] { font: inherit; font-size: 13px; padding: 4px 6px; border-radius: 7px; border: 1px solid var(--border); background: var(--surface); color: var(--ink); }
+nav.toc { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12.5px; margin-left: auto; }
+nav.toc a { color: var(--ink2); text-decoration: none; } nav.toc a:hover { color: var(--ink); }
+section { margin-top: 30px; scroll-margin-top: 120px; }
+h2 { font-size: 16px; margin: 0 0 2px; font-weight: 650; }
+h2 .n { color: var(--ink2); font-weight: 500; margin-right: 6px; }
+h3 { font-size: 13.5px; margin: 0 0 2px; font-weight: 600; }
+.lead { color: var(--ink2); margin: 0 0 12px; max-width: 920px; }
+.grid { display: grid; gap: 14px; }
+.g2 { grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; min-width: 0; }
+.card > .sub { margin-bottom: 10px; }
+.cardhead { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; }
+.tile { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 13px 15px; }
+.tile .k { color: var(--ink2); font-size: 12.5px; }
+.tile .v { font-size: 24px; font-weight: 600; margin-top: 3px; letter-spacing: -.3px; }
+.tile .d { color: var(--ink2); font-size: 12px; margin-top: 2px; }
+.tile.hl { border-color: var(--ink); }
+.dl { font-size: 12px; font-weight: 600; white-space: nowrap; }
+.up { color: var(--good); } .down { color: var(--bad); } .flat { color: var(--ink2); } .warn { color: var(--warn); }
+/* metas */
+.metas { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); }
+.mcard { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 15px 17px; display: grid; gap: 8px; cursor: pointer; }
+.mcard:hover { background: var(--hover); }
+.mcard.total { grid-column: 1 / -1; cursor: default; } .mcard.total:hover { background: var(--surface); }
+.mcard .top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.mcard .v { font-size: 26px; font-weight: 650; letter-spacing: -.4px; }
+.mcard.total .v { font-size: 34px; }
+.mcard .of { color: var(--ink2); font-size: 13px; }
+.prog { position: relative; height: 14px; border-radius: 7px; background: var(--muted); overflow: visible; }
+.prog > i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 7px; }
+.prog > b { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--ink); border-radius: 1px; }
+.mstats { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 6px 14px; font-size: 12.5px; color: var(--ink2); }
+.mstats b { display: block; color: var(--ink); font-size: 15px; font-weight: 600; }
+.badge { display: inline-block; font-size: 12px; font-weight: 650; padding: 2px 9px; border-radius: 99px; background: var(--muted); }
+.badge.up { color: var(--good); } .badge.down { color: var(--bad); } .badge.warn { color: var(--warn); }
+/* barras */
+.bl { display: grid; gap: 3px; }
+.br { display: grid; grid-template-columns: var(--lw, 150px) 1fr auto; gap: 10px; align-items: center; background: none; border: 0; padding: 4px 6px; border-radius: 6px; text-align: left; width: 100%; }
+.br .l { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.br .t { height: 16px; position: relative; }
+.br .t i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 0 4px 4px 0; min-width: 2px; }
+.br .x { font-size: 12.5px; font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; }
+.br .x small { color: var(--ink2); font-size: 12px; margin-left: 4px; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12.5px; color: var(--ink2); margin: 2px 0 8px; }
+.legend > * { display: inline-flex; align-items: baseline; gap: 6px; }
+.legend i, .sw { display: inline-block; width: 10px; height: 10px; border-radius: 3px; background: var(--c); flex: none; }
+.legend i.ln { height: 3px; width: 14px; border-radius: 2px; transform: translateY(-3px); }
+.legend i.dash { height: 0; width: 14px; border-top: 2px dashed var(--c); background: none; transform: translateY(-4px); border-radius: 0; }
+svg { display: block; overflow: visible; }
+svg text { fill: var(--ink2); font-size: 11.5px; font-family: inherit; }
+table { border-collapse: collapse; width: 100%; font-size: 12.5px; }
+th, td { padding: 6px 8px; text-align: right; border-bottom: 1px solid var(--grid); white-space: nowrap; font-variant-numeric: tabular-nums; }
+th:first-child, td:first-child { text-align: left; }
+td.l, th.l { text-align: left; }
+th { color: var(--ink2); font-weight: 600; position: sticky; top: 0; background: var(--surface); z-index: 1; }
+th.sort { cursor: pointer; } th.sort:hover { color: var(--ink); } th.on { color: var(--ink); }
+tr.click { cursor: pointer; } tr.click:hover td { background: var(--hover); }
+tr.tot td { font-weight: 650; border-top: 1px solid var(--axis); }
+.scroll { overflow: auto; max-height: 520px; }
+.nome { max-width: 340px; overflow: hidden; text-overflow: ellipsis; }
+.aviso { background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--s4); border-radius: 8px; padding: 9px 13px; margin-top: 14px; font-size: 13px; }
+.funil { display: grid; gap: 6px; }
+.fstep { display: grid; grid-template-columns: 150px 1fr 90px 70px; gap: 10px; align-items: center; font-size: 13px; }
+.fstep .t { height: 22px; background: var(--muted); border-radius: 5px; position: relative; overflow: hidden; }
+.fstep .t i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--s1); border-radius: 5px; }
+.fstep .x { text-align: right; font-variant-numeric: tabular-nums; }
+.fstep .c { text-align: right; color: var(--ink2); font-size: 12px; }
+.ctrl { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+#tip { position: fixed; pointer-events: none; z-index: 20; background: var(--ink); color: var(--surface); padding: 7px 10px; border-radius: 8px; font-size: 12.5px; line-height: 1.4; max-width: 320px; opacity: 0; white-space: pre-line; }
+#lock { min-height: 100vh; display: grid; place-items: center; padding: 20px; }
+#lock form { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 28px; width: 100%; max-width: 360px; }
+#lock input[type=password] { width: 100%; font: inherit; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--axis); background: var(--page); color: var(--ink); margin: 14px 0 10px; }
+#lock button { width: 100%; font-weight: 600; padding: 10px; border-radius: 8px; border: 0; background: var(--ink); color: var(--surface); cursor: pointer; margin-top: 12px; }
+#lock .erro { color: var(--bad); font-size: 13px; min-height: 18px; margin-top: 8px; }
+#app { display: none; }
+.hide { display: none !important; }
+@media (max-width: 900px) { .g2 { grid-template-columns: 1fr; } nav.toc { display: none; } .fstep { grid-template-columns: 110px 1fr 70px 56px; } }
+@media print { header.top { position: static; } nav.toc, #lock { display: none !important; } section { break-inside: avoid; } }
+</style>
+</head>
+<body>
+<div id="lock">
+  <form id="lockform" autocomplete="on">
+    <h1>Vendas Estovile</h1>
+    <div class="sub">Dados criptografados. A senha é a mesma do CRM.</div>
+    <input type="text" name="username" value="estovile-crm" autocomplete="username" hidden>
+    <input id="pw" type="password" placeholder="Senha" autocomplete="current-password" required autofocus>
+    <label class="sub"><input id="lembrar" type="checkbox"> Lembrar neste aparelho</label>
+    <button type="submit" id="abrir">Abrir</button>
+    <div class="erro" id="erro"></div>
+  </form>
+</div>
+
+<div id="app">
+  <header class="top"><div class="wrap">
+    <div class="bar1">
+      <div><h1>Vendas Estovile</h1><div class="sub" id="gerado"></div></div>
+      <div class="seg" role="group" aria-label="Canal" id="canais"></div>
+      <div class="seg" role="group" aria-label="Período" id="presets"></div>
+      <div class="datas"><input type="date" id="d-ini" aria-label="Início"> até <input type="date" id="d-fim" aria-label="Fim"></div>
+      <nav class="toc">
+        <a href="#s-meta">1. Meta</a><a href="#s-canais">2. Canais</a><a href="#s-canal">3. Canal</a><a href="#s-prod">4. Produtos</a>
+        <a href="../">CRM</a><a href="#" id="sair">Sair</a>
+      </nav>
+    </div>
+  </div></header>
+
+  <main class="wrap">
+    <div id="avisos"></div>
+
+    <section id="s-meta">
+      <div class="cardhead">
+        <div><h2><span class="n">1</span>Meta do mês</h2>
+        <p class="lead" id="meta-lead"></p></div>
+        <label class="sub">Mês <select id="mes-meta"></select></label>
+      </div>
+      <div class="metas" id="metas"></div>
+      <div class="card" style="margin-top:14px">
+        <div class="cardhead"><h3 id="acum-tit">Receita acumulada no mês × meta</h3><span class="sub">linha tracejada = ritmo para bater a meta (por dia corrido)</span></div>
+        <div id="acum"></div>
+      </div>
+    </section>
+
+    <section id="s-canais">
+      <h2><span class="n">2</span>Canais</h2>
+      <p class="lead" id="canais-lead"></p>
+      <div class="card"><div class="scroll" id="tab-canais"></div></div>
+      <div class="grid g2" style="margin-top:14px">
+        <div class="card"><h3>Receita por canal no período</h3><div class="sub" id="dia-sub"></div><div id="dia-canal"></div></div>
+        <div class="card"><h3>Mês a mês (últimos 12 meses)</h3><div class="sub">R$ por mês, empilhado por canal</div><div id="mes-canal"></div></div>
+      </div>
+    </section>
+
+    <section id="s-canal">
+      <h2><span class="n">3</span><span id="canal-tit">Canal</span></h2>
+      <p class="lead" id="canal-lead"></p>
+      <div class="tiles" id="canal-tiles"></div>
+      <div id="site-bloco">
+        <h3 style="margin:18px 0 8px">Mídia paga (Meta Ads)</h3>
+        <div class="tiles" id="ads-tiles"></div>
+        <div class="grid g2" style="margin-top:14px">
+          <div class="card"><h3>Investimento × receita do site</h3><div class="sub">R$ por dia · ROAS real do dia na dica</div><div id="ads-dia"></div></div>
+          <div class="card"><h3>Funil da Meta no período</h3><div class="sub">eventos que a Meta mede (pixel) · última linha = pedidos pagos na Shopify com UTM da Meta</div><div id="funil"></div></div>
+          <div class="card"><h3>De onde vieram os pedidos do site</h3><div class="sub">utm_source do pedido (último clique, Shopify/Yampi)</div><div id="origem"></div></div>
+          <div class="card"><h3>Cupons mais usados</h3><div class="sub">pedidos do site com cupom no período</div><div id="cupons"></div></div>
+          <div class="card" style="grid-column:1/-1"><div class="cardhead"><h3>Campanhas</h3><span class="sub">investimento × pedidos com utm_campaign da campanha · ROAS Meta = o que a própria Meta atribui · clique no título para ordenar</span></div><div class="scroll" id="camps"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="s-prod">
+      <div class="cardhead">
+        <div><h2><span class="n">4</span>Venda por produto</h2><p class="lead" id="prod-lead"></p></div>
+        <div class="ctrl">
+          <div class="seg" role="group" aria-label="Agrupar" id="agrupar"></div>
+          <input type="search" id="busca" placeholder="Buscar produto…">
+        </div>
+      </div>
+      <div class="grid g2">
+        <div class="card"><h3>Top 10 por receita</h3><div class="sub" id="top-sub"></div><div id="top10"></div></div>
+        <div class="card"><h3>Por categoria</h3><div class="sub">receita dos itens (sem frete) no período</div><div id="cats"></div></div>
+        <div class="card" style="grid-column:1/-1"><div class="cardhead"><h3 id="prod-tit">Todos os produtos</h3><span class="sub">clique no título da coluna para ordenar · Δ = receita contra o período anterior</span></div><div class="scroll" id="prods"></div></div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Fontes e definições</h2>
+      <div class="grid g2">
+        <div class="card"><h3>Fontes desta atualização</h3><div id="fontes"></div></div>
+        <div class="card"><h3>Como ler</h3><table><tbody id="glossario"></tbody></table></div>
+      </div>
+    </section>
+  </main>
+</div>
+<div id="tip" role="tooltip"></div>
+
+<script>
+"use strict";
+// ================= senha =================
+const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+async function abrir(pw) {
+  const r = await fetch("data.enc.json", { cache: "no-store" });
+  if (!r.ok) throw new Error("Não achei os dados (data.enc.json).");
+  const e = await r.json();
+  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveKey"]);
+  const key = await crypto.subtle.deriveKey({ name: "PBKDF2", salt: b64(e.sal), iterations: e.iter, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+  return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(e.iv) }, key, b64(e.dados))));
+}
+const LS = "estovile-crm-pw";   // mesma senha do CRM: quem marcou "lembrar" lá já entra direto
+document.getElementById("lockform").addEventListener("submit", async ev => {
+  ev.preventDefault();
+  const pw = $("pw").value; $("erro").textContent = ""; $("abrir").textContent = "Abrindo…";
+  try { const d = await abrir(pw); if ($("lembrar").checked) localStorage.setItem(LS, pw); iniciar(d); }
+  catch (x) { $("erro").textContent = x.name === "OperationError" ? "Senha errada." : (x.message || "Erro ao abrir."); }
+  $("abrir").textContent = "Abrir";
+});
+document.getElementById("sair").addEventListener("click", ev => { ev.preventDefault(); localStorage.removeItem(LS); location.reload(); });
+(async () => { const pw = localStorage.getItem(LS); if (pw) { try { iniciar(await abrir(pw)); } catch { } } })();
+
+// ================= formatação =================
+const $ = id => document.getElementById(id);
+const nf0 = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 0 }), nf1 = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 1 }), nf2 = new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const brl = v => v == null || isNaN(v) ? "—" : "R$ " + (Math.abs(v) >= 1000 ? nf0.format(v) : nf2.format(v));
+const brlK = v => v == null || isNaN(v) ? "—" : Math.abs(v) >= 1e6 ? "R$ " + nf1.format(v / 1e6) + " mi" : Math.abs(v) >= 1e4 ? "R$ " + nf0.format(v / 1e3) + " mil" : Math.abs(v) >= 1e3 ? "R$ " + nf1.format(v / 1e3) + " mil" : "R$ " + nf0.format(v);
+const n0 = v => v == null || isNaN(v) ? "—" : nf0.format(v);
+const n1 = v => v == null || isNaN(v) ? "—" : nf1.format(v);
+const xx = v => v == null || isNaN(v) || !isFinite(v) ? "—" : nf2.format(v) + "x";
+const pct = (v, c = 0) => v == null || isNaN(v) || !isFinite(v) ? "—" : new Intl.NumberFormat("pt-BR", { style: "percent", maximumFractionDigits: c }).format(v);
+const MES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
+const MESL = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
+const mesLbl = m => MES[+m.slice(5, 7) - 1] + "/" + m.slice(2, 4);
+const mesLong = m => MESL[+m.slice(5, 7) - 1] + " de " + m.slice(0, 4);
+const dBR = s => s ? s.slice(8, 10) + "/" + s.slice(5, 7) : "—";
+const dBRy = s => s ? s.slice(8, 10) + "/" + s.slice(5, 7) + "/" + s.slice(2, 4) : "—";
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const sum = (a, f = x => x) => a.reduce((s, x) => s + f(x), 0);
+const DAY = 864e5;
+const toD = s => new Date(s + "T12:00:00");
+const iso = d => d.toISOString().slice(0, 10);
+const addDays = (s, n) => iso(new Date(toD(s).getTime() + n * DAY));
+const diffD = (a, b) => Math.round((toD(b) - toD(a)) / DAY);
+const div = (a, b) => b ? a / b : null;
+const diasNoMes = m => new Date(+m.slice(0, 4), +m.slice(5, 7), 0).getDate();
+const somaMes = (m, n) => { const t = +m.slice(0, 4) * 12 + +m.slice(5, 7) - 1 + n; return `${Math.floor(t / 12)}-${String(t % 12 + 1).padStart(2, "0")}`; };
+
+const tip = $("tip");
+document.addEventListener("mousemove", e => {
+  const t = e.target.closest && e.target.closest("[data-tip]");
+  if (!t) { tip.style.opacity = 0; return; }
+  tip.textContent = t.getAttribute("data-tip");
+  const w = tip.offsetWidth, h = tip.offsetHeight;
+  tip.style.left = Math.min(e.clientX + 14, innerWidth - w - 8) + "px";
+  tip.style.top = (e.clientY + h + 20 > innerHeight ? e.clientY - h - 10 : e.clientY + 14) + "px";
+  tip.style.opacity = 1;
+});
+
+// ================= dados =================
+let D, HOJE, ORD = [], MD = [], PROD = [];
+const SITE = "Site", DIRETA = "Venda direta";
+const COR = { "Site": "var(--s1)", "Venda direta": "var(--s2)", "TikTok Shop": "var(--s4)", "Outros": "var(--s7)" };
+const cor = c => COR[c] || "var(--s7)";
+const grupoMeta = c => c === SITE || c === DIRETA ? c : "Outros";
+
+function preparar() {
+  const T = D.tab, nm = (t, i) => i < 0 ? null : T[t][i];
+  PROD = D.prod.map(([modelo, corP, cat, linha], i) => ({ i, modelo, cor: corP, cat, linha }));
+  const M = D.meta, alias = M ? M.alias_utm : {};
+  ORD = D.pedidos.map(r => ({ d: r[0], canal: nm("canal", r[1]), v: r[2], nova: r[3] === 1, origem: nm("origem", r[4]), utm: nm("utm", r[5]),
+    camp: r[6] >= 0 ? (M ? alias[r[6]] ?? r[6] : r[6]) : -1, cupom: nm("cupom", r[7]), desc: r[8], frete: r[9], cb: r[10],
+    itens: r[11].map(([p, q, v]) => ({ p: PROD[p], q, v })) }));
+  MD = M ? M.dia.map(r => ({ d: r[0], c: r[1], g: r[2], imp: r[3], cl: r[4], lpv: r[5], atc: r[6], chk: r[7], cp: r[8], val: r[9] })) : [];
+}
+const CANAIS = () => { const s = {}; ORD.forEach(o => s[o.canal] = (s[o.canal] || 0) + o.v); return Object.keys(s).sort((a, b) => s[b] - s[a]); };
+
+// ================= filtros =================
+const F = { canal: "Todos", preset: "mes", ini: null, fim: null, agr: "modelo", sort: { k: "rec", asc: false }, csort: { k: "g", asc: false }, busca: "" };
+const PRESETS = [["mes", "Este mês"], ["mesant", "Mês passado"], ["7d", "7 dias"], ["30d", "30 dias"], ["90d", "90 dias"], ["ano", "Este ano"]];
+function aplicarPreset(k) {
+  F.preset = k;
+  const m = HOJE.slice(0, 7);
+  if (k === "mes") { F.ini = m + "-01"; F.fim = HOJE; }
+  else if (k === "mesant") { const a = somaMes(m, -1); F.ini = a + "-01"; F.fim = a + "-" + diasNoMes(a); }
+  else if (k === "ano") { F.ini = HOJE.slice(0, 4) + "-01-01"; F.fim = HOJE; }
+  else { F.ini = addDays(HOJE, -(parseInt(k) - 1)); F.fim = HOJE; }
+}
+function anterior() {
+  // mês até hoje: compara com os mesmos dias do mês anterior; mês fechado: mês anterior inteiro; resto: mesmo nº de dias antes
+  const ehIni = F.ini.slice(8) === "01", mI = F.ini.slice(0, 7), mF = F.fim.slice(0, 7);
+  if (ehIni && mI === mF) {
+    const a = somaMes(mI, -1), dd = Math.min(+F.fim.slice(8), diasNoMes(a));
+    const fimCheio = +F.fim.slice(8) === diasNoMes(mI);
+    return [a + "-01", a + "-" + String(fimCheio ? diasNoMes(a) : dd).padStart(2, "0")];
+  }
+  const n = diffD(F.ini, F.fim) + 1; return [addDays(F.ini, -n), addDays(F.ini, -1)];
+}
+const noPer = (d, ini, fim) => d >= ini && d <= fim;
+const doCanal = o => F.canal === "Todos" || o.canal === F.canal;
+
+function calc(ini, fim, canal = F.canal) {
+  const os = ORD.filter(o => noPer(o.d, ini, fim) && (canal === "Todos" || o.canal === canal));
+  const rec = sum(os, o => o.v), pecas = sum(os, o => sum(o.itens, i => i.q)), recIt = sum(os, o => sum(o.itens, i => i.v));
+  const novas = os.filter(o => o.nova);
+  const md = MD.filter(r => noPer(r.d, ini, fim));
+  const site = canal === "Todos" || canal === SITE ? ORD.filter(o => noPer(o.d, ini, fim) && o.canal === SITE) : [];
+  const recSite = sum(site, o => o.v), viaMeta = site.filter(o => o.utm === "Meta Ads");
+  const gasto = sum(md, r => r.g);
+  return { os, rec, ped: os.length, tk: div(rec, os.length), pecas, ppp: div(pecas, os.length), pm: div(recIt, pecas),
+    novas: novas.length, pNovas: div(novas.length, os.length), desc: sum(os, o => o.desc), frete: sum(os, o => o.frete), cb: sum(os, o => o.cb),
+    md, gasto, recSite, pedSite: site.length, novasSite: site.filter(o => o.nova).length, recMeta: sum(viaMeta, o => o.v), pedMeta: viaMeta.length,
+    valMeta: sum(md, r => r.val), cpMeta: sum(md, r => r.cp),
+    roas: div(recSite, gasto), roasUtm: div(sum(viaMeta, o => o.v), gasto), roasMeta: div(sum(md, r => r.val), gasto),
+    cpa: div(gasto, site.length), cac: div(gasto, site.filter(o => o.nova).length) };
+}
+
+// ================= componentes =================
+function delta(cur, prev, { inv = false, pp = false } = {}) {
+  if (prev == null || cur == null || (!pp && !prev)) return "";
+  const d = pp ? cur - prev : cur / prev - 1;
+  if (!isFinite(d)) return "";
+  const cls = Math.abs(d) < 0.005 ? "flat" : (d > 0) !== inv ? "up" : "down", ar = cls === "flat" ? "→" : d > 0 ? "▲" : "▼";
+  const txt = pp ? `${d > 0 ? "+" : ""}${nf1.format(d * 100)} p.p.` : `${d > 0 ? "+" : ""}${nf0.format(d * 100)}%`;
+  return `<span class="dl ${cls}">${ar} ${txt}</span>`;
+}
+function tile(k, v, d, tipTxt, hl) { return `<div class="tile${hl ? " hl" : ""}" ${tipTxt ? `data-tip="${esc(tipTxt)}"` : ""}><div class="k">${esc(k)}</div><div class="v">${v}</div>${d ? `<div class="d">${d}</div>` : ""}</div>`; }
+function barras(el, rows, { fmt = brl, lw = 150 } = {}) {
+  if (!rows.length) { el.innerHTML = `<div class="sub">Nada no período.</div>`; return; }
+  const m = Math.max(...rows.map(r => r.v || 0), 1e-9);
+  el.innerHTML = `<div class="bl" style="--lw:${lw}px">` + rows.map(r =>
+    `<div class="br" ${r.tip ? `data-tip="${esc(r.tip)}"` : ""}><span class="l" title="${esc(r.l)}">${r.sw ? `<i class="sw" style="--c:${r.sw};margin-right:6px;display:inline-block"></i>` : ""}${esc(r.l)}</span>`
+    + `<span class="t"><i style="width:${Math.max(0, (r.v || 0) / m * 100)}%;background:${r.c || "var(--s1)"}"></i></span>`
+    + `<span class="x">${esc(fmt(r.v))}${r.x ? `<small>${esc(r.x)}</small>` : ""}</span></div>`).join("") + `</div>`;
+}
+// tabela ordenável: cols = [{t, k, f, cls, v(row)->valor p/ ordenar}]
+function tabela(el, cols, rows, st, { total, click, rerender } = {}) {
+  const val = (c, r) => c.v ? c.v(r) : r[c.k];
+  const sc = cols.find(c => c.k === st.k) || cols[1];
+  rows = [...rows].sort((a, b) => { const x = val(sc, a), y = val(sc, b); const r = (x ?? -Infinity) < (y ?? -Infinity) ? -1 : (x ?? -Infinity) > (y ?? -Infinity) ? 1 : 0; return st.asc ? r : -r; });
+  el.innerHTML = `<table><thead><tr>${cols.map(c => `<th class="sort ${c.cls || ""}${c.k === st.k ? " on" : ""}" data-k="${c.k}">${esc(c.t)}${c.k === st.k ? (st.asc ? " ↑" : " ↓") : ""}</th>`).join("")}</tr></thead><tbody>`
+    + rows.map((r, i) => `<tr ${click ? `class="click" data-i="${i}"` : ""}>${cols.map(c => `<td class="${c.cls || ""}">${c.f ? c.f(r[c.k], r) : esc(r[c.k])}</td>`).join("")}</tr>`).join("")
+    + (total ? `<tr class="tot">${cols.map(c => `<td class="${c.cls || ""}">${c.f ? c.f(total[c.k], total) : esc(total[c.k] ?? "")}</td>`).join("")}</tr>` : "")
+    + `</tbody></table>`;
+  el.querySelectorAll("th.sort").forEach(th => th.addEventListener("click", () => { const k = th.dataset.k; if (st.k === k) st.asc = !st.asc; else { st.k = k; st.asc = k === cols[0].k; } rerender(); }));
+  if (click) el.querySelectorAll("tr.click").forEach(tr => tr.addEventListener("click", () => click(rows[+tr.dataset.i])));
+}
+function ticks(max, n = 4) { if (max <= 0) return [0, 1]; const raw = max / n, p = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / p; const st = (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * p; const o = []; for (let v = 0; v < max + st * 0.999; v += st) o.push(v); return o; }
+function colPath(x, y0, w, h) { if (h <= 0) return ""; const r = Math.min(4, w / 2, h); return `M${x},${y0} v-${h - r} a${r},${r} 0 0 1 ${r},-${r} h${w - 2 * r} a${r},${r} 0 0 1 ${r},${r} v${h - r} z`; }
+// colunas empilhadas
+function colunas(el, labels, series, { fmt = brl, fmtAxis = brlK, xl = mesLbl, H = 230, extra } = {}) {
+  const W = Math.max(el.clientWidth || 480, 280), L = 60, B = 24, T = 6;
+  const tot = labels.map((_, i) => sum(series, s => s.v[i] || 0)), tk = ticks(Math.max(...tot, 0)), top = tk[tk.length - 1] || 1;
+  const pw = W - L - 4, ph = H - B - T, step = pw / labels.length, bw = Math.max(2, Math.min(30, step - 3)), y = v => T + ph - v / top * ph;
+  let s = `<svg width="${W}" height="${H}">`;
+  tk.forEach(t => s += `<line x1="${L}" x2="${W}" y1="${y(t)}" y2="${y(t)}" stroke="var(--grid)"/><text x="${L - 6}" y="${y(t) + 4}" text-anchor="end">${esc(fmtAxis(t))}</text>`);
+  const every = Math.ceil(labels.length / Math.max(1, Math.floor(pw / 46)));
+  labels.forEach((lb, i) => {
+    const x = L + i * step + (step - bw) / 2; let acc = 0;
+    const tt = xl(lb) + "\n" + series.filter(se => se.v[i]).map(se => `${se.n}: ${fmt(se.v[i])}`).join("\n") + (series.length > 1 ? `\nTotal: ${fmt(tot[i])}` : "") + (extra ? extra(i) : "");
+    s += `<g data-tip="${esc(tt)}"><rect x="${L + i * step}" y="${T}" width="${step}" height="${ph}" fill="transparent"/>`;
+    series.forEach((se, si) => {
+      const v = se.v[i] || 0, h = v / top * ph; if (h <= 0) return;
+      const last = series.slice(si + 1).every(o => !(o.v[i] > 0)), hh = acc > 0 ? Math.max(0, h - 2) : h;
+      s += last ? `<path d="${colPath(x, y(acc) - (h - hh), bw, hh)}" fill="${se.c}"/>` : `<rect x="${x}" y="${y(acc) - h}" width="${bw}" height="${hh}" fill="${se.c}"/>`;
+      acc += v;
+    });
+    s += `</g>`;
+    if (i % every === 0) s += `<text x="${L + i * step + step / 2}" y="${H - 6}" text-anchor="middle">${esc(xl(lb))}</text>`;
+  });
+  s += `<line x1="${L}" x2="${W}" y1="${y(0)}" y2="${y(0)}" stroke="var(--axis)"/></svg>`;
+  el.innerHTML = (series.length > 1 ? `<div class="legend">${series.map(se => `<span><i style="--c:${se.c}"></i>${esc(se.n)}</span>`).join("")}</div>` : "") + s;
+}
+// linhas (séries com v[] e opcional dash)
+function linhas(el, labels, series, { fmt = brl, fmtAxis = brlK, xl = dBR, H = 230, tipExtra } = {}) {
+  const W = Math.max(el.clientWidth || 480, 280), L = 60, B = 24, T = 8, R = 12, n = labels.length;
+  const all = series.flatMap(s => s.v.filter(v => v != null)), tk = ticks(Math.max(...all, 0)), top = tk[tk.length - 1] || 1;
+  const pw = W - L - R, ph = H - B - T, x = i => L + (n === 1 ? pw / 2 : i / (n - 1) * pw), y = v => T + ph - v / top * ph;
+  let s = `<svg width="${W}" height="${H}">`;
+  tk.forEach(t => s += `<line x1="${L}" x2="${W - R}" y1="${y(t)}" y2="${y(t)}" stroke="var(--grid)"/><text x="${L - 6}" y="${y(t) + 4}" text-anchor="end">${esc(fmtAxis(t))}</text>`);
+  s += `<line x1="${L}" x2="${W - R}" y1="${y(0)}" y2="${y(0)}" stroke="var(--axis)"/>`;
+  const every = Math.ceil(n / Math.max(1, Math.floor(pw / 46)));
+  labels.forEach((lb, i) => { if (i % every === 0) s += `<text x="${x(i)}" y="${H - 6}" text-anchor="middle">${esc(xl(lb))}</text>`; });
+  series.forEach(se => {
+    let d = "", pen = false;
+    se.v.forEach((v, i) => { if (v == null) { pen = false; return; } d += (pen ? "L" : "M") + x(i) + "," + y(v); pen = true; });
+    s += `<path d="${d}" fill="none" stroke="${se.c}" stroke-width="${se.dash ? 1.5 : 2}" ${se.dash ? 'stroke-dasharray="5 4"' : ""} stroke-linejoin="round" stroke-linecap="round"/>`;
+    if (!se.dash) { const li = se.v.map((v, i) => v == null ? -1 : i).filter(i => i >= 0).pop(); if (li != null) s += `<circle cx="${x(li)}" cy="${y(se.v[li])}" r="4" fill="${se.c}" stroke="var(--surface)" stroke-width="2"/>`; }
+  });
+  s += `<line class="xh" y1="${T}" y2="${T + ph}" stroke="var(--axis)" opacity="0"/><g class="xd"></g><rect class="hit" x="${L}" y="${T}" width="${pw}" height="${ph}" fill="transparent"/></svg>`;
+  el.innerHTML = (series.length > 1 ? `<div class="legend">${series.map(se => `<span><i class="${se.dash ? "dash" : "ln"}" style="--c:${se.c}"></i>${esc(se.n)}</span>`).join("")}</div>` : "") + s;
+  const svg = el.querySelector("svg"), hit = svg.querySelector(".hit"), xh = svg.querySelector(".xh"), xd = svg.querySelector(".xd");
+  hit.addEventListener("mousemove", e => {
+    const i = Math.max(0, Math.min(n - 1, Math.round((e.clientX - svg.getBoundingClientRect().left - L) / pw * (n - 1))));
+    xh.setAttribute("x1", x(i)); xh.setAttribute("x2", x(i)); xh.setAttribute("opacity", 1);
+    xd.innerHTML = series.map(se => se.v[i] == null ? "" : `<circle cx="${x(i)}" cy="${y(se.v[i])}" r="3.5" fill="${se.c}" stroke="var(--surface)" stroke-width="2"/>`).join("");
+    hit.setAttribute("data-tip", xl(labels[i]) + "\n" + series.filter(se => se.v[i] != null).map(se => `${se.n}: ${fmt(se.v[i])}`).join("\n") + (tipExtra ? tipExtra(i) : ""));
+  });
+  hit.addEventListener("mouseleave", () => { xh.setAttribute("opacity", 0); xd.innerHTML = ""; hit.removeAttribute("data-tip"); tip.style.opacity = 0; });
+}
+const diasEntre = (ini, fim) => { const o = []; for (let d = ini; d <= fim; d = addDays(d, 1)) o.push(d); return o; };
+
+// ================= 1. metas =================
+function mesesMeta() { const s = new Set(Object.keys(D.metas)); s.add(HOJE.slice(0, 7)); return [...s].sort(); }
+function renderMetas() {
+  const m = $("mes-meta").value, mt = D.metas[m], nd = diasNoMes(m), ini = m + "-01", fim = m + "-" + nd;
+  const corrente = HOJE.slice(0, 7) === m, futuro = m > HOJE.slice(0, 7);
+  const dia = corrente ? +HOJE.slice(8) : futuro ? 0 : nd;     // dias corridos considerados
+  const os = ORD.filter(o => noPer(o.d, ini, fim));
+  const real = g => sum(os.filter(o => g === "Total" || grupoMeta(o.canal) === g), o => o.v);
+  const peds = g => os.filter(o => g === "Total" || grupoMeta(o.canal) === g).length;
+  if (!mt) {
+    $("meta-lead").innerHTML = `Sem meta cadastrada para ${mesLong(m)}. Cadastre em <code>metas_vendas.json</code> no PC e rode o script de novo.`;
+  } else {
+    const fr = Object.entries(mt.fracao).map(([k, v]) => `${k} ${pct(v)}`).join(" · ");
+    $("meta-lead").innerHTML = `Meta de <b>${brl(mt.total)}</b> em ${mesLong(m)}, dividida entre os canais pela ${esc(mt.base)}: ${esc(fr)}. `
+      + (corrente ? `Hoje é o dia ${dia} de ${nd}: o "esperado até hoje" é a meta × ${dia}/${nd} (ritmo linear). A projeção mantém a média diária do mês até agora.` : futuro ? "Mês ainda não começou." : "Mês fechado.");
+  }
+  const grupos = ["Total", ...(mt ? Object.keys(mt.canais) : [SITE, DIRETA].filter(g => real(g) > 0))];
+  $("metas").innerHTML = grupos.map(g => {
+    const r = real(g), alvo = mt ? (g === "Total" ? mt.total : mt.canais[g]) : null, p = peds(g);
+    const esp = alvo != null ? alvo * dia / nd : null, proj = dia ? r / dia * nd : null;
+    const falta = alvo != null ? Math.max(0, alvo - r) : null, rest = nd - dia, porDia = rest > 0 && falta != null ? falta / rest : null;
+    const ating = div(r, alvo), ritmo = div(r, esp);
+    const st = alvo == null ? "" : ritmo == null ? "" : ritmo >= 1 ? ["up", "No ritmo"] : ritmo >= 0.85 ? ["warn", "Um pouco abaixo"] : ["down", "Abaixo do ritmo"];
+    const corB = st ? `var(--${st[0] === "up" ? "good" : st[0] === "warn" ? "warn" : "bad"})` : cor(g);
+    const larg = alvo ? Math.min(100, r / alvo * 100) : 0, mark = alvo ? Math.min(100, (esp || 0) / alvo * 100) : null;
+    return `<div class="mcard ${g === "Total" ? "total" : ""}" ${g !== "Total" ? `data-canal="${esc(g)}" data-tip="Clique para ver o canal ${esc(g)} em detalhe"` : ""}>
+      <div class="top"><div><div class="sub">${g === "Total" ? "Estovile (todos os canais)" : `<i class="sw" style="--c:${cor(g)};display:inline-block;margin-right:6px"></i>${esc(g)}`}</div>
+        <div><span class="v">${brl(r)}</span> <span class="of">${alvo != null ? "de " + brl(alvo) + " · " + pct(ating) : ""}</span></div></div>
+        ${st && (corrente || !futuro) ? `<span class="badge ${st[0]}">${corrente ? st[1] : ating >= 1 ? "Meta batida" : "Não bateu"}</span>` : ""}</div>
+      ${alvo != null ? `<div class="prog"><i style="width:${larg}%;background:${corB}"></i>${corrente ? `<b style="left:calc(${mark}% - 1px)" data-tip="Esperado até hoje: ${esc(brl(esp))}"></b>` : ""}</div>` : ""}
+      <div class="mstats">
+        ${corrente && alvo != null ? `<div>Esperado até hoje<b>${brl(esp)}</b></div><div>Projeção do mês<b class="${proj >= alvo ? "up" : "down"}">${brl(proj)}</b></div>` : ""}
+        ${alvo != null ? `<div>Falta<b>${brl(falta)}</b></div>` : ""}
+        ${corrente && porDia != null ? `<div>Precisa por dia<b>${brl(porDia)}</b><span>${rest} dias restantes</span></div>` : ""}
+        <div>Pedidos<b>${n0(p)}</b></div><div>Ticket médio<b>${brl(div(r, p))}</b></div>
+        ${corrente && alvo != null && div(r, p) ? `<div>Pedidos que faltam<b>${n0(Math.ceil(falta / div(r, p)))}</b><span>no ticket atual</span></div>` : ""}
+      </div></div>`;
+  }).join("");
+  $("metas").querySelectorAll(".mcard[data-canal]").forEach(c => c.addEventListener("click", () => {
+    const g = c.dataset.canal; if (g === "Outros") return; setCanal(g); $("s-canal").scrollIntoView({ behavior: "smooth" });
+  }));
+  // acumulado
+  const ds = diasEntre(ini, fim), lim = corrente ? HOJE : fim;
+  const serie = (g) => { let a = 0; return ds.map(d => { if (d > lim || futuro) return null; a += sum(os.filter(o => o.d === d && (g === "Total" || grupoMeta(o.canal) === g)), o => o.v); return a; }); };
+  const ser = [{ n: "Total realizado", c: "var(--ink)", v: serie("Total") }];
+  if (mt) ser.push({ n: "Meta total (ritmo)", c: "var(--ink2)", dash: true, v: ds.map((_, i) => mt.total * (i + 1) / nd) });
+  (mt ? Object.keys(mt.canais) : [SITE, DIRETA]).forEach(g => {
+    ser.push({ n: g + " realizado", c: cor(g), v: serie(g) });
+    if (mt) ser.push({ n: "Meta " + g, c: cor(g), dash: true, v: ds.map((_, i) => mt.canais[g] * (i + 1) / nd) });
+  });
+  $("acum-tit").textContent = `Receita acumulada em ${mesLong(m)} × meta`;
+  linhas($("acum"), ds, ser, { H: 260 });
+}
+
+// ================= 2. canais =================
+function renderCanais() {
+  const [ai, af] = anterior();
+  const tot = calc(F.ini, F.fim, "Todos"), totA = calc(ai, af, "Todos");
+  $("canais-lead").innerHTML = `${dBRy(F.ini)} a ${dBRy(F.fim)} contra ${dBRy(ai)} a ${dBRy(af)}. Total <b>${brl(tot.rec)}</b> ${delta(tot.rec, totA.rec)} em ${n0(tot.ped)} pedidos. <b>Clique numa linha</b> para ver o canal em detalhe.`;
+  const rows = CANAIS().map(c => { const x = calc(F.ini, F.fim, c), a = calc(ai, af, c); return { canal: c, rec: x.rec, recA: a.rec, share: div(x.rec, tot.rec), ped: x.ped, pedA: a.ped, tk: x.tk, tkA: a.tk, ppp: x.ppp, pNovas: x.pNovas, desc: div(x.desc, x.rec + x.desc) }; }).filter(r => r.rec || r.recA);
+  const st = F.csortCanais ||= { k: "rec", asc: false };
+  tabela($("tab-canais"), [
+    { t: "Canal", k: "canal", cls: "l", f: v => `<i class="sw" style="--c:${cor(v)};display:inline-block;margin-right:6px"></i>${esc(v)}${F.canal === v ? " ✓" : ""}` },
+    { t: "Receita", k: "rec", f: (v, r) => brl(v) + " " + delta(v, r.recA) },
+    { t: "% do total", k: "share", f: v => pct(v) },
+    { t: "Pedidos", k: "ped", f: (v, r) => n0(v) + " " + delta(v, r.pedA) },
+    { t: "Ticket médio", k: "tk", f: (v, r) => brl(v) + " " + delta(v, r.tkA) },
+    { t: "Peças/pedido", k: "ppp", f: v => n1(v) },
+    { t: "% clientes novas", k: "pNovas", f: v => pct(v) },
+    { t: "Desconto", k: "desc", f: v => pct(v, 1) },
+  ], rows, st, { total: { canal: "Total", rec: tot.rec, recA: totA.rec, share: 1, ped: tot.ped, pedA: totA.ped, tk: tot.tk, tkA: totA.tk, ppp: tot.ppp, pNovas: tot.pNovas, desc: div(tot.desc, tot.rec + tot.desc) }, click: r => { setCanal(r.canal); $("s-canal").scrollIntoView({ behavior: "smooth" }); }, rerender: renderCanais });
+  // por dia (ou semana se longo)
+  const cs = CANAIS(), ds = diasEntre(F.ini, F.fim), semanal = ds.length > 70;
+  const chaves = semanal ? [...new Set(ds.map(d => d.slice(0, 7)))] : ds;
+  const k = d => semanal ? d.slice(0, 7) : d;
+  $("dia-sub").textContent = semanal ? "R$ por mês, empilhado por canal" : "R$ por dia, empilhado por canal · passe o mouse para os valores";
+  const os = ORD.filter(o => noPer(o.d, F.ini, F.fim));
+  colunas($("dia-canal"), chaves, cs.map(c => ({ n: c, c: cor(c), v: chaves.map(ch => sum(os.filter(o => o.canal === c && k(o.d) === ch), o => o.v)) })).filter(s => sum(s.v)), { xl: semanal ? mesLbl : dBR, extra: i => `\nPedidos: ${os.filter(o => k(o.d) === chaves[i]).length}` });
+  const ms = []; for (let i = 11; i >= 0; i--) ms.push(somaMes(HOJE.slice(0, 7), -i));
+  colunas($("mes-canal"), ms, cs.map(c => ({ n: c, c: cor(c), v: ms.map(m => sum(ORD.filter(o => o.canal === c && o.d.slice(0, 7) === m), o => o.v)) })).filter(s => sum(s.v)),
+    { extra: i => D.metas[ms[i]] ? `\nMeta: ${brl(D.metas[ms[i]].total)}` : "" });
+}
+
+// ================= 3. canal em detalhe =================
+function renderCanal() {
+  const c = F.canal, [ai, af] = anterior(), x = calc(F.ini, F.fim), a = calc(ai, af);
+  const site = c === SITE || c === "Todos";
+  $("canal-tit").textContent = c === "Todos" ? "Todos os canais em detalhe" : `Canal: ${c}`;
+  const m = F.ini.slice(0, 7), mt = D.metas[m], alvo = mt && F.ini.slice(8) === "01" && F.fim.slice(0, 7) === m ? (c === "Todos" ? mt.total : mt.canais[grupoMeta(c)]) : null;
+  $("canal-lead").innerHTML = (c === "Todos" ? "Escolha um canal no topo (ou clique numa linha da tabela acima) para ver só ele. " : "")
+    + `Período ${dBRy(F.ini)} a ${dBRy(F.fim)} · Δ contra ${dBRy(ai)} a ${dBRy(af)}.`
+    + (c === DIRETA ? " Venda direta = pedidos lançados no Bling fora das lojas virtuais (showroom, WhatsApp, Instagram)." : "")
+    + (c === SITE ? " Site = Shopify (e a Nuvemshop antiga, até 06/2026)." : "");
+  let t = tile("Receita", brl(x.rec), delta(x.rec, a.rec) + (alvo ? ` · ${pct(div(x.rec, alvo))} da meta (${brlK(alvo)})` : ""), "Receita dos pedidos pagos, com frete, já sem reembolso", true)
+    + tile("Pedidos", n0(x.ped), delta(x.ped, a.ped))
+    + tile("Ticket médio", brl(x.tk), delta(x.tk, a.tk), "Receita ÷ pedidos")
+    + tile("Peças por pedido", n1(x.ppp), delta(x.ppp, a.ppp))
+    + tile("Preço médio por peça", brl(x.pm), delta(x.pm, a.pm), "Receita dos itens (sem frete) ÷ peças")
+    + tile("Clientes novas", n0(x.novas), `${pct(x.pNovas)} dos pedidos ${delta(x.novas, a.novas)}`, "Pedido que é a 1ª compra da pessoa em qualquer canal (mesma pessoa por e-mail, telefone ou CPF)")
+    + tile("Descontos", brl(x.desc), `${pct(div(x.desc, x.rec + x.desc), 1)} do bruto`, "Cupons e descontos dos pedidos do site (o Bling não separa o desconto da venda direta)");
+  if (c === SITE) t += tile("Cashback usado", brl(x.cb), "", "Crédito de cashback abatido nos pedidos (Yampi)");
+  $("canal-tiles").innerHTML = t;
+  $("site-bloco").classList.toggle("hide", !site || !D.meta);
+  if (!site || !D.meta) return;
+  const semGasto = !x.gasto;
+  $("ads-tiles").innerHTML =
+    tile("Investimento Meta", brl(x.gasto), delta(x.gasto, a.gasto, { inv: false }), `Conta ${D.meta.conta}, convertido de US$ pelo dólar PTAX do dia`)
+    + tile("ROAS real (site)", xx(x.roas), delta(x.roas, a.roas), "Toda a receita do site ÷ investimento na Meta. É o número que paga a conta.", true)
+    + tile("ROAS UTM", xx(x.roasUtm), delta(x.roasUtm, a.roasUtm) + ` · ${brlK(x.recMeta)}`, "Receita só dos pedidos do site com utm_source da Meta ÷ investimento (último clique)")
+    + tile("ROAS Meta", xx(x.roasMeta), delta(x.roasMeta, a.roasMeta) + ` · ${n0(x.cpMeta)} compras`, "Valor de compra que a própria Meta atribui (janela da conta) ÷ investimento")
+    + tile("CPA (custo por pedido)", brl(x.cpa), delta(x.cpa, a.cpa, { inv: true }), "Investimento ÷ todos os pedidos do site")
+    + tile("Custo por cliente nova", brl(x.cac), delta(x.cac, a.cac, { inv: true }), "Investimento ÷ pedidos do site que são 1ª compra")
+    + tile("% pedidos via Meta", pct(div(x.pedMeta, x.pedSite)), `${n0(x.pedMeta)} de ${n0(x.pedSite)} pedidos`, "Pedidos do site com UTM da Meta");
+  // dia: investimento × receita do site
+  const ds = diasEntre(F.ini, F.fim), semanal = ds.length > 70, chaves = semanal ? [...new Set(ds.map(d => d.slice(0, 7)))] : ds, k = d => semanal ? d.slice(0, 7) : d;
+  const g = chaves.map(ch => sum(x.md.filter(r => k(r.d) === ch), r => r.g));
+  const rs = chaves.map(ch => sum(ORD.filter(o => o.canal === SITE && k(o.d) === ch && noPer(o.d, F.ini, F.fim)), o => o.v));
+  const ru = chaves.map(ch => sum(ORD.filter(o => o.canal === SITE && o.utm === "Meta Ads" && k(o.d) === ch && noPer(o.d, F.ini, F.fim)), o => o.v));
+  linhas($("ads-dia"), chaves, [{ n: "Receita do site", c: "var(--s1)", v: rs }, { n: "Receita UTM Meta", c: "var(--s3)", v: ru }, { n: "Investimento", c: "var(--s2)", v: g }],
+    { xl: semanal ? mesLbl : dBR, tipExtra: i => `\nROAS real: ${xx(div(rs[i], g[i]))}` });
+  // funil
+  const passos = [["Impressões", sum(x.md, r => r.imp)], ["Cliques no link", sum(x.md, r => r.cl)], ["Visualizações da página", sum(x.md, r => r.lpv)], ["Adições ao carrinho", sum(x.md, r => r.atc)], ["Checkouts iniciados", sum(x.md, r => r.chk)], ["Compras (Meta)", x.cpMeta], ["Pedidos com UTM Meta", x.pedMeta]];
+  const mx = Math.max(...passos.slice(1).map(p => p[1]), 1);
+  $("funil").innerHTML = `<div class="funil">` + passos.map(([l, v], i) => {
+    const conv = i ? div(v, passos[i === 6 ? 2 : i - 1][1]) : null;
+    return `<div class="fstep"><span>${esc(l)}</span><span class="t"><i style="width:${i ? Math.max(0.5, v / mx * 100) : 100}%;${i ? "" : "background:var(--axis)"}"></i></span><span class="x">${n0(v)}</span><span class="c" data-tip="${i ? (i === 6 ? "Pedidos UTM ÷ visualizações da página" : "Conversão da etapa anterior") : ""}">${i === 1 ? "CTR " : ""}${conv != null ? pct(conv, 1) : ""}</span></div>`;
+  }).join("") + `</div><div class="sub" style="margin-top:8px">CPM ${brl(div(x.gasto * 1000, passos[0][1]))} · CPC ${brl(div(x.gasto, passos[1][1]))} · custo por carrinho ${brl(div(x.gasto, passos[3][1]))}</div>`;
+  // origem
+  const so = ORD.filter(o => o.canal === SITE && noPer(o.d, F.ini, F.fim)), og = {};
+  so.forEach(o => { const k2 = o.utm || "Sem UTM / direto"; (og[k2] ||= { v: 0, n: 0 }); og[k2].v += o.v; og[k2].n++; });
+  barras($("origem"), Object.entries(og).sort((p, q) => q[1].v - p[1].v).map(([l, o]) => ({ l, v: o.v, x: `${n0(o.n)} ped. · ${pct(div(o.v, sum(so, z => z.v)))}`, c: l === "Meta Ads" ? "var(--s1)" : "var(--s7)" })), { lw: 140 });
+  const cu = {};
+  so.filter(o => o.cupom).forEach(o => { (cu[o.cupom] ||= { v: 0, n: 0 }); cu[o.cupom].v += o.v; cu[o.cupom].n++; });
+  barras($("cupons"), Object.entries(cu).sort((p, q) => q[1].n - p[1].n || q[1].v - p[1].v).slice(0, 10).map(([l, o]) => ({ l, v: o.v, x: `${n0(o.n)} ped.`, c: "var(--s5)" })), { lw: 140 });
+  // campanhas
+  const cp = {};
+  const camp = i => (cp[i] ||= { nome: D.meta.camp[i] || "?", linha: D.meta.linha[i] || "", g: 0, val: 0, cpm: 0, rec: 0, ped: 0, novas: 0 });
+  x.md.forEach(r => { const z = camp(r.c); z.g += r.g; z.val += r.val; z.cpm += r.cp; });
+  so.filter(o => o.utm === "Meta Ads").forEach(o => { const z = o.camp >= 0 ? camp(o.camp) : (cp[-1] ||= { nome: "Sem nome de campanha", linha: "", g: 0, val: 0, cpm: 0, rec: 0, ped: 0, novas: 0 }); z.rec += o.v; z.ped++; z.novas += o.nova ? 1 : 0; });
+  const rows = Object.values(cp).map(z => ({ ...z, roas: div(z.rec, z.g), roasM: div(z.val, z.g), cpa: div(z.g, z.ped) }));
+  const T = { nome: `Total (${rows.length})`, linha: "", g: sum(rows, r => r.g), rec: sum(rows, r => r.rec), ped: sum(rows, r => r.ped), novas: sum(rows, r => r.novas), val: sum(rows, r => r.val), cpm: sum(rows, r => r.cpm) };
+  T.roas = div(T.rec, T.g); T.roasM = div(T.val, T.g); T.cpa = div(T.g, T.ped);
+  const rc = v => v == null ? "—" : `<span class="${v < 1 ? "down" : v < 2 ? "warn" : "up"}">${xx(v)}</span>`;
+  tabela($("camps"), [
+    { t: "Campanha", k: "nome", cls: "l nome", f: (v, r) => `<span title="${esc(v)}">${esc(v)}</span>` },
+    { t: "Linha", k: "linha", cls: "l" },
+    { t: "Investimento", k: "g", f: brl }, { t: "Pedidos UTM", k: "ped", f: n0 }, { t: "Clientes novas", k: "novas", f: n0 },
+    { t: "Receita UTM", k: "rec", f: brl }, { t: "ROAS UTM", k: "roas", f: rc }, { t: "CPA UTM", k: "cpa", f: brl },
+    { t: "Compras Meta", k: "cpm", f: n0 }, { t: "ROAS Meta", k: "roasM", f: rc },
+  ], rows, F.csort, { total: T, rerender: renderCanal });
+}
+
+// ================= 4. produtos =================
+const AGR = [["modelo", "Modelo"], ["cor", "Modelo + cor"], ["linha", "Linha"], ["cat", "Categoria"]];
+const chaveP = p => F.agr === "modelo" ? p.modelo : F.agr === "cor" ? p.modelo + (p.cor ? " - " + p.cor : "") : F.agr === "linha" ? p.linha : p.cat;
+function agregaProd(ini, fim) {
+  const r = {};
+  ORD.filter(o => noPer(o.d, ini, fim) && doCanal(o)).forEach(o => {
+    const vistos = new Set();
+    o.itens.forEach(it => {
+      const k = chaveP(it.p), z = (r[k] ||= { k, cat: it.p.cat, linha: it.p.linha, q: 0, v: 0, ped: 0, canais: {} });
+      z.q += it.q; z.v += it.v; z.canais[o.canal] = (z.canais[o.canal] || 0) + it.v;
+      if (!vistos.has(k)) { vistos.add(k); z.ped++; }
+    });
+  });
+  return r;
+}
+function renderProdutos() {
+  const [ai, af] = anterior(), cur = agregaProd(F.ini, F.fim), ant = agregaProd(ai, af);
+  const tot = sum(Object.values(cur), z => z.v);
+  $("prod-lead").innerHTML = `${F.canal === "Todos" ? "Todos os canais" : "Canal " + esc(F.canal)} · ${dBRy(F.ini)} a ${dBRy(F.fim)} · receita dos itens <b>${brl(tot)}</b> (sem frete; descontos do pedido rateados entre os itens).`
+    + (F.canal === "Todos" || F.canal === SITE ? " No site, o investimento por linha vem das campanhas da Meta com o nome da linha (ex.: “Campanha Vestido Montalcino”)." : "");
+  // gasto Meta por linha
+  const gl = {};
+  if (D.meta && (F.canal === "Todos" || F.canal === SITE)) MD.filter(r => noPer(r.d, F.ini, F.fim)).forEach(r => { const l = D.meta.linha[r.c]; if (l) gl[l] = (gl[l] || 0) + r.g; });
+  const recSiteLinha = {};
+  ORD.filter(o => noPer(o.d, F.ini, F.fim) && o.canal === SITE).forEach(o => o.itens.forEach(it => recSiteLinha[it.p.linha] = (recSiteLinha[it.p.linha] || 0) + it.v));
+  const comGasto = F.agr === "linha" && Object.keys(gl).length;
+  const busca = F.busca.trim().toLowerCase();
+  let rows = Object.values(cur).map(z => ({ ...z, share: div(z.v, tot), pm: div(z.v, z.q), vA: ant[z.k]?.v || 0, d: ant[z.k]?.v ? z.v / ant[z.k].v - 1 : null,
+    g: comGasto ? gl[z.k] || 0 : null, roas: comGasto && gl[z.k] ? div(recSiteLinha[z.k] || 0, gl[z.k]) : null }));
+  const novosAnt = Object.values(ant).filter(z => !cur[z.k] && z.v > 0).length;
+  if (busca) rows = rows.filter(r => r.k.toLowerCase().includes(busca) || r.cat.toLowerCase().includes(busca));
+  const top = [...rows].sort((p, q) => q.v - p.v).slice(0, 10);
+  $("top-sub").textContent = `${AGR.find(a => a[0] === F.agr)[1].toLowerCase()} · R$ e peças vendidas`;
+  barras($("top10"), top.map(r => ({ l: r.k, v: r.v, x: `${n0(r.q)} pç`, c: F.canal === "Todos" ? "var(--s1)" : cor(F.canal), tip: `${r.k}\n${brl(r.v)} · ${n0(r.q)} peças · ${n0(r.ped)} pedidos\n` + Object.entries(r.canais).map(([c, v]) => `${c}: ${brl(v)}`).join("\n") })), { lw: 230 });
+  const cats = {};
+  Object.values(agregaProdCat(F.ini, F.fim)).forEach(z => cats[z.k] = z);
+  barras($("cats"), Object.values(cats).sort((p, q) => q.v - p.v).map(z => ({ l: z.k, v: z.v, x: `${n0(z.q)} pç · ${pct(div(z.v, tot))}`, c: "var(--s7)" })), { lw: 120 });
+  $("prod-tit").textContent = `Todos os produtos (${rows.length})` + (novosAnt ? ` · ${novosAnt} venderam no período anterior e não venderam agora` : "");
+  const cols = [
+    { t: AGR.find(a => a[0] === F.agr)[1], k: "k", cls: "l nome", f: v => `<span title="${esc(v)}">${esc(v)}</span>` },
+    ...(F.agr !== "cat" ? [{ t: "Categoria", k: "cat", cls: "l" }] : []),
+    { t: "Peças", k: "q", f: n0 }, { t: "Pedidos", k: "ped", f: n0 }, { t: "Receita", k: "v", f: brl }, { t: "% receita", k: "share", f: v => pct(v, 1) },
+    { t: "Preço médio", k: "pm", f: brl }, { t: "Período ant.", k: "vA", f: brl },
+    { t: "Δ receita", k: "d", f: v => v == null ? "<span class='sub'>novo</span>" : `<span class="dl ${v > 0.005 ? "up" : v < -0.005 ? "down" : "flat"}">${v > 0 ? "+" : ""}${nf0.format(v * 100)}%</span>` },
+    ...(F.canal === "Todos" ? [{ t: "% no site", k: "pSite", v: r => div(r.canais[SITE] || 0, r.v), f: (v, r) => pct(div(r.canais[SITE] || 0, r.v)) }] : []),
+    ...(comGasto ? [{ t: "Invest. Meta", k: "g", f: brl }, { t: "ROAS (site)", k: "roas", f: v => v == null ? "—" : `<span class="${v < 1 ? "down" : v < 2 ? "warn" : "up"}">${xx(v)}</span>` }] : []),
+  ];
+  tabela($("prods"), cols, rows, F.sort, { total: { k: "Total", cat: "", q: sum(rows, r => r.q), ped: null, v: sum(rows, r => r.v), share: div(sum(rows, r => r.v), tot), pm: div(sum(rows, r => r.v), sum(rows, r => r.q)), vA: sum(rows, r => r.vA), d: null, canais: { [SITE]: sum(rows, r => r.canais[SITE] || 0) }, g: comGasto ? sum(rows, r => r.g || 0) : null, roas: null }, rerender: renderProdutos });
+}
+function agregaProdCat(ini, fim) { const s = F.agr; F.agr = "cat"; const r = agregaProd(ini, fim); F.agr = s; return r; }
+
+// ================= fontes =================
+function renderFontes() {
+  const f = D.fontes, it = [];
+  if (f.shopify) it.push(["Shopify (site)", `${n0(f.shopify.validos)} pedidos válidos desde 07/2025 · ${n0(f.shopify.produtos)} produtos`]);
+  if (f.bling) it.push(["Bling (venda direta, Nuvemshop, TikTok)", Object.entries(f.bling.validos_fora_shopify).map(([k, v]) => `${k}: ${n0(v)}`).join(" · ") + (f.bling.sem_itens ? ` · ${f.bling.sem_itens} sem itens` : "")]);
+  if (f.meta) it.push(["Meta Ads", `${esc(f.meta.conta)} (${f.meta.moeda}, fuso ${esc(f.meta.fuso || "?")}) · ${brl(f.meta.gasto_brl)} desde ${dBRy(f.meta.desde)} · dólar médio ${nf2.format(f.meta.cambio_medio)}`]);
+  $("fontes").innerHTML = `<table><tbody>${it.map(([a, b]) => `<tr><td class="l">${esc(a)}</td><td class="l" style="white-space:normal">${b}</td></tr>`).join("")}</tbody></table><div class="sub" style="margin-top:8px">Atualizado em ${esc(D.gerado_em)}.</div>`;
+  const G = [
+    ["Receita", "Pedidos pagos/autorizados e não cancelados, com frete, já sem reembolso (Shopify). No Bling, todo pedido não cancelado fora da loja Shopify."],
+    ["Canais", "Site = Shopify + Nuvemshop antiga · Venda direta = Bling loja 0 (showroom/WhatsApp/Insta) · TikTok Shop = lojas TikTok no Bling."],
+    ["Meta do mês", "Total do metas_vendas.json, dividido entre Site e Venda direta pela proporção do mesmo mês do ano anterior (ou divisão fixa, se estiver no arquivo)."],
+    ["ROAS real", "Receita total do site ÷ investimento Meta. Inclui venda orgânica: é o retorno da operação do site."],
+    ["ROAS UTM", "Receita dos pedidos com utm_source da Meta ÷ investimento (último clique)."],
+    ["ROAS Meta", "Valor de compra que a Meta atribui ÷ investimento. Costuma ser maior que o UTM."],
+    ["Cliente nova", "Pedido que é a 1ª compra da pessoa em qualquer canal (une Shopify e Bling por e-mail, telefone, CPF)."],
+    ["Linha", "Última palavra do nome do modelo (Montalcino, Pienza, Roma…), a mesma usada nos nomes das campanhas."],
+    ["Fuso", "A conta da Meta fecha o dia em Nova York (2 a 3h antes de São Paulo): um dia pode ter um pouco do gasto do outro."],
+  ];
+  $("glossario").innerHTML = G.map(([a, b]) => `<tr><td class="l"><b>${esc(a)}</b></td><td class="l" style="white-space:normal">${esc(b)}</td></tr>`).join("");
+  $("avisos").innerHTML = (D.avisos || []).map(a => `<div class="aviso">${esc(a)}</div>`).join("");
+}
+
+// ================= controles =================
+function setCanal(c) { F.canal = c; renderTudo(); }
+function renderControles() {
+  $("canais").innerHTML = ["Todos", ...CANAIS()].map(c => `<button aria-pressed="${F.canal === c}" data-c="${esc(c)}">${c === "Todos" ? "Todos os canais" : esc(c)}</button>`).join("");
+  $("canais").querySelectorAll("button").forEach(b => b.addEventListener("click", () => setCanal(b.dataset.c)));
+  $("presets").innerHTML = PRESETS.map(([k, l]) => `<button aria-pressed="${F.preset === k}" data-k="${k}">${l}</button>`).join("");
+  $("presets").querySelectorAll("button").forEach(b => b.addEventListener("click", () => { aplicarPreset(b.dataset.k); renderTudo(); }));
+  $("d-ini").value = F.ini; $("d-fim").value = F.fim;
+  $("agrupar").innerHTML = AGR.map(([k, l]) => `<button aria-pressed="${F.agr === k}" data-k="${k}">${l}</button>`).join("");
+  $("agrupar").querySelectorAll("button").forEach(b => b.addEventListener("click", () => { F.agr = b.dataset.k; F.sort = { k: "v", asc: false }; renderControles(); renderProdutos(); }));
+}
+function renderTudo() { renderControles(); renderCanais(); renderCanal(); renderProdutos(); }
+
+function iniciar(d) {
+  D = d; HOJE = d.hoje;
+  $("lock").style.display = "none"; $("app").style.display = "block";
+  $("gerado").textContent = `Atualizado em ${d.gerado_em}`;
+  preparar();
+  F.sort = { k: "v", asc: false };
+  aplicarPreset("mes");
+  $("mes-meta").innerHTML = mesesMeta().map(m => `<option value="${m}" ${m === HOJE.slice(0, 7) ? "selected" : ""}>${mesLbl(m)}${D.metas[m] ? " · " + brlK(D.metas[m].total) : ""}</option>`).join("");
+  $("mes-meta").addEventListener("change", renderMetas);
+  const datas = () => { const a = $("d-ini").value, b = $("d-fim").value; if (a && b && a <= b) { F.ini = a; F.fim = b; F.preset = null; renderTudo(); } };
+  $("d-ini").addEventListener("change", datas); $("d-fim").addEventListener("change", datas);
+  $("busca").addEventListener("input", e => { F.busca = e.target.value; renderProdutos(); });
+  renderFontes(); renderMetas(); renderTudo();
+  let rz; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { renderMetas(); renderTudo(); }, 200); });
+}
+</script>
+</body>
+</html>
