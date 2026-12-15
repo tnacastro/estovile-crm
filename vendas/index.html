@@ -184,10 +184,10 @@ tr.tot td { font-weight: 650; border-top: 1px solid var(--axis); }
           <div class="card"><h3>De onde vieram os pedidos do site</h3><div class="sub">utm_source do pedido (último clique, Shopify/Yampi)</div><div id="origem"></div></div>
           <div class="card"><h3>Cupons mais usados</h3><div class="sub">pedidos do site com cupom no período</div><div id="cupons"></div></div>
           <div class="card" style="grid-column:1/-1" id="s-ads">
-            <div class="cardhead"><h3>Anúncios: os 20% piores do período</h3>
+            <div class="cardhead"><h3>Ranking de anúncios: do pior ao melhor</h3>
               <span class="ctrl sub"><label>Gasto mínimo para avaliar R$ <input type="number" id="ad-min" value="20" min="0" step="5" style="width:70px"></label>
               <label><input type="checkbox" id="ad-ativos"> só os ativos hoje</label>
-              <label><input type="checkbox" id="ad-todos"> mostrar todos</label></span></div>
+              <label><input type="checkbox" id="ad-todos"> incluir os abaixo do mínimo</label></span></div>
             <div class="sub" id="ads-lead" style="margin:4px 0 10px"></div>
             <div class="tiles" id="ads-res" style="margin-bottom:12px"></div>
             <div class="scroll" id="ads-tab"></div>
@@ -580,37 +580,74 @@ function renderCanal() {
   renderAds();
 }
 
-// ----- anúncios: os 20% piores (só quem gastou o mínimo; retorno = o MAIOR entre receita UTM e valor que a Meta atribui)
-F.asort = { k: "roas", asc: true };
+// ----- anúncios: ranking do pior ao melhor (nota 0–100; 50 = média da conta no período)
+// Retorno = o MAIOR entre a receita dos pedidos com a UTM do anúncio e o valor que a Meta atribui.
+// Nota = ROAS ajustado ÷ ROAS da conta × 50. ROAS ajustado = (retorno + R$100 × esperado) ÷ (gasto + R$100):
+// com pouco gasto a nota fica perto do esperado; com muito gasto vale o resultado real. O "esperado" parte do
+// ROAS da conta e sobe/desce com os carrinhos do anúncio (vs. o ritmo da conta) e, um pouco, com o CTR.
+const PESO_AD = 100;
+F.asort = { k: "nota", asc: true };
+function notaAds(lista) {
+  const G = sum(lista, z => z.g); if (!G) return {};
+  const base = div(sum(lista, z => z.ret), G) || 0.0001, taxaAtc = sum(lista, z => z.atc) / G, ctr0 = div(sum(lista, z => z.cl), sum(lista, z => z.imp)) || 0;
+  lista.forEach(z => {
+    const esp = z.g * taxaAtc, ci = Math.max(0.4, Math.min(1.6, (z.atc + 3) / (esp + 3)));
+    const ctrf = z.imp && ctr0 ? Math.max(0.5, Math.min(1.5, (z.cl / z.imp) / ctr0)) : 1;
+    z.prior = base * ci * (0.9 + 0.1 * ctrf);
+    z.adj = (z.ret + PESO_AD * z.prior) / (z.g + PESO_AD);
+    z.nota = Math.max(0, Math.min(100, Math.round(50 * z.adj / base)));
+    z.ci = ci; z.ctr = div(z.cl, z.imp);
+  });
+  return { base, conv: div(sum(lista, z => z.cp), sum(lista, z => z.atc)), ctr0 };
+}
+function classe(z, min) {
+  if (z.g < min) return ["Pouco investimento", ""];
+  const pouco = z.g < 80;
+  if (z.nota < 25) return ["Cortar", "down"];
+  if (z.nota < 45) return [pouco ? "Observar" : "Atenção", "warn"];
+  if (z.nota < 70) return ["Ok", ""];
+  return pouco ? ["Promissor", "up"] : ["Escalar", "up"];
+}
 function renderAds() {
   const el = $("ads-tab"); if (!D.meta || !D.meta.ads) { $("s-ads").classList.add("hide"); return; }
   const min = +$("ad-min").value || 0, soAtivos = $("ad-ativos").checked, todos = $("ad-todos").checked;
   const A = {}, get = i => A[i] ||= { i, nome: D.meta.ads[i]?.[0] ?? "?", camp: D.meta.camp[D.meta.ads[i]?.[1]] ?? "—", st: D.meta.ads[i]?.[2] ?? "?", g: 0, imp: 0, cl: 0, atc: 0, cp: 0, val: 0, rec: 0, ped: 0 };
   AD.filter(r => noPer(r.d, F.ini, F.fim)).forEach(r => { const z = get(r.a); z.g += r.g; z.imp += r.imp; z.cl += r.cl; z.atc += r.atc; z.cp += r.cp; z.val += r.val; });
   ORD.filter(o => o.canal === SITE && o.ad >= 0 && noPer(o.d, F.ini, F.fim) && A[o.ad]).forEach(o => { A[o.ad].rec += o.v; A[o.ad].ped++; });
-  const all = Object.values(A).map(z => ({ ...z, ret: Math.max(z.rec, z.val), roas: div(Math.max(z.rec, z.val), z.g), roasU: div(z.rec, z.g), roasM: div(z.val, z.g), cpc: div(z.g, z.cl), cAtc: div(z.g, z.atc) }));
+  const all = Object.values(A).map(z => ({ ...z, ret: Math.max(z.rec, z.val), roas: div(Math.max(z.rec, z.val), z.g), roasU: div(z.rec, z.g), roasM: div(z.val, z.g), cpc: div(z.g, z.cl), cAtc: div(z.g, z.atc), saldo: Math.max(z.rec, z.val) - z.g }));
+  const ref = notaAds(all);                    // a régua é a conta toda no período (ativos e pausados)
+  all.forEach(z => { [z.cls, z.clsC] = classe(z, min); });
   const pool = all.filter(z => !soAtivos || z.st === "Ativo");
   const aval = pool.filter(z => z.g >= min), fora = pool.filter(z => z.g < min);
-  const ord = [...aval].sort((a, b) => a.roas - b.roas || b.g - a.g);
-  const nPior = Math.ceil(aval.length * 0.2), piores = new Set(ord.slice(0, nPior).map(z => z.i));
-  const gA = sum(aval, z => z.g), P = ord.slice(0, nPior), gP = sum(P, z => z.g), rP = sum(P, z => z.ret), zero = aval.filter(z => z.ret === 0);
-  $("ads-lead").innerHTML = `${dBRy(F.ini)} a ${dBRy(F.fim)}. Só entram anúncios com <b>${brl(min)}+</b> de investimento no período (${n0(fora.length)} anúncios com menos, somando ${brl(sum(fora, z => z.g))}, ficaram de fora: quase não rodaram). `
-    + `Retorno = o <b>maior</b> entre a receita dos pedidos com a UTM do anúncio (utm_content) e o valor de compra que a Meta atribui, para só chamar de ruim o que vai mal nas duas medidas. Os 20% piores = os ${n0(nPior)} de menor ROAS (empate: o que gastou mais vem antes).`;
-  $("ads-res").innerHTML = tile("Anúncios avaliados", n0(aval.length), `${brl(gA)} investidos`)
-    + tile("20% piores", n0(nPior), `${brl(gP)} · ${pct(div(gP, gA))} do investimento`, "", true)
-    + tile("Retorno dos 20% piores", brl(rP), `ROAS ${xx(div(rP, gP))}`)
-    + tile("Sem nenhum retorno", n0(zero.length), `${brl(sum(zero, z => z.g))} gastos sem venda`, "Nenhum pedido com a UTM e nenhuma compra atribuída pela Meta")
-    + tile("ROAS dos outros 80%", xx(div(sum(ord.slice(nPior), z => z.ret), sum(ord.slice(nPior), z => z.g))), "", "Para comparar com os piores");
-  const rows = todos ? pool : P, rc = v => v == null ? "—" : `<span class="${v < 1 ? "down" : v < 2 ? "warn" : "up"}">${xx(v)}</span>`;
-  const stc = s => `<span class="badge ${s === "Ativo" ? "down" : ""}" ${s === "Ativo" ? 'data-tip="Ainda está rodando"' : ""}>${esc(s)}</span>`;
+  const ord = [...aval].sort((a, b) => a.nota - b.nota || b.g - a.g);
+  ord.forEach((z, k) => z.pos = k + 1);
+  fora.forEach(z => z.pos = null);
+  const grupo = c => aval.filter(z => z.cls === c), tg = (c, extra = "") => { const g = grupo(c); return `${n0(g.length)} anúncios · ${brl(sum(g, z => z.g))}${extra}`; };
+  const corte = grupo("Cortar"), corteAtivos = corte.filter(z => z.st === "Ativo");
+  $("ads-lead").innerHTML = `${dBRy(F.ini)} a ${dBRy(F.fim)} · ROAS da conta no período <b>${xx(ref.base)}</b> (= nota 50). `
+    + `A nota junta <b>retorno</b> (o maior entre receita UTM e valor que a Meta atribui), <b>investimento</b> (quanto mais gastou, mais o resultado real pesa; com pouco gasto a nota fica perto do esperado), `
+    + `<b>carrinhos</b> (contra o ritmo da conta: ${pct(ref.conv)} dos carrinhos viram compra) e <b>CTR</b> (peso pequeno). Anúncios com menos de ${brl(min)} ${todos ? "aparecem no fim, sem posição" : `ficam de fora (${n0(fora.length)} anúncios, ${brl(sum(fora, z => z.g))})`}: quase não rodaram.`;
+  $("ads-res").innerHTML = tile("Cortar (nota < 25)", n0(corte.length), `${brl(sum(corte, z => z.g))} gastos · retorno ${brl(sum(corte, z => z.ret))}` + (corteAtivos.length ? ` · <b class="down">${corteAtivos.length} ainda ativos</b>` : ""), "Gastaram o suficiente e o retorno ficou muito abaixo da conta", true)
+    + tile("Atenção / Observar (25–44)", n0(grupo("Atenção").length + grupo("Observar").length), `${brl(sum(grupo("Atenção").concat(grupo("Observar")), z => z.g))} gastos`, "Abaixo da média. Observar = gastou menos de R$ 80, ainda pouco dado")
+    + tile("Ok (45–69)", n0(grupo("Ok").length), `${brl(sum(grupo("Ok"), z => z.g))} gastos`)
+    + tile("Escalar / Promissor (70+)", n0(grupo("Escalar").length + grupo("Promissor").length), `${brl(sum(grupo("Escalar").concat(grupo("Promissor")), z => z.g))} · ROAS ${xx(div(sum(grupo("Escalar").concat(grupo("Promissor")), z => z.ret), sum(grupo("Escalar").concat(grupo("Promissor")), z => z.g)))}`, "Promissor = gastou menos de R$ 80: testar com mais verba")
+    + tile("Gasto sem nenhuma venda", brl(sum(aval.filter(z => !z.ret), z => z.g)), `${n0(aval.filter(z => !z.ret).length)} de ${n0(aval.length)} avaliados`);
+  const rows = todos ? [...ord, ...fora.sort((a, b) => b.g - a.g)] : ord;
+  const rc = v => v == null ? "—" : `<span class="${v < 1 ? "down" : v < 2 ? "warn" : "up"}">${xx(v)}</span>`;
+  const notaF = (v, r) => r.g < min ? `<span class="sub">${n0(v)}</span>` : `<b class="${v < 25 ? "down" : v < 45 ? "warn" : v >= 70 ? "up" : ""}">${n0(v)}</b>`;
+  const stc = s => `<span class="badge ${s === "Ativo" ? "up" : ""}">${esc(s)}</span>`;
   tabela(el, [
-    { t: "Anúncio", k: "nome", cls: "l nome", f: (v, r) => `${piores.has(r.i) && todos ? "🔻 " : ""}<span title="${esc(v)}">${esc(v)}</span>` },
-    { t: "Campanha", k: "camp", cls: "l nome", f: v => `<span title="${esc(v)}">${esc(v)}</span>` },
+    { t: "#", k: "pos", f: v => v ?? "—" },
+    { t: "Anúncio", k: "nome", cls: "l nome", f: v => `<span title="${esc(v)}">${esc(v)}</span>` },
+    { t: "Nota", k: "nota", f: notaF },
+    { t: "Situação", k: "cls", cls: "l", f: (v, r) => `<span class="badge ${r.clsC}">${esc(v)}</span>` },
     { t: "Status hoje", k: "st", cls: "l", f: stc },
-    { t: "Investimento", k: "g", f: brl }, { t: "ROAS usado", k: "roas", f: rc },
-    { t: "Pedidos UTM", k: "ped", f: n0 }, { t: "Receita UTM", k: "rec", f: brl }, { t: "ROAS UTM", k: "roasU", f: rc },
-    { t: "Compras Meta", k: "cp", f: n0 }, { t: "ROAS Meta", k: "roasM", f: rc },
-    { t: "Carrinhos", k: "atc", f: n0 }, { t: "Custo/carrinho", k: "cAtc", f: brl }, { t: "CPC", k: "cpc", f: brl },
+    { t: "Investimento", k: "g", f: brl }, { t: "Retorno", k: "ret", f: brl }, { t: "ROAS", k: "roas", f: rc },
+    { t: "Retorno − invest.", k: "saldo", f: v => `<span class="${v < 0 ? "down" : "up"}">${brl(v)}</span>` },
+    { t: "Pedidos UTM", k: "ped", f: n0 }, { t: "Compras Meta", k: "cp", f: n0 },
+    { t: "Carrinhos", k: "atc", f: n0 }, { t: "Custo/carrinho", k: "cAtc", f: brl },
+    { t: "CTR", k: "ctr", f: v => pct(v, 1) }, { t: "CPC", k: "cpc", f: brl },
+    { t: "Campanha", k: "camp", cls: "l nome", f: v => `<span title="${esc(v)}">${esc(v)}</span>` },
   ], rows, F.asort, { rerender: renderAds });
   if (!rows.length) el.innerHTML = `<div class="sub">Nenhum anúncio com ${brl(min)}+ de investimento no período.</div>`;
 }
@@ -682,6 +719,7 @@ function renderFontes() {
     ["ROAS UTM", "Receita dos pedidos com utm_source da Meta ÷ investimento (último clique)."],
     ["ROAS Meta", "Valor de compra que a Meta atribui ÷ investimento. Costuma ser maior que o UTM."],
     ["Cliente nova", "Pedido que é a 1ª compra da pessoa em qualquer canal (une Shopify e Bling por e-mail, telefone, CPF)."],
+    ["Nota do anúncio", "0–100, 50 = ROAS médio da conta no período. Junta retorno, investimento (com pouco gasto fica perto do esperado), carrinhos e CTR. Cortar < 25 · Atenção 25–44 (Observar se gastou < R$ 80) · Ok 45–69 · Escalar 70+ (Promissor se gastou < R$ 80)."],
     ["Linha", "Última palavra do nome do modelo (Montalcino, Pienza, Roma…), a mesma usada nos nomes das campanhas."],
     ["Fuso", "A conta da Meta fecha o dia em Nova York (2 a 3h antes de São Paulo): um dia pode ter um pouco do gasto do outro."],
   ];
