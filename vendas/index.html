@@ -192,6 +192,12 @@ tr.tot td { font-weight: 650; border-top: 1px solid var(--axis); }
             <div class="tiles" id="ads-res" style="margin-bottom:12px"></div>
             <div class="scroll" id="ads-tab"></div>
           </div>
+          <div class="card" style="grid-column:1/-1" id="s-ativas">
+            <div class="cardhead"><h3>Campanhas ativas: anúncios rodando agora</h3><span class="sub" id="ativas-sub"></span></div>
+            <div class="sub" id="ativas-lead" style="margin:4px 0 10px"></div>
+            <div class="scroll" id="ativas-resumo" style="margin-bottom:14px"></div>
+            <div id="ativas"></div>
+          </div>
           <div class="card" style="grid-column:1/-1"><div class="cardhead"><h3>Campanhas</h3><span class="sub">investimento × pedidos com utm_campaign da campanha · ROAS Meta = o que a própria Meta atribui · clique no título para ordenar</span></div><div class="scroll" id="camps"></div></div>
         </div>
       </div>
@@ -650,6 +656,52 @@ function renderAds() {
     { t: "Campanha", k: "camp", cls: "l nome", f: v => `<span title="${esc(v)}">${esc(v)}</span>` },
   ], rows, F.asort, { rerender: renderAds });
   if (!rows.length) el.innerHTML = `<div class="sub">Nenhum anúncio com ${brl(min)}+ de investimento no período.</div>`;
+  renderAtivas(all, min);
+}
+
+// ----- campanhas ativas: cada campanha com os anúncios rodando hoje (status da última atualização)
+F.atsort = {};
+function renderAtivas(all, min) {
+  const por = Object.fromEntries(all.map(z => [z.i, z]));
+  const grupos = {};
+  D.meta.ads.forEach(([nome, ci, st, criado], i) => {
+    if (st !== "Ativo") return;
+    const z = por[i] || { i, nome, g: 0, ret: 0, rec: 0, val: 0, atc: 0, cp: 0, ped: 0, roas: null, nota: null, cls: "Sem gasto", clsC: "" };
+    const c = D.meta.camp[ci] || "Sem campanha";
+    (grupos[c] ||= []).push({ ...z, criado, vendas: Math.max(z.ped || 0, z.cp || 0), cls: z.g >= min ? z.cls : (z.g ? "Pouco investimento" : "Sem gasto") });
+  });
+  const camps = Object.entries(grupos).map(([c, ads]) => {
+    const g = sum(ads, a => a.g), r = sum(ads, a => a.ret), top = ads.reduce((m, a) => a.g > (m?.g || 0) ? a : m, null);
+    return { c, ads, n: ads.length, g, r, roas: div(r, g), atc: sum(ads, a => a.atc), vendas: sum(ads, a => a.vendas), top, conc: div(top?.g || 0, g),
+      desde: ads.map(a => a.criado).filter(Boolean).sort()[0] || "" };
+  }).sort((a, b) => b.g - a.g);
+  $("ativas-sub").textContent = `${camps.length} campanhas · ${sum(camps, c => c.n)} anúncios rodando`;
+  $("ativas-lead").innerHTML = `Status da última atualização (${esc(D.gerado_em)}). Números do período escolhido no topo (${dBRy(F.ini)} a ${dBRy(F.fim)}). `
+    + `Vendas = o maior entre pedidos com a UTM do anúncio e compras que a Meta atribui; retorno idem. Nota e situação: as do ranking acima.`;
+  const rc = v => v == null ? "—" : `<span class="${v < 1 ? "down" : v < 2 ? "warn" : "up"}">${xx(v)}</span>`;
+  const st = F.atsort.res ||= { k: "g", asc: false };
+  tabela($("ativas-resumo"), [
+    { t: "Campanha", k: "c", cls: "l nome", f: v => `<a href="#at-${esc(v.replace(/\W+/g, "-"))}" style="color:inherit">${esc(v)}</a>` },
+    { t: "Anúncios ativos", k: "n", f: n0 }, { t: "Investimento", k: "g", f: brl }, { t: "Retorno", k: "r", f: brl }, { t: "ROAS", k: "roas", f: rc },
+    { t: "Carrinhos", k: "atc", f: n0 }, { t: "Vendas", k: "vendas", f: n0 },
+    { t: "Maior anúncio", k: "conc", f: (v, r) => r.top && r.top.g ? `${esc(r.top.nome.replace(/^BoFu-/, ""))} · ${pct(v)} da verba` : "—", cls: "l" },
+    { t: "Anúncio mais antigo", k: "desde", f: v => v ? dBRy(v) : "—" },
+  ], camps, st, { total: { c: "Total", n: sum(camps, c => c.n), g: sum(camps, c => c.g), r: sum(camps, c => c.r), roas: div(sum(camps, c => c.r), sum(camps, c => c.g)), atc: sum(camps, c => c.atc), vendas: sum(camps, c => c.vendas), conc: null, desde: "" }, rerender: () => renderAtivas(all, min) });
+  const notaF = (v, r) => v == null || r.g < min ? `<span class="sub">${v == null ? "—" : n0(v)}</span>` : `<b class="${v < 25 ? "down" : v < 45 ? "warn" : v >= 70 ? "up" : ""}">${n0(v)}</b>`;
+  $("ativas").innerHTML = camps.map(c => `<div id="at-${esc(c.c.replace(/\W+/g, "-"))}" style="margin-top:14px">
+      <h3>${esc(c.c)} <span class="sub" style="font-weight:400">· ${n0(c.n)} anúncios · ${brl(c.g)} → ${brl(c.r)} · ROAS ${xx(c.roas)} · ${n0(c.atc)} carrinhos · ${n0(c.vendas)} vendas</span></h3>
+      <div class="scroll" data-c="${esc(c.c)}"></div></div>`).join("");
+  $("ativas").querySelectorAll("[data-c]").forEach(el => {
+    const c = camps.find(x => x.c === el.dataset.c), s = F.atsort[c.c] ||= { k: "g", asc: false };
+    const draw = () => tabela(el, [
+      { t: "Anúncio", k: "nome", cls: "l nome", f: v => `<span title="${esc(v)}">${esc(v)}</span>` },
+      { t: "Criado", k: "criado", f: v => v ? dBRy(v) : "—" },
+      { t: "Investimento", k: "g", f: brl }, { t: "ROAS", k: "roas", f: rc }, { t: "Retorno", k: "ret", f: brl },
+      { t: "Carrinhos", k: "atc", f: n0 }, { t: "Vendas", k: "vendas", f: n0 },
+      { t: "Nota", k: "nota", f: notaF }, { t: "Situação", k: "cls", cls: "l", f: (v, r) => `<span class="badge ${r.g >= min ? r.clsC : ""}">${esc(v)}</span>` },
+    ], c.ads, s, { rerender: draw });
+    draw();
+  });
 }
 ["ad-min", "ad-ativos", "ad-todos"].forEach(id => document.getElementById(id).addEventListener(id === "ad-min" ? "input" : "change", () => renderAds()));
 
