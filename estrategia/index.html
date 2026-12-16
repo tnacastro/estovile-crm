@@ -19,7 +19,7 @@
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--page); color: var(--ink); font: 15px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
 a { color: inherit; }
-.wrap { max-width: 1080px; margin: 0 auto; padding: 0 22px; }
+.wrap { max-width: 1220px; margin: 0 auto; padding: 0 22px; }
 header.top { position: sticky; top: 0; z-index: 5; background: color-mix(in srgb, var(--page) 92%, transparent);
   backdrop-filter: blur(6px); border-bottom: 1px solid var(--line); }
 .bar { display: flex; align-items: center; gap: 18px; padding: 12px 0; flex-wrap: wrap; }
@@ -107,6 +107,37 @@ td.r, th.r { text-align: right; white-space: nowrap; }
 .sem ul { margin: 4px 0 0; padding-left: 18px; }
 .nota { font-size: 13px; color: var(--ink2); border-left: 3px solid var(--line); padding: 2px 0 2px 12px; margin-top: 14px; }
 code { font-size: 12.5px; background: var(--soft); padding: 1px 6px; border-radius: 5px; }
+/* board */
+.board-head { display: grid; grid-template-columns: 1fr auto; gap: 20px; align-items: end; border-bottom: 2px solid var(--ink); padding-bottom: 14px; margin-bottom: 22px; }
+.manchete { font-family: var(--serif); font-size: 34px; line-height: 1.2; margin: 6px 0 0; font-weight: 500; }
+.total { text-align: right; } .total .big { color: var(--accent); }
+.scr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--surface); }
+.scr div { padding: 14px 18px; border-left: 1px solid var(--line); }
+.scr div:first-child { border-left: 0; }
+.scr b { display: block; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); margin-bottom: 4px; }
+.scr p { margin: 0; font-size: 14.5px; }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 18px 0 30px; }
+.kpi { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; border-top: 4px solid var(--line); }
+.kpi.f-vermelho { border-top-color: var(--bad); } .kpi.f-amarelo { border-top-color: var(--warn); } .kpi.f-verde { border-top-color: var(--good); }
+.kpi .n1 { font-size: 12.5px; color: var(--ink2); min-height: 34px; }
+.kpi .v { font-family: var(--serif); font-size: 22px; }
+.kpi .m { font-size: 12.5px; color: var(--ink2); }
+.prob { display: grid; grid-template-columns: 1.05fr 1fr 1fr 0.95fr; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; margin-bottom: 14px; overflow: hidden; }
+.prob > div { padding: 16px 18px; border-left: 1px solid var(--line); font-size: 14px; }
+.prob > div:first-child { border-left: 0; }
+.prob .lbl { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink2); margin-bottom: 6px; font-weight: 650; }
+.prob h3 { font-family: var(--serif); font-weight: 500; font-size: 20px; line-height: 1.25; margin: 2px 0 6px; }
+.prob .pn { font-family: var(--serif); color: var(--accent); font-size: 30px; line-height: 1; }
+.prob ul { margin: 0; padding-left: 17px; } .prob li { margin-bottom: 6px; }
+.prob .meta-kpi { font-family: var(--serif); font-size: 19px; }
+.prob .imp { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--line); }
+.prob .imp b { font-family: var(--serif); font-size: 22px; color: var(--accent); font-weight: 500; }
+.dec { counter-reset: d; } .dec li { margin-bottom: 8px; }
+#anexos-toggle { font: inherit; font-weight: 600; padding: 10px 18px; border-radius: 99px; border: 1px solid var(--ink); background: transparent; cursor: pointer; }
+#anexos.fechado { display: none; }
+.anexo-tit { margin: 50px 0 24px; padding-top: 20px; border-top: 2px solid var(--ink); }
+@media (max-width: 820px) { .board-head, .scr, .prob { grid-template-columns: 1fr; } .scr div, .prob > div { border-left: 0; border-top: 1px solid var(--line); } .total { text-align: left; } .manchete { font-size: 26px; } }
+@media print { #anexos-toggle { display: none; } section { break-inside: avoid; } }
 /* senha */
 #lock { min-height: 100vh; display: grid; place-items: center; padding: 20px; }
 #lock form { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 30px; width: 100%; max-width: 360px; }
@@ -140,8 +171,7 @@ code { font-size: 12.5px; background: var(--soft); padding: 1px 6px; border-radi
   <header class="top"><div class="wrap bar">
     <div class="marca">Estovile<small id="gerado"></small></div>
     <nav>
-      <a href="#s-plano">Plano</a><a href="#s-saude">Empresa</a><a href="#s-site">Site</a><a href="#s-fisico">Venda física</a>
-      <a href="#s-estoque">Estoque</a><a href="#s-semanas">Semanas</a>
+      <a href="#s-board">Board</a><a href="#anexos" id="nav-anexos">Anexos</a>
       <a class="ext" href="../">CRM</a><a class="ext" href="../vendas/">Vendas</a><a href="#" id="sair">Sair</a>
     </nav>
   </div></header>
@@ -379,11 +409,50 @@ function secSemanas(D) {
   </section>`;
 }
 
+function secBoard(D) {
+  const b = D.analises.board;
+  if (!b) return "";
+  const kpis = (b.scorecard || []).map(k => `<div class="kpi f-${esc(k.farol)}"><div class="n1">${esc(k.kpi)}</div>
+    <div class="v">${esc(k.hoje)}</div><div class="m">meta 90 dias: <b>${esc(k.meta_90d)}</b></div></div>`).join("");
+  const probs = (b.problemas || []).map(p => `<div class="prob">
+    <div><div class="lbl">Problema ${p.n}</div><h3>${esc(p.titulo)}</h3><p style="margin:0">${esc(p.fato)}</p>
+      ${p.em_jogo_rs ? `<p class="muted small" style="margin-top:8px">Em jogo: <b>${mil(p.em_jogo_rs)}</b></p>` : ""}</div>
+    <div><div class="lbl">Por que acontece</div><ul>${(p.causas || []).map(c => `<li>${esc(c.causa)}<div class="muted small">${esc(c.evidencia)}</div></li>`).join("")}</ul></div>
+    <div><div class="lbl">O que fazer</div><ul>${(p.acoes || []).map(a => `<li>${esc(a.acao)}<div class="muted small">${esc(a.dono)} · até ${esc(a.prazo)}</div></li>`).join("")}</ul></div>
+    <div><div class="lbl">Meta</div><div class="small">${esc((p.kpi || {}).nome)}</div>
+      <div class="meta-kpi">${esc((p.kpi || {}).hoje)} → ${esc((p.kpi || {}).meta_90d)}</div>
+      <div class="muted small">30 dias: ${esc((p.kpi || {}).meta_30d)} · ${esc((p.kpi || {}).como_medir)}</div>
+      <div class="imp"><b>+${mil(p.impacto_rs)}</b> <span class="muted small">em 90 dias</span><div class="muted small">${esc(p.impacto_conta)}</div></div></div>
+  </div>`).join("");
+  return `<section id="s-board">
+    <div class="board-head"><div><div class="kicker">Board · ${esc(b.periodo)} · dados de ${esc(D.gerado_em)}</div>
+      <p class="manchete">${esc(b.manchete)}</p></div>
+      <div class="total"><div class="muted small">Impacto em ${esc(b.horizonte)}</div><div class="big">+${mil(b.impacto_total_rs)}</div></div></div>
+    <div class="scr"><div><b>Situação</b><p>${esc(b.situacao)}</p></div><div><b>Complicação</b><p>${esc(b.complicacao)}</p></div><div><b>Resolução</b><p>${esc(b.resolucao)}</p></div></div>
+    <div class="kpis">${kpis}</div>
+    <div class="kicker">Os ${(b.problemas || []).length} maiores problemas</div>
+    ${probs}
+    <p class="muted small">Conta do impacto total: ${esc(b.impacto_conta)}</p>
+    <div class="grid g2" style="margin-top:22px">
+      <div class="card"><h3>Decisões que pedimos ao board</h3><ol class="dec">${(b.decisoes || []).map(d => `<li><b>${esc(d.decisao)}</b><div class="muted small">${esc(d.tradeoff)}</div></li>`).join("")}</ol></div>
+      <div class="card"><h3>Riscos e premissas</h3><ul>${(b.riscos || []).map(r => `<li>${esc(r)}</li>`).join("")}</ul>
+        ${b.proxima_revisao ? `<p class="muted small">Próxima revisão: ${esc(b.proxima_revisao)}</p>` : ""}</div>
+    </div>
+    <div style="text-align:center;margin-top:34px"><button id="anexos-toggle" type="button">Ver o detalhamento (anexos) ▾</button></div>
+  </section>`;
+}
+
 function iniciar(D) {
   $("lock").style.display = "none"; $("app").style.display = "block";
   $("gerado").textContent = "Estratégia de receita · dados de " + D.gerado_em;
-  $("conteudo").innerHTML = secPlano(D) + secSaude(D) + secSite(D) + secFisico(D) + secEstoque(D) + secSemanas(D);
-}
-</script>
+  const temBoard = !!D.analises.board;
+  $("conteudo").innerHTML = secBoard(D) + `<div id="anexos" class="${temBoard ? "fechado" : ""}">
+    ${temBoard ? '<div class="anexo-tit"><div class="kicker">Anexos</div><h2>Detalhamento por frente</h2><p class="muted">Base das conclusões acima: análises dos agentes de saúde, site, venda física, estoque e o plano semana a semana.</p></div>' : ""}
+    ${secPlano(D) + secSaude(D) + secSite(D) + secFisico(D) + secEstoque(D) + secSemanas(D)}</div>`;
+  const abrirAnexos = () => { $("anexos").classList.remove("fechado"); const b = $("anexos-toggle"); if (b) b.textContent = "Detalhamento aberto ▾"; };
+  if ($("anexos-toggle")) $("anexos-toggle").addEventListener("click", () => { const f = $("anexos").classList.toggle("fechado"); $("anexos-toggle").textContent = f ? "Ver o detalhamento (anexos) ▾" : "Esconder o detalhamento ▴"; if (!f) $("anexos").scrollIntoView({ behavior: "smooth" }); });
+  $("nav-anexos").addEventListener("click", abrirAnexos);
+  window.addEventListener("beforeprint", abrirAnexos);
+}</script>
 </body>
 </html>
