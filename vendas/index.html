@@ -117,6 +117,8 @@ tr.tot td { font-weight: 650; border-top: 1px solid var(--axis); }
 @media (max-width: 900px) { .g2 { grid-template-columns: 1fr; } nav.toc { display: none; } .fstep { grid-template-columns: 110px 1fr 70px 56px; } }
 @media print { header.top { position: static; } nav.toc, #lock { display: none !important; } section { break-inside: avoid; } }
 </style>
+<script>if (new URLSearchParams(location.search).has("embed")) document.documentElement.classList.add("embed");</script>
+<style>.embed a.ext, .embed #sair { display: none !important; } .embed header.top h1 { font-size: 18px; }</style>
 </head>
 <body>
 <div id="lock">
@@ -140,7 +142,7 @@ tr.tot td { font-weight: 650; border-top: 1px solid var(--axis); }
       <div class="datas"><input type="date" id="d-ini" aria-label="Início"> até <input type="date" id="d-fim" aria-label="Fim"></div>
       <nav class="toc">
         <a href="#s-meta">1. Meta</a><a href="#s-canais">2. Canais</a><a href="#s-canal">3. Canal</a><a href="#s-prod">4. Produtos</a>
-        <a href="../">CRM</a><a href="../estrategia/">Estratégia</a><a href="#" id="sair">Sair</a>
+        <a class="ext" href="../">Painel</a><a class="ext" href="../crm/">CRM</a><a href="#" id="sair">Sair</a>
       </nav>
     </div>
   </div></header>
@@ -245,12 +247,12 @@ const LS = "estovile-crm-pw";   // mesma senha do CRM: quem marcou "lembrar" lá
 document.getElementById("lockform").addEventListener("submit", async ev => {
   ev.preventDefault();
   const pw = $("pw").value; $("erro").textContent = ""; $("abrir").textContent = "Abrindo…";
-  try { const d = await abrir(pw); if ($("lembrar").checked) localStorage.setItem(LS, pw); iniciar(d); }
+  try { const d = await abrir(pw); if ($("lembrar").checked) localStorage.setItem(LS, pw); sessionStorage.setItem(LS, pw); iniciar(d); }
   catch (x) { $("erro").textContent = x.name === "OperationError" ? "Senha errada." : (x.message || "Erro ao abrir."); }
   $("abrir").textContent = "Abrir";
 });
-document.getElementById("sair").addEventListener("click", ev => { ev.preventDefault(); localStorage.removeItem(LS); location.reload(); });
-(async () => { const pw = localStorage.getItem(LS); if (pw) { try { iniciar(await abrir(pw)); } catch { } } })();
+document.getElementById("sair").addEventListener("click", ev => { ev.preventDefault(); localStorage.removeItem(LS); sessionStorage.removeItem(LS); location.reload(); });
+(async () => { const pw = localStorage.getItem(LS) || sessionStorage.getItem(LS); if (pw) { try { iniciar(await abrir(pw)); } catch { } } })();
 
 // ================= formatação =================
 const $ = id => document.getElementById(id);
@@ -806,6 +808,9 @@ function iniciar(d) {
   $("d-ini").addEventListener("change", datas); $("d-fim").addEventListener("change", datas);
   $("busca").addEventListener("input", e => { F.busca = e.target.value; renderProdutos(); });
   renderFontes(); renderMetas(); renderTudo();
+  const qs = new URLSearchParams(location.search);
+  if (qs.get("canal")) setCanal(qs.get("canal"));
+  if (qs.get("ir") && $(qs.get("ir"))) setTimeout(() => $(qs.get("ir")).scrollIntoView(), 50);
   let rz; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { renderMetas(); renderTudo(); }, 200); });
 }
 </script>
