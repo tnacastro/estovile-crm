@@ -383,8 +383,9 @@ document.addEventListener("mousemove", e => {
 
 // ================= dados =================
 let D, HOJE, PS = [], ORD = [];
-const SITE = "Site (Shopify)", DIRETO = "Venda direta (Bling)", NUVEM = "Site antigo (Nuvemshop)", TIKTOK = "TikTok Shop";
-const COR_CANAL = { [SITE]: "var(--s1)", [DIRETO]: "var(--s2)", [NUVEM]: "var(--s3)", [TIKTOK]: "var(--s4)" };
+const SITE = "Site (Shopify)", DIRETO = "Showroom/WhatsApp (Bling)", EVENTO = "Eventos (Bling)", NUVEM = "Site antigo (Nuvemshop)", TIKTOK = "TikTok Shop";
+const COR_CANAL = { [SITE]: "var(--s1)", [DIRETO]: "var(--s2)", [EVENTO]: "var(--s5)", [NUVEM]: "var(--s3)", [TIKTOK]: "var(--s4)" };
+const FISICO = c => c === DIRETO || c === EVENTO;
 const corCanal = c => COR_CANAL[c] || "var(--s7)";
 const SEGS = ["Campeãs", "Fiéis", "Novas", "Promissoras", "Em risco", "Esfriando", "Perdidas"];
 const COR_SEG = { "Campeãs": "var(--s6)", "Fiéis": "var(--s1)", "Novas": "var(--s3)", "Promissoras": "var(--s7)", "Em risco": "var(--s2)", "Esfriando": "var(--s4)", "Perdidas": "var(--s8)" };
@@ -613,7 +614,7 @@ function canalStats(cs, ini, fim) {   // cs = lista de canais (null = todos); pe
     rj: div(base.filter(p => p.uf === "RJ").length, base.length) };
 }
 function renderCanais() {
-  const lista = [SITE, DIRETO, NUVEM, TIKTOK].filter(c => ORD.some(o => o.canal === c));
+  const lista = [SITE, DIRETO, EVENTO, TIKTOK, NUVEM].filter(c => ORD.some(o => o.canal === c));
   const rows = lista.map(c => ({ k: c, ...canalStats([c], F.ini, F.fim) })).filter(r => r.base);
   const T = { k: "Todos", ...canalStats(null, F.ini, F.fim) };
   const per = `${F.ini ? dataBR(F.ini) : "início"} a ${dataBR(F.fim)}`;
@@ -645,7 +646,8 @@ function renderCanais() {
     if (s && d) L.push(`<b>Dois negócios diferentes:</b> o site vende mais pedidos (${n0(s.ped)}) com ticket de ${brl(s.aov)}; a venda direta faz ${n0(d.ped)} pedidos com ticket de ${brl(d.aov)}. ${pct(d.rep, 0)} das clientes da venda direta voltam a comprar, contra ${pct(s.rep, 0)} no site.`);
     L.push(`Clique num canal (tabela acima) para ver o painel só dele. Partes que não existem naquele canal (Meta Ads, UTM, cupom, cashback, carrinho abandonado) somem sozinhas.`);
   } else {
-    const ehSite = F.canal.has(SITE), ehDir = F.canal.has(DIRETO), ehNuv = F.canal.has(NUVEM);
+    const ehSite = F.canal.has(SITE), ehDir = F.canal.has(DIRETO) || F.canal.has(EVENTO), ehEv = F.canal.has(EVENTO), ehNuv = F.canal.has(NUVEM);
+    if (ehEv) L.push(`<b>Eventos</b> (Bazar, lançamentos, Windsor, Península, Jockey, loja temporária…) vêm da planilha Controle de Vendas casada com o Bling. A ação aqui é <b>convite</b>: chamar clientes que moram perto do local e quem já foi em evento.`);
     if (!ehSite) L.push(`<b>Meta Ads, UTM, cupom, cashback e carrinho abandonado ficaram escondidos</b>: só existem no site. O que vale aqui é receita, ticket, recompra, perfil e quem está parada.`);
     L.push(`Ticket médio de ${brl(S.aov)} (${S.aov && tot.aov ? (S.aov > tot.aov ? pct(S.aov / tot.aov - 1, 0) + " acima" : pct(1 - S.aov / tot.aov, 0) + " abaixo") : ""} da média da Estovile, ${brl(tot.aov)}).`);
     L.push(`${pct(S.rep, 0)} das ${n0(S.base)} clientes do canal compraram nele 2 vezes ou mais${S.gap ? `; quem volta, volta em cerca de ${gapF(S.gap)}` : ""}.`);
@@ -856,7 +858,7 @@ function renderPerfil() {
   barras($("p-freq"), faixas(cl.map(p => p.ped.length), [2, 3, 4, 5, Infinity], i => ["1 compra", "2 compras", "3 compras", "4 compras", "5+ compras"][i]).map(r => ({ ...r, x: pct(r.v / N, 0) })), { lw: 110 });
   barras($("p-rec"), faixas(rec, [31, 61, 121, 181, 366, Infinity], i => ["até 30", "31–60", "61–120", "121–180", "181–365", "365+"][i] + " dias").map(r => ({ ...r, x: pct(r.v / N, 0) })), { lw: 110 });
   const onde = { "Só no site": 0, "Só na venda direta": 0, "Site e venda direta": 0, "Outros (Nuvemshop/TikTok)": 0 };
-  cl.forEach(p => { const s = p.canais.has(SITE), b = p.canais.has(DIRETO); onde[s && b ? "Site e venda direta" : s ? "Só no site" : b ? "Só na venda direta" : "Outros (Nuvemshop/TikTok)"]++; });
+  cl.forEach(p => { const s = p.canais.has(SITE), b = p.canais.has(DIRETO) || p.canais.has(EVENTO); onde[s && b ? "Site e venda direta" : s ? "Só no site" : b ? "Só na venda direta" : "Outros (Nuvemshop/TikTok)"]++; });
   barras($("p-onde"), Object.entries(onde).map(([l, v]) => ({ l, v, x: pct(v / N, 0) })), { lw: 170 });
   const fl = bit => cl.filter(p => p.fl & (1 << bit)).length / N;
   barras($("p-dados"), [["Com WhatsApp/telefone", fl(1)], ["Com e-mail", fl(0)], ["Com CPF", fl(2)], ["Aceita marketing", fl(4)], ["Com aniversário", fl(3)]].map(([l, v]) => ({ l, v })), { fmt: v => pct(v, 0), max: 1, lw: 170 });
@@ -925,7 +927,7 @@ function renderRet() {
 // 7. plano de ação
 const TAXAS = {};   // ajustes do usuário (por id), guardados no aparelho
 try { Object.assign(TAXAS, JSON.parse(localStorage.getItem("estovile-crm-taxas") || "{}")); } catch { }
-const CLI = { [SITE]: "site", [DIRETO]: "bling", [NUVEM]: "nuvemshop", [TIKTOK]: "tiktok" };
+const CLI = { [SITE]: "site", [DIRETO]: "showroom", [EVENTO]: "eventos", [NUVEM]: "nuvemshop", [TIKTOK]: "tiktok" };
 function comando(extra) {
   const a = ["python crm_lista.py"], q = v => /\s/.test(v) ? `"${v}"` : v;
   const add = (flag, vals) => vals.forEach(v => a.push(`--${flag} ${q(v)}`));
@@ -992,30 +994,30 @@ function renderPlano() {
     acao: `<b>Boas-vindas com benefício de 1ª compra</b> (cupom com prazo) e prova social (looks de clientes); público personalizado na Meta.`,
     filtro: { status: ["Cadastro sem compra"] }, cmd: { status: "Cadastro sem compra", "dias-contato": 180 } });
 
-  if (!F.canal.size || F.canal.has(DIRETO)) {
-    const pedD = p => p.ped.filter(o => o.canal === DIRETO), dirO = cli.flatMap(pedD), aovD = dirO.length ? sum(dirO, o => o.v) / dirO.length : aovR;
+  if (!F.canal.size || F.canal.has(DIRETO) || F.canal.has(EVENTO)) {
+    const pedD = p => p.ped.filter(o => FISICO(o.canal)), dirO = cli.flatMap(pedD), aovD = dirO.length ? sum(dirO, o => o.v) / dirO.length : aovR;
     const repo = cli.filter(p => { const a = pedD(p); if (!a.length) return false; const u = diffD(a[a.length - 1].d, HOJE); return u > 90 && u <= 365; });
     const repoRec = repo.filter(p => pedD(p).length >= 2);
     add({ id: "dir-repo", prio: "Alto valor", titulo: "Agenda de reposição da venda direta", n: repo.length, taxa: 15, ticket: aovD,
       pq: `${n0(repo.length)} clientes da venda direta não compram no canal há 3–12 meses (${n0(repoRec.length)} delas já compraram 2+ vezes). Quem volta na venda direta volta em ~2 meses, e o ticket do canal é ${brl(aovD)}.`,
       acao: `<b>Lista semanal para a vendedora</b> com quem passou de 90 dias sem comprar: mensagem pessoal no WhatsApp com 3–4 peças escolhidas para ela (fotos), convite para provar no showroom ou entrega/sacola em casa. Começar pelas que já compraram 2+ vezes.`,
-      filtro: { canal: [DIRETO] }, cmd: { canal: "bling" } });
-    const soDir = cli.filter(p => p.canais.has(DIRETO) && !p.canais.has(SITE) && diffD(p.ult, HOJE) <= 365);
+      filtro: { canal: [DIRETO, EVENTO] }, cmd: { canal: "bling" } });
+    const soDir = cli.filter(p => (p.canais.has(DIRETO) || p.canais.has(EVENTO)) && !p.canais.has(SITE) && diffD(p.ult, HOJE) <= 365);
     add({ id: "dir2site", prio: "Alto valor", titulo: "Levar clientes da venda direta para o site", n: soDir.length, taxa: 8, ticket: aov1,
       pq: `${n0(soDir.length)} clientes compraram na venda direta (showroom/WhatsApp) no último ano e nunca no site. Ticket alto, mas dependem de atendimento para comprar de novo.`,
       acao: `<b>Apresentar o site</b> (link de novidades com cashback na 1ª compra online) e cadastrar no WhatsApp de lançamentos. Atenção: medir se não canibaliza a venda direta.`,
-      filtro: { canal: [DIRETO] }, cmd: { canal: "bling", "nunca-canal": "site" } });
+      filtro: { canal: [DIRETO, EVENTO] }, cmd: { canal: "bling", "nunca-canal": "site" } });
   }
   if (!F.canal.size || F.canal.has(NUVEM)) {
-    const nuv = cli.filter(p => p.canais.has(NUVEM) && !p.canais.has(SITE) && !p.canais.has(DIRETO));
+    const nuv = cli.filter(p => p.canais.has(NUVEM) && !p.canais.has(SITE) && !(p.canais.has(DIRETO) || p.canais.has(EVENTO)));
     add({ id: "nuvem", prio: "Volume", titulo: "Trazer as clientes do site antigo (Nuvemshop) para o site novo", n: nuv.length, taxa: 4, ticket: aov1,
       pq: `${n0(nuv.length)} clientes compraram só no site antigo, desligado em 06/2026, e nunca no site novo nem na venda direta. Já conhecem a marca, mas não têm conta nem cashback no site novo.`,
       acao: `<b>E-mail/WhatsApp de "a Estovile mudou de casa"</b> com link do site novo, benefício de boas-vindas (cashback ou frete) e as novidades; incluir no público de clientes da Meta.`,
       filtro: { canal: [NUVEM] }, cmd: { canal: "nuvemshop", "nunca-canal": ["site", "bling"] } });
   }
   if (temSite) {
-    const soSite = cli.filter(p => p.canais.has(SITE) && !p.canais.has(DIRETO) && p.uf === "RJ" && diffD(p.ult, HOJE) <= 365);
-    add({ id: "site2dir", prio: "Alto valor", titulo: "Convidar clientes do site no RJ para o atendimento pessoal", n: soSite.length, taxa: 10, ticket: (cli.filter(p => p.canais.has(DIRETO)).flatMap(p => p.ped.filter(o => o.canal === DIRETO)).reduce((s, o, _, a) => s + o.v / a.length, 0)) || aovR,
+    const soSite = cli.filter(p => p.canais.has(SITE) && !(p.canais.has(DIRETO) || p.canais.has(EVENTO)) && p.uf === "RJ" && diffD(p.ult, HOJE) <= 365);
+    add({ id: "site2dir", prio: "Alto valor", titulo: "Convidar clientes do site no RJ para o atendimento pessoal", n: soSite.length, taxa: 10, ticket: (cli.filter(p => (p.canais.has(DIRETO) || p.canais.has(EVENTO))).flatMap(p => p.ped.filter(o => FISICO(o.canal))).reduce((s, o, _, a) => s + o.v / a.length, 0)) || aovR,
       pq: `${n0(soSite.length)} clientes do RJ compraram no site no último ano e nunca na venda direta, onde o ticket médio é bem maior.`,
       acao: `<b>Convite para o showroom/atendimento por WhatsApp</b> com hora marcada e curadoria de looks.`,
       filtro: { uf: ["RJ"], canal: [SITE] }, cmd: { uf: "RJ", canal: "site", "nunca-canal": "bling" } });
@@ -1116,16 +1118,16 @@ function renderSug0() {
   const segs = s => cli.filter(p => p.seg === s), ltvTot = sum(cli, p => p.ltv) || 1;
   const camp = segs("Campeãs"), fiel = segs("Fiéis"), vip = [...camp, ...fiel];
   const uma = cli.filter(p => p.ped.length === 1).length;
-  const so = (a, b) => cli.filter(p => p.canais.has(a) && !p.canais.has(b)), amb = cli.filter(p => p.canais.has(SITE) && p.canais.has(DIRETO));
-  const ltvM = a => a.length ? sum(a, p => p.ltv) / a.length : 0, soSite = so(SITE, DIRETO), soDir = so(DIRETO, SITE);
+  const so = (a, b) => cli.filter(p => p.canais.has(a) && !p.canais.has(b)), amb = cli.filter(p => p.canais.has(SITE) && (p.canais.has(DIRETO) || p.canais.has(EVENTO)));
+  const ltvM = a => a.length ? sum(a, p => p.ltv) / a.length : 0, soSite = cli.filter(p => p.canais.has(SITE) && !p.canais.has(DIRETO) && !p.canais.has(EVENTO)), soDir = cli.filter(p => (p.canais.has(DIRETO) || p.canais.has(EVENTO)) && !p.canais.has(SITE));
   const siteO = o12.filter(o => o.canal === SITE), faixa = siteO.filter(o => o.v >= 300 && o.v < 400), aovS = div(sum(siteO, o => o.v), siteO.length);
-  const dirO = o12.filter(o => o.canal === DIRETO), aovD = div(sum(dirO, o => o.v), dirO.length);
+  const dirO = o12.filter(o => FISICO(o.canal)), aovD = div(sum(dirO, o => o.v), dirO.length);
   const oR = ORD.filter(o => o.n > 1), aovR = sum(oR, o => o.v) / (oR.length || 1), o1 = ORD.filter(o => o.n === 1), aov1 = sum(o1, o => o.v) / (o1.length || 1);
   const novasSite = cli.filter(p => p.prim.canal === SITE && inP(p.prim.d)).length;
-  const pedD = p => p.ped.filter(o => o.canal === DIRETO);
+  const pedD = p => p.ped.filter(o => FISICO(o.canal));
   const repo = cli.filter(p => { const a = pedD(p); if (!a.length) return false; const u = diffD(a[a.length - 1].d, HOJE); return u > 90 && u <= 365; });
-  const rjSite = cli.filter(p => p.uf === "RJ" && p.canais.has(SITE) && !p.canais.has(DIRETO) && diffD(p.ult, HOJE) <= 365);
-  const nuv = cli.filter(p => p.canais.has(NUVEM) && !p.canais.has(SITE) && !p.canais.has(DIRETO));
+  const rjSite = cli.filter(p => p.uf === "RJ" && p.canais.has(SITE) && !(p.canais.has(DIRETO) || p.canais.has(EVENTO)) && diffD(p.ult, HOJE) <= 365);
+  const nuv = cli.filter(p => p.canais.has(NUVEM) && !p.canais.has(SITE) && !(p.canais.has(DIRETO) || p.canais.has(EVENTO)));
   const cad = PS.filter(p => !p.ped.length && (p.status === "Cadastro sem compra" && p.pc && diffD(p.pc, HOJE) <= 180 || p.status === "Carrinho abandonado"));
   const meses = {}; o12.forEach(o => meses[o.d.slice(0, 7)] = (meses[o.d.slice(0, 7)] || 0) + o.v);
   const mm = Object.entries(meses).filter(([m]) => m < HOJE.slice(0, 7)).sort((a, b) => a[1] - b[1]);
