@@ -1,0 +1,1246 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>CRM Estovile</title>
+<style>
+:root {
+  color-scheme: light;
+  --page: #f9f9f9; --surface: #ffffff; --ink: #191919; --ink2: #666666; --grid: #e7e7e7; --axis: #c2c2c2;
+  --border: rgba(11,11,11,0.10); --good: #006c10; --bad: #b42324; --hover: rgba(11,11,11,0.04);
+  --s1: #257de0; --s2: #f47230; --s3: #00b894; --s4: #f2a600; --s5: #ee7fac; --s6: #008a17; --s7: #6a4ce2; --s8: #ec4647;
+  --q1: #cce3fd; --q2: #9dc8f7; --q3: #6aabf1; --q4: #338ced; --q5: #2370cd; --q6: #1757ac; --q7: #0e3d7e;
+  --muted: #efefef; --sel: #191919;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --page: #0b0b0b; --surface: #191919; --ink: #efefef; --ink2: #9c9c9c; --grid: #303030; --axis: #474747;
+    --border: rgba(255,255,255,0.10); --good: #53c556; --bad: #eb6263; --hover: rgba(255,255,255,0.05);
+    --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05; --s5: #e24d8b; --s6: #0aac23; --s7: #9887ef; --s8: #eb6263;
+    --q1: #0e3d7e; --q2: #0f4a96; --q3: #1757ac; --q4: #2370cd; --q5: #338ced; --q6: #6aabf1; --q7: #b6d5f8;
+    --muted: #383838; --sel: #efefef;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+button { font: inherit; color: inherit; }
+.wrap { max-width: 1280px; margin: 0 auto; padding: 0 20px; }
+main.wrap { padding-bottom: 80px; }
+header.top { position: sticky; top: 0; z-index: 6; background: var(--page); border-bottom: 1px solid var(--border); }
+.bar1 { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; padding: 12px 0 8px; }
+h1 { font-size: 18px; margin: 0; font-weight: 650; }
+.sub { color: var(--ink2); font-size: 12.5px; }
+.seg { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--surface); }
+.seg button { border: 0; background: none; color: var(--ink2); padding: 6px 11px; font-size: 13px; cursor: pointer; }
+.seg button + button { border-left: 1px solid var(--border); }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--surface); }
+.datas { display: inline-flex; gap: 6px; align-items: center; font-size: 12.5px; color: var(--ink2); }
+input[type=date], select, input[type=number] { font: inherit; font-size: 13px; padding: 4px 6px; border-radius: 7px; border: 1px solid var(--border); background: var(--surface); color: var(--ink); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 0 0 10px; min-height: 34px; font-size: 12.5px; }
+.chip { display: inline-flex; align-items: center; gap: 6px; background: var(--ink); color: var(--surface); border: 0; border-radius: 99px; padding: 4px 6px 4px 11px; cursor: pointer; }
+.chip b { font-weight: 600; }
+.chip span { display: inline-grid; place-items: center; width: 17px; height: 17px; border-radius: 50%; background: rgba(127,127,127,.35); font-size: 11px; }
+.limpar { background: none; border: 1px solid var(--border); border-radius: 99px; padding: 3px 10px; cursor: pointer; color: var(--ink2); }
+.dica { color: var(--ink2); }
+nav.toc { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12.5px; margin-left: auto; }
+nav.toc a { color: var(--ink2); text-decoration: none; } nav.toc a:hover { color: var(--ink); }
+section { margin-top: 30px; scroll-margin-top: 130px; }
+h2 { font-size: 16px; margin: 0 0 2px; font-weight: 650; }
+h2 .n { color: var(--ink2); font-weight: 500; margin-right: 6px; }
+h3 { font-size: 13.5px; margin: 0 0 2px; font-weight: 600; }
+.lead { color: var(--ink2); margin: 0 0 12px; max-width: 920px; }
+.grid { display: grid; gap: 14px; }
+.g2 { grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); }
+.g3 { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; min-width: 0; }
+.card > .sub { margin-bottom: 10px; }
+.cardhead { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; }
+.tile { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 13px 15px; }
+.tile .k { color: var(--ink2); font-size: 12.5px; }
+.tile .v { font-size: 24px; font-weight: 600; margin-top: 3px; letter-spacing: -.3px; }
+.tile .d { color: var(--ink2); font-size: 12px; margin-top: 2px; }
+.dl { font-size: 12px; font-weight: 600; white-space: nowrap; }
+.up { color: var(--good); } .down { color: var(--bad); } .flat { color: var(--ink2); }
+/* árvore */
+.tree { display: grid; gap: 10px; }
+.tree .root { display: flex; justify-content: center; }
+.node { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 11px 14px; text-align: left; min-width: 0; cursor: pointer; position: relative; }
+.node:hover { background: var(--hover); }
+.node.on { outline: 2px solid var(--sel); outline-offset: -1px; }
+.node.nolink { cursor: default; } .node.nolink:hover { background: var(--surface); }
+.node .k { color: var(--ink2); font-size: 12.5px; }
+.node .v { font-size: 22px; font-weight: 600; letter-spacing: -.3px; }
+.node .d { font-size: 12px; color: var(--ink2); }
+.node.big { min-width: 300px; text-align: center; } .node.big .v { font-size: 34px; }
+.cols3 { display: grid; grid-template-columns: 1.25fr .75fr 1fr; gap: 10px; align-items: start; }
+.col { display: grid; gap: 8px; }
+.op { text-align: center; color: var(--ink2); font-size: 13px; line-height: 1; }
+.pair { display: grid; grid-template-columns: 1fr auto 1fr; gap: 6px; align-items: center; }
+.conn { height: 14px; border-left: 1px solid var(--axis); margin-left: 50%; }
+/* barras clicáveis */
+.bl { display: grid; gap: 3px; }
+.br { display: grid; grid-template-columns: var(--lw, 150px) 1fr auto; gap: 10px; align-items: center; background: none; border: 0; padding: 4px 6px; border-radius: 6px; text-align: left; cursor: pointer; width: 100%; }
+.br:hover { background: var(--hover); }
+.br.nolink { cursor: default; } .br.nolink:hover { background: none; }
+.br .l { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.br .t { height: 16px; position: relative; }
+.br .t i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 0 4px 4px 0; min-width: 2px; }
+.br .x { font-size: 12.5px; font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; }
+.br .x small { color: var(--ink2); font-size: 12px; margin-left: 4px; }
+.br.off { opacity: .38; } .br.on .l { font-weight: 650; }
+.stack { display: flex; height: 34px; gap: 2px; border-radius: 5px; overflow: hidden; margin: 6px 0 8px; }
+.stack button { height: 100%; border: 0; cursor: pointer; padding: 0; min-width: 3px; }
+.stack button.off { opacity: .35; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12.5px; color: var(--ink2); margin: 2px 0 8px; }
+.legend > * { display: inline-flex; align-items: baseline; gap: 6px; }
+.legend i, .sw { display: inline-block; width: 10px; height: 10px; border-radius: 3px; background: var(--c); flex: none; }
+.legend i.ln { height: 3px; width: 14px; border-radius: 2px; transform: translateY(-3px); }
+.legend button { background: none; border: 0; padding: 0; cursor: pointer; color: var(--ink2); text-align: left; }
+.legend b { color: var(--ink); font-weight: 600; }
+svg { display: block; overflow: visible; }
+svg text { fill: var(--ink2); font-size: 11.5px; font-family: inherit; }
+svg text.num { font-variant-numeric: tabular-nums; }
+details.dados { margin-top: 8px; font-size: 12.5px; }
+details.dados summary { color: var(--ink2); cursor: pointer; }
+table { border-collapse: collapse; width: 100%; font-size: 12.5px; }
+th, td { padding: 6px 8px; text-align: right; border-bottom: 1px solid var(--grid); white-space: nowrap; font-variant-numeric: tabular-nums; }
+th:first-child, td:first-child { text-align: left; }
+th { color: var(--ink2); font-weight: 600; position: sticky; top: 0; background: var(--surface); }
+th.sort { cursor: pointer; } th.sort:hover { color: var(--ink); }
+tr.click { cursor: pointer; } tr.click:hover td { background: var(--hover); }
+.scroll { overflow: auto; max-height: 460px; }
+.quebra { white-space: normal; text-align: left; }
+.map { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; max-width: 360px; }
+.map button { aspect-ratio: 1; border-radius: 6px; border: 0; font-size: 12px; font-weight: 600; cursor: pointer; padding: 0; }
+.map button.on { outline: 2px solid var(--sel); outline-offset: 1px; }
+.map button.off { opacity: .4; }
+.mapscale { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; font-size: 12px; color: var(--ink2); margin-top: 8px; }
+.mapscale i { width: 20px; height: 10px; border-radius: 2px; display: inline-block; }
+.coh td { text-align: center; min-width: 42px; } .coh td:first-child, .coh td:nth-child(2) { text-align: left; }
+.aviso { background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--s4); border-radius: 8px; padding: 9px 13px; margin-top: 14px; font-size: 13px; }
+#tip { position: fixed; pointer-events: none; z-index: 20; background: var(--ink); color: var(--surface); padding: 7px 10px; border-radius: 8px; font-size: 12.5px; line-height: 1.4; max-width: 320px; opacity: 0; white-space: pre-line; }
+/* plano de ação */
+.teaser { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px 16px; margin-top: 14px; }
+.teaser .v { font-size: 20px; font-weight: 600; }
+.teaser a { margin-left: auto; color: var(--ink); font-weight: 600; }
+.opps { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); }
+.opp { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 15px 17px; display: grid; gap: 8px; align-content: start; }
+.opp .top { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
+.opp h3 { font-size: 14.5px; }
+.opp .pot { font-size: 20px; font-weight: 600; white-space: nowrap; }
+.opp .pq { color: var(--ink2); font-size: 13px; }
+.opp .ac { font-size: 13px; }
+.opp .ac b { font-weight: 600; }
+.opp .meta { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; font-size: 12.5px; color: var(--ink2); }
+.opp .meta input { width: 58px; }
+.opp .btns { display: flex; gap: 8px; flex-wrap: wrap; }
+.btn { border: 1px solid var(--border); background: var(--surface); border-radius: 8px; padding: 5px 10px; font-size: 12.5px; cursor: pointer; }
+.btn:hover { background: var(--hover); }
+.btn.pri { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+.tag { display: inline-block; padding: 1px 8px; border-radius: 99px; background: var(--muted); font-size: 12px; color: var(--ink); }
+.fora { display: none !important; }
+#app[data-aba="sug"] main > section:not(#s-sug), #app[data-aba="sug"] #avisos, #app[data-aba="sug"] #chips, #app[data-aba="sug"] nav.toc a:not(#sair), #app[data-aba="sug"] #presets, #app[data-aba="sug"] .datas { display: none !important; }
+#app:not([data-aba="sug"]) #s-sug { display: none; }
+.leitura { margin: 10px 0 0; padding-left: 18px; font-size: 13.5px; display: grid; gap: 6px; }
+.comeco { border-left: 3px solid var(--s1); }
+.comeco ol { margin: 8px 0 0; padding-left: 20px; display: grid; gap: 8px; font-size: 13.5px; }
+.sim { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; font-size: 13px; margin-top: 10px; }
+.sim input { width: 60px; }
+.esf { font-size: 11.5px; padding: 1px 7px; border-radius: 99px; border: 1px solid var(--border); color: var(--ink2); }
+.prio { font-size: 11.5px; font-weight: 650; letter-spacing: .3px; text-transform: uppercase; color: var(--ink2); }
+/* senha */
+#lock { min-height: 100vh; display: grid; place-items: center; padding: 20px; }
+#lock form { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 28px; width: 100%; max-width: 360px; }
+#lock input[type=password] { width: 100%; font: inherit; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--axis); background: var(--page); color: var(--ink); margin: 14px 0 10px; }
+#lock button { width: 100%; font-weight: 600; padding: 10px; border-radius: 8px; border: 0; background: var(--ink); color: var(--surface); cursor: pointer; margin-top: 12px; }
+#lock .erro { color: var(--bad); font-size: 13px; min-height: 18px; margin-top: 8px; }
+#app { display: none; }
+@media (max-width: 900px) { .cols3 { grid-template-columns: 1fr; } .g2 { grid-template-columns: 1fr; } .opps { grid-template-columns: 1fr; } nav.toc { display: none; } }
+@media print { header.top { position: static; } .btn, .limpar, nav.toc, #lock { display: none !important; } section { break-inside: avoid; } }
+</style>
+<script>if (new URLSearchParams(location.search).has("embed")) document.documentElement.classList.add("embed");</script>
+<style>.embed a.ext, .embed #sair { display: none !important; } .embed header.top h1 { font-size: 18px; }</style>
+</head>
+<body>
+<div id="lock">
+  <form id="lockform" autocomplete="on">
+    <h1>CRM Estovile</h1>
+    <div class="sub">Dados criptografados. Digite a senha para abrir.</div>
+    <input type="text" name="username" value="estovile-crm" autocomplete="username" hidden>
+    <input id="pw" type="password" placeholder="Senha" autocomplete="current-password" required autofocus>
+    <label class="sub"><input id="lembrar" type="checkbox"> Lembrar neste aparelho</label>
+    <button type="submit" id="abrir">Abrir</button>
+    <div class="erro" id="erro"></div>
+  </form>
+</div>
+
+<div id="app">
+  <header class="top"><div class="wrap">
+    <div class="bar1">
+      <div><h1>CRM Estovile</h1><div class="sub" id="meta"></div></div>
+      <div class="seg" role="group" aria-label="Aba" id="abas"><button data-a="painel" aria-pressed="true">Painel</button><button data-a="sug">💡 Como aumentar a receita</button></div>
+      <div class="seg" role="group" aria-label="Período" id="presets"></div>
+      <div class="datas"><input type="date" id="d-ini" aria-label="Início"> até <input type="date" id="d-fim" aria-label="Fim"></div>
+      <nav class="toc">
+        <a href="#s-visao">1. Visão geral</a><a href="#s-canais">2. Canais</a><a href="#s-meta">3. Meta Ads</a><a href="#s-onde">4. Onde está</a><a href="#s-perfil">5. Perfil</a>
+        <a href="#s-funil">6. Funil</a><a href="#s-evol">7. Evolução</a><a href="#s-ret">8. Retenção</a><a href="#s-plano"><b>9. Plano de ação</b></a>
+        <a class="ext" href="../">Painel</a><a class="ext" href="../vendas/">Vendas</a><a href="#" id="sair">Sair</a>
+      </nav>
+    </div>
+    <div class="chips" id="chips"></div>
+  </div></header>
+
+  <main class="wrap">
+    <div id="avisos"></div>
+
+    <section id="s-visao">
+      <h2><span class="n">1</span>Visão geral: de onde vem a receita</h2>
+      <p class="lead">Receita = clientes × pedidos por cliente × ticket médio. Cada caixa mostra a variação contra o período anterior do mesmo tamanho. <b>Clique</b> em qualquer caixa, barra, estado ou linha para filtrar o painel inteiro; clique de novo para tirar.</p>
+      <div class="tree" id="tree"></div>
+      <div class="card" style="margin-top:14px">
+        <div class="cardhead"><h3>Receita por canal</h3><span class="sub">clique para ver só um canal (ex.: só o site)</span></div>
+        <div id="split"></div>
+      </div>
+      <div class="teaser" id="teaser"></div>
+    </section>
+
+    <section id="s-canais">
+      <h2><span class="n">2</span>Canais: o que cada um entrega</h2>
+      <p class="lead" id="canais-lead"></p>
+      <div class="tiles" id="canal-tiles"></div>
+      <div class="card" style="margin-top:14px"><div class="cardhead"><h3>Canais lado a lado</h3><span class="sub">clique numa linha para ver só aquele canal</span></div><div class="scroll" id="canais-tab"></div></div>
+      <div class="card" style="margin-top:14px" id="canal-leitura-card"><h3 id="canal-leitura-tit">Leitura</h3><ul class="leitura" id="canal-leitura"></ul></div>
+    </section>
+
+    <section id="s-meta">
+      <h2><span class="n">3</span>Meta Ads: quanto custa trazer uma cliente</h2>
+      <div class="aviso fora" id="meta-fora"></div>
+      <div id="meta-corpo">
+      <p class="lead" id="meta-lead"></p>
+      <div class="tiles" id="meta-tiles"></div>
+      <div class="grid g2" style="margin-top:14px">
+        <div class="card"><h3>Investimento × receita por mês</h3><div class="sub">R$ · receita com UTM da Meta (último clique, Shopify) e a que a própria Meta informa</div><div id="meta-ev"></div></div>
+        <div class="card"><h3>Mês a mês</h3><div class="sub">CAC = investimento ÷ clientes novas que vieram pela Meta</div><div class="scroll" id="meta-mes"></div></div>
+        <div class="card" style="grid-column:1/-1"><div class="cardhead"><h3>Por estado</h3><span class="sub">onde a Meta entregou × onde estão as clientes novas da Meta · clique para filtrar</span></div><div class="scroll" id="meta-uf"></div></div>
+        <div class="card" style="grid-column:1/-1"><div class="cardhead"><h3>Por campanha</h3><span class="sub">investimento da Meta × pedidos com utm_campaign da campanha · % que recomprou = das clientes novas que ela trouxe</span></div><div class="scroll" id="meta-camp"></div></div>
+      </div>
+      </div>
+    </section>
+
+    <section id="s-onde">
+      <div class="cardhead">
+        <div><h2><span class="n">4</span>Onde está o resultado</h2><p class="lead">Quebras da receita com os filtros aplicados. A quebra do próprio filtro mostra todas as opções, com as escolhidas destacadas.</p></div>
+        <label class="sub">Ver por <select id="metrica"></select></label>
+      </div>
+      <div class="grid g2">
+        <div class="card" style="grid-column:1/-1"><h3>Estado</h3><div class="sub" id="uf-sub"></div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:24px;align-items:start" id="uf-wrap"><div><div class="map" id="map"></div><div class="mapscale" id="mapscale"></div></div><div id="uf-bars"></div></div></div>
+        <div class="card"><h3>Segmento da cliente (RFM)</h3><div class="sub">recência × nº de compras, hoje</div><div id="b-seg"></div></div>
+        <div class="card"><h3>1ª compra × recompra</h3><div class="sub">pedidos que são a 1ª compra da cliente vs. os seguintes</div><div id="b-tipo"></div></div>
+        <div class="card" data-so="site"><h3>Origem da 1ª compra (UTM)</h3><div class="sub">"Fora do site" = 1ª compra na venda direta, Nuvemshop ou TikTok</div><div id="b-utm"></div></div>
+        <div class="card" data-so="site"><h3>Cupom de entrada</h3><div class="sub">cupom usado na 1ª compra (influenciadoras etc.)</div><div id="b-cupom"></div></div>
+        <div class="card" data-so="site"><h3>Cashback</h3><div class="sub">clientes que já usaram cashback alguma vez</div><div id="b-cb"></div></div>
+        <div class="aviso" data-so="nao-site" style="grid-column:1/-1">Origem (UTM), cupom de entrada e cashback só existem no site, por isso não aparecem com este filtro de canal.</div>
+      </div>
+    </section>
+
+    <section id="s-perfil">
+      <h2><span class="n">5</span>Perfil das clientes</h2>
+      <p class="lead" id="perfil-lead"></p>
+      <div class="tiles" id="perfil-tiles"></div>
+      <div class="grid g3" style="margin-top:14px">
+        <div class="card"><h3>Ticket médio da cliente</h3><div class="sub">média dos pedidos de cada cliente, todo o histórico</div><div id="p-ticket"></div></div>
+        <div class="card"><h3>Valor na vida (LTV)</h3><div class="sub">quanto cada cliente já gastou, todas as fontes</div><div id="p-ltv"></div></div>
+        <div class="card"><h3>Nº de compras na vida</h3><div class="sub">&nbsp;</div><div id="p-freq"></div></div>
+        <div class="card"><h3>Dias desde a última compra</h3><div class="sub">&nbsp;</div><div id="p-rec"></div></div>
+        <div class="card"><h3>Onde compra</h3><div class="sub">canais em que a cliente já comprou</div><div id="p-onde"></div></div>
+        <div class="card"><h3>Dados para contato</h3><div class="sub">o que dá para usar numa ação</div><div id="p-dados"></div></div>
+      </div>
+    </section>
+
+    <section id="s-funil">
+      <h2><span class="n">6</span>Funil de leads</h2>
+      <p class="lead" id="funil-lead"></p>
+      <div class="grid g2">
+        <div class="card"><h3>Do lead à cliente fiel</h3><div class="sub">% sobre os leads · seta = conversão de uma etapa para a próxima</div><div id="funil"></div></div>
+        <div class="card"><h3>Quem ainda não comprou</h3><div class="sub" id="nc-sub"></div><div id="b-status"></div>
+          <div data-so="site"><h3 style="margin-top:16px">Carrinho abandonado: onde parou</h3><div class="sub">etapa do checkout Yampi (histórico acumulado desde 14/12/26 + o que a Yampi guardava)</div><div id="b-etapa"></div></div></div>
+      </div>
+    </section>
+
+    <section id="s-evol">
+      <h2><span class="n">7</span>Evolução mês a mês</h2>
+      <p class="lead" id="evol-lead"></p>
+      <div class="grid g2">
+        <div class="card"><h3>Receita: 1ª compra × recompra</h3><div class="sub">R$ por mês</div><div id="ev-rec"></div></div>
+        <div class="card"><h3>Clientes por mês</h3><div class="sub">novas, que recompraram e leads novos</div><div id="ev-cli"></div></div>
+        <div class="card"><h3>Ticket médio por mês</h3><div class="sub">R$ por pedido</div><div id="ev-aov"></div></div>
+        <div class="card" data-so="site"><h3>Cashback no período</h3><div class="sub" id="cb-sub"></div><div id="cb-tiles" class="tiles" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr))"></div><div id="cb-dias" style="margin-top:10px"></div></div>
+      </div>
+    </section>
+
+    <section id="s-ret">
+      <h2><span class="n">8</span>Retenção</h2>
+      <p class="lead">Para as clientes do filtro (não muda com o período, que aqui não faz sentido). Com filtro de canal, vale o canal da 1ª compra.</p>
+      <div class="grid g2">
+        <div class="card"><h3>Recompra em até N dias</h3><div class="sub">% que fez a 2ª compra até N dias depois da 1ª (só quem comprou há pelo menos N dias)</div><div id="janelas"></div></div>
+        <div class="card"><h3>Coortes: % que voltou a comprar</h3><div class="sub">linha = mês da 1ª compra · coluna = meses depois · acumulado</div><div class="scroll" id="coortes"></div></div>
+      </div>
+    </section>
+
+    <section id="s-plano">
+      <div class="cardhead">
+        <div><h2><span class="n">9</span>Plano de ação</h2>
+        <p class="lead">Oportunidades calculadas para o filtro atual, ordenadas pelo potencial de receita. O potencial = público × taxa de resposta × ticket. <b>Ajuste a taxa</b> com o que você acredita (o padrão é conservador e vem do histórico quando dá). "Ver público" filtra o painel; "Copiar comando" gera a lista de contatos no seu PC (<code>crm_lista.py</code>, nada sai do computador).</p></div>
+        <button class="btn" onclick="window.print()">Imprimir / salvar PDF</button>
+      </div>
+      <div class="tiles" id="plano-tiles" style="margin-bottom:14px"></div>
+      <div class="opps" id="opps"></div>
+    </section>
+
+    <section id="s-sug">
+      <h2>Como aumentar a receita</h2>
+      <p class="lead" id="sug-lead"></p>
+      <div class="tiles" id="sug-tiles"></div>
+      <div class="card" style="margin-top:14px"><h3>Simulador: quanto vale melhorar cada alavanca</h3>
+        <div class="sub">Receita = clientes × compras por cliente × ticket médio. Mude os % e veja o efeito em 12 meses.</div>
+        <div class="sim" id="sim"></div></div>
+      <div class="card comeco" style="margin-top:14px"><h3>Por onde eu começaria</h3><ol id="sug-comeco"></ol></div>
+      <div class="card" style="margin-top:14px"><h3>O que os números dizem</h3><ul class="leitura" id="sug-diag"></ul></div>
+      <div id="sug-grupos"></div>
+      <p class="sub" style="margin-top:14px" id="sug-rodape"></p>
+    </section>
+
+    <section id="s-saude">
+      <h2>Fontes e definições</h2>
+      <div class="grid g2">
+        <div class="card"><h3>Fontes desta atualização</h3><div id="fontes"></div></div>
+        <div class="card"><h3>Como ler</h3><table><tbody id="glossario"></tbody></table></div>
+      </div>
+    </section>
+  </main>
+</div>
+<div id="tip" role="tooltip"></div>
+
+<script>
+"use strict";
+// ================= senha / descriptografia =================
+const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+async function abrir(pw) {
+  const r = await fetch("data.enc.json", { cache: "no-store" });
+  if (!r.ok) throw new Error("Não achei os dados (data.enc.json).");
+  const e = await r.json();
+  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveKey"]);
+  const key = await crypto.subtle.deriveKey({ name: "PBKDF2", salt: b64(e.sal), iterations: e.iter, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+  return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(e.iv) }, key, b64(e.dados))));
+}
+const LS = "estovile-crm-pw";
+document.getElementById("lockform").addEventListener("submit", async ev => {
+  ev.preventDefault();
+  const pw = $("pw").value; $("erro").textContent = ""; $("abrir").textContent = "Abrindo…";
+  try { const d = await abrir(pw); if ($("lembrar").checked) localStorage.setItem(LS, pw); sessionStorage.setItem(LS, pw); iniciar(d); }
+  catch (x) { $("erro").textContent = x.name === "OperationError" ? "Senha errada." : (x.message || "Erro ao abrir."); }
+  $("abrir").textContent = "Abrir";
+});
+document.getElementById("sair").addEventListener("click", ev => { ev.preventDefault(); localStorage.removeItem(LS); sessionStorage.removeItem(LS); location.reload(); });
+(async () => { const pw = localStorage.getItem(LS) || sessionStorage.getItem(LS); if (pw) { try { iniciar(await abrir(pw)); } catch { localStorage.removeItem(LS); } } })();
+
+// ================= formatação =================
+const $ = id => document.getElementById(id);
+const nf0 = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 0 }), nf1 = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 1 });
+const brl = v => v == null || isNaN(v) ? "—" : "R$ " + new Intl.NumberFormat("pt-BR", { minimumFractionDigits: Math.abs(v) >= 1000 ? 0 : 2, maximumFractionDigits: Math.abs(v) >= 1000 ? 0 : 2 }).format(v);
+const brlK = v => v == null ? "—" : Math.abs(v) >= 1e6 ? "R$ " + nf1.format(v / 1e6) + " mi" : Math.abs(v) >= 1e3 ? "R$ " + nf0.format(v / 1e3) + " mil" : "R$ " + nf0.format(v);
+const n0 = v => v == null || isNaN(v) ? "—" : nf0.format(v);
+const n1 = v => v == null || isNaN(v) ? "—" : nf1.format(v);
+const pct = (v, c = 1) => v == null || isNaN(v) || !isFinite(v) ? "—" : new Intl.NumberFormat("pt-BR", { style: "percent", maximumFractionDigits: c }).format(v);
+const dias = v => v == null || isNaN(v) ? "—" : nf0.format(v) + (v === 1 ? " dia" : " dias");
+const MES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
+const mesLbl = m => { const [a, b] = m.split("-"); return MES[+b - 1] + "/" + a.slice(2); };
+const dataBR = s => s ? s.slice(8, 10) + "/" + s.slice(5, 7) + "/" + s.slice(2, 4) : "—";
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const sum = (a, f = x => x) => a.reduce((s, x) => s + f(x), 0);
+const median = a => { if (!a.length) return null; const s = [...a].sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+const DAY = 864e5;
+const toD = s => new Date(s + "T12:00:00");
+const iso = d => d.toISOString().slice(0, 10);
+const addDays = (s, n) => iso(new Date(toD(s).getTime() + n * DAY));
+const diffD = (a, b) => Math.round((toD(b) - toD(a)) / DAY);
+const div = (a, b) => b ? a / b : null;
+
+// tooltip
+const tip = $("tip");
+document.addEventListener("mousemove", e => {
+  const t = e.target.closest && e.target.closest("[data-tip]");
+  if (!t) { tip.style.opacity = 0; return; }
+  tip.textContent = t.getAttribute("data-tip");
+  const w = tip.offsetWidth, h = tip.offsetHeight;
+  tip.style.left = Math.min(e.clientX + 14, innerWidth - w - 8) + "px";
+  tip.style.top = (e.clientY + h + 20 > innerHeight ? e.clientY - h - 10 : e.clientY + 14) + "px";
+  tip.style.opacity = 1;
+});
+
+// ================= dados =================
+let D, HOJE, PS = [], ORD = [];
+const SITE = "Site (Shopify)", DIRETO = "Showroom/WhatsApp (Bling)", EVENTO = "Eventos (Bling)", NUVEM = "Site antigo (Nuvemshop)", TIKTOK = "TikTok Shop";
+const COR_CANAL = { [SITE]: "var(--s1)", [DIRETO]: "var(--s2)", [EVENTO]: "var(--s5)", [NUVEM]: "var(--s3)", [TIKTOK]: "var(--s4)" };
+const FISICO = c => c === DIRETO || c === EVENTO;
+const corCanal = c => COR_CANAL[c] || "var(--s7)";
+const SEGS = ["Campeãs", "Fiéis", "Novas", "Promissoras", "Em risco", "Esfriando", "Perdidas"];
+const COR_SEG = { "Campeãs": "var(--s6)", "Fiéis": "var(--s1)", "Novas": "var(--s3)", "Promissoras": "var(--s7)", "Em risco": "var(--s2)", "Esfriando": "var(--s4)", "Perdidas": "var(--s8)" };
+const SEG_REGRA = { "Campeãs": "3+ compras, última há até 90 dias", "Fiéis": "2+ compras, última há até 180 dias", "Novas": "1 compra há até 60 dias", "Promissoras": "1 compra há 61–120 dias", "Em risco": "2+ compras, última há 181–365 dias", "Esfriando": "1 compra há 121–365 dias", "Perdidas": "última compra há mais de 1 ano" };
+const STATUS_NC = ["Carrinho abandonado", "Cadastro sem compra", "Newsletter sem compra", "Contato de outros canais"];
+const COR_STATUS = { "Carrinho abandonado": "var(--s2)", "Cadastro sem compra": "var(--s1)", "Newsletter sem compra": "var(--s3)", "Contato de outros canais": "var(--s7)" };
+
+function segmento(p) {
+  if (!p.ped.length) return null;
+  const r = diffD(p.ped[p.ped.length - 1].d, HOJE), f = p.ped.length;
+  return r > 365 ? "Perdidas" : f >= 3 && r <= 90 ? "Campeãs" : f >= 2 && r <= 180 ? "Fiéis" : f >= 2 ? "Em risco" : r <= 60 ? "Novas" : r <= 120 ? "Promissoras" : "Esfriando";
+}
+
+function preparar() {
+  const B = D.base, T = B.tabelas, nm = (t, i) => i < 0 ? null : T[t][i];
+  PS = B.pessoas.map((r, i) => ({ i, uf: r[0] || "Sem UF", status: nm("status", r[1]), origem: nm("origem", r[2]), pc: r[3] || null, fl: r[4], etapa: nm("etapa", r[5]), ped: [] }));
+  ORD = B.pedidos.map(o => { const x = { p: PS[o[0]], d: o[1], v: o[2], canal: nm("canal", o[3]), cb: o[4], cupom: nm("cupom", o[5]), utm: nm("utm", o[6]), camp: T.camp && o[7] >= 0 ? T.camp[o[7]] : null }; x.p.ped.push(x); return x; });
+  PS.forEach(p => {
+    p.ped.sort((a, b) => a.d < b.d ? -1 : a.d > b.d ? 1 : 0);
+    p.ped.forEach((o, k) => { o.n = k + 1; o.dPrev = k ? diffD(p.ped[k - 1].d, o.d) : null; });
+    p.ltv = sum(p.ped, o => o.v);
+    p.seg = segmento(p);
+    p.prim = p.ped[0] || null;
+    p.canais = new Set(p.ped.map(o => o.canal));
+    p.cbUsed = p.ped.some(o => o.cb > 0);
+    p.ult = p.ped.length ? p.ped[p.ped.length - 1].d : null;
+    p.canalLead = p.prim ? p.prim.canal : p.origem === "Checkout Yampi" ? SITE : p.origem === "Outros canais (Bling)" ? DIRETO : p.origem;
+    p.utmK = p.prim ? (p.prim.utm || "Fora do site") : null;
+    p.cupomK = p.prim ? (p.prim.cupom || "Sem cupom") : null;
+    p.cbK = p.ped.length ? (p.cbUsed ? "Já usou cashback" : "Nunca usou") : null;
+  });
+}
+
+// ================= filtros =================
+const DIMS = { canal: "Canal", uf: "Estado", seg: "Segmento", tipo: "Compra", utm: "Origem 1ª compra", cupom: "Cupom de entrada", cb: "Cashback", status: "Status", etapa: "Carrinho parou em" };
+const F = { preset: "12m", ini: null, fim: null };
+Object.keys(DIMS).forEach(k => F[k] = new Set());
+const PRESETS = [["30d", "30 dias", 29], ["90d", "90 dias", 89], ["12m", "12 meses", 364], ["ano", "Este ano", null], ["tudo", "Tudo", null]];
+function aplicarPreset(k) {
+  F.preset = k; F.fim = HOJE;
+  const p = PRESETS.find(x => x[0] === k);
+  F.ini = k === "tudo" ? null : k === "ano" ? HOJE.slice(0, 4) + "-01-01" : addDays(HOJE, -p[2]);
+}
+function toggle(dim, val) { const s = F[dim]; s.has(val) ? s.delete(val) : s.add(val); render(); }
+function setFiltro(obj) { Object.keys(DIMS).forEach(k => F[k].clear()); Object.entries(obj).forEach(([k, vs]) => vs.forEach(v => F[k].add(v))); render(); scrollTo({ top: 0, behavior: "smooth" }); }
+
+// pessoa passa nos filtros de pessoa (ign = dimensão ignorada, p/ a quebra mostrar todas as opções)
+function passP(p, ign) {
+  const t = (dim, v) => ign === dim || !F[dim].size || F[dim].has(v);
+  return t("uf", p.uf) && t("seg", p.seg) && t("utm", p.utmK) && t("cupom", p.cupomK) && t("cb", p.cbK) && t("status", p.status) && t("etapa", p.etapa);
+}
+function canalOkP(p, ign) { if (ign === "canal" || !F.canal.size) return true; return p.ped.length ? p.ped.some(o => F.canal.has(o.canal)) : F.canal.has(p.canalLead); }
+const tipoK = o => o.n === 1 ? "1ª compra" : "Recompra";
+
+function calc(ini, fim, ign) {
+  const inP = d => (!ini || d >= ini) && d <= fim;
+  const ords = ORD.filter(o => inP(o.d) && (ign === "canal" || !F.canal.size || F.canal.has(o.canal)) && (ign === "tipo" || !F.tipo.size || F.tipo.has(tipoK(o))) && passP(o.p, ign));
+  const cli = new Set(ords.map(o => o.p));
+  const novas = new Set(ords.filter(o => o.n === 1).map(o => o.p)), rec = new Set(ords.filter(o => o.n > 1).map(o => o.p));
+  const receita = sum(ords, o => o.v), o1 = ords.filter(o => o.n === 1), oR = ords.filter(o => o.n > 1);
+  const leads = PS.filter(p => (ini ? p.pc && p.pc >= ini && p.pc <= fim : true) && passP(p, ign) && canalOkP(p, ign));
+  return { ords, cli, novas, rec, receita, pedidos: ords.length, aov: div(receita, ords.length), aov1: div(sum(o1, o => o.v), o1.length), aovR: div(sum(oR, o => o.v), oR.length),
+    rec1: sum(o1, o => o.v), recR: sum(oR, o => o.v), freq: div(ords.length, cli.size), leads, conv: div(leads.filter(p => p.ped.length).length, leads.length) };
+}
+function periodoAnterior() { if (!F.ini) return null; const n = diffD(F.ini, F.fim) + 1; return [addDays(F.ini, -n), addDays(F.ini, -1)]; }
+
+// ================= componentes =================
+function delta(cur, prev, { pp = false, inv = false } = {}) {
+  if (prev == null || cur == null || (!pp && !prev)) return "";
+  const d = pp ? cur - prev : cur / prev - 1;
+  if (!isFinite(d)) return "";
+  const cls = Math.abs(d) < 0.005 ? "flat" : (d > 0) !== inv ? "up" : "down", ar = cls === "flat" ? "→" : d > 0 ? "▲" : "▼";
+  const txt = pp ? `${d > 0 ? "+" : ""}${nf1.format(d * 100)} p.p.` : `${d > 0 ? "+" : ""}${nf0.format(d * 100)}%`;
+  return `<span class="dl ${cls}">${ar} ${txt}</span>`;
+}
+function barras(el, rows, { dim, fmt = n0, lw = 150, cor = "var(--s1)", max, sub, onclick } = {}) {
+  if (!rows.length) { el.innerHTML = `<div class="sub">Nada com esses filtros.</div>`; return; }
+  const m = max ?? Math.max(...rows.map(r => r.v || 0), 1e-9);
+  const sel = dim ? F[dim] : null;
+  el.innerHTML = `<div class="bl" style="--lw:${lw}px">` + rows.map((r, i) => {
+    const st = sel && sel.size ? (sel.has(r.k ?? r.l) ? " on" : " off") : "";
+    return `<button class="br${st}${dim || r.click ? "" : " nolink"}" data-i="${i}" ${r.tip ? `data-tip="${esc(r.tip)}"` : ""} ${dim || r.click ? "" : 'tabindex="-1"'}>`
+      + `<span class="l">${r.sw ? `<i class="sw" style="--c:${r.sw};margin-right:6px;display:inline-block"></i>` : ""}${esc(r.l)}</span>`
+      + `<span class="t"><i style="width:${Math.max(0, (r.v || 0) / m * 100)}%;background:${r.c || cor}"></i></span>`
+      + `<span class="x">${esc(fmt(r.v))}${r.x ? `<small>${esc(r.x)}</small>` : ""}</span></button>`;
+  }).join("") + `</div>`;
+  el.querySelectorAll(".br").forEach(b => b.addEventListener("click", () => { const r = rows[+b.dataset.i]; if (r.click) r.click(); else if (dim) toggle(dim, r.k ?? r.l); }));
+}
+function tile(k, v, d, tipTxt) { return `<div class="tile" ${tipTxt ? `data-tip="${esc(tipTxt)}"` : ""}><div class="k">${esc(k)}</div><div class="v">${v}</div>${d ? `<div class="d">${d}</div>` : ""}</div>`; }
+function tabela(cols, rows, { click } = {}) {
+  return `<table><thead><tr>${cols.map(c => `<th class="${c.cls || ""}">${esc(c.t)}</th>`).join("")}</tr></thead><tbody>`
+    + rows.map((r, i) => `<tr ${click ? `class="click" data-i="${i}"` : ""}>${cols.map(c => `<td class="${c.cls || ""}">${c.f ? c.f(r[c.k], r) : esc(r[c.k])}</td>`).join("")}</tr>`).join("") + `</tbody></table>`;
+}
+function ticks(max, n = 4) { if (max <= 0) return [0, 1]; const raw = max / n, p = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / p; const st = (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * p; const o = []; for (let v = 0; v < max + st * 0.999; v += st) o.push(v); return o; }
+function colPath(x, y0, w, h) { if (h <= 0) return ""; const r = Math.min(4, w / 2, h); return `M${x},${y0} v-${h - r} a${r},${r} 0 0 1 ${r},-${r} h${w - 2 * r} a${r},${r} 0 0 1 ${r},${r} v${h - r} z`; }
+function colunas(el, labels, series, { fmt = n0, fmtAxis = fmt, H = 220 } = {}) {
+  const W = Math.max(el.clientWidth || 480, 280), L = 56, B = 24, T = 6;
+  const tot = labels.map((_, i) => sum(series, s => s.v[i] || 0)), tk = ticks(Math.max(...tot, 0)), top = tk[tk.length - 1] || 1;
+  const pw = W - L - 4, ph = H - B - T, step = pw / labels.length, bw = Math.max(3, Math.min(30, step - 3)), y = v => T + ph - v / top * ph;
+  let s = `<svg width="${W}" height="${H}">`;
+  tk.forEach(t => s += `<line x1="${L}" x2="${W}" y1="${y(t)}" y2="${y(t)}" stroke="var(--grid)"/><text x="${L - 6}" y="${y(t) + 4}" text-anchor="end" class="num">${esc(fmtAxis(t))}</text>`);
+  const every = Math.ceil(labels.length / Math.max(1, Math.floor(pw / 46)));
+  labels.forEach((lb, i) => {
+    const x = L + i * step + (step - bw) / 2; let acc = 0;
+    const tt = mesLbl(lb) + "\n" + series.map(se => `${se.n}: ${fmt(se.v[i] || 0)}`).join("\n") + (series.length > 1 ? `\nTotal: ${fmt(tot[i])}` : "");
+    s += `<g data-tip="${esc(tt)}"><rect x="${L + i * step}" y="${T}" width="${step}" height="${ph}" fill="transparent"/>`;
+    series.forEach((se, si) => {
+      const v = se.v[i] || 0, h = v / top * ph; if (h <= 0) return;
+      const last = series.slice(si + 1).every(o => !(o.v[i] > 0)), hh = acc > 0 ? Math.max(0, h - 2) : h;
+      s += last ? `<path d="${colPath(x, y(acc) - (h - hh), bw, hh)}" fill="${se.c}"/>` : `<rect x="${x}" y="${y(acc) - h}" width="${bw}" height="${hh}" fill="${se.c}"/>`;
+      acc += v;
+    });
+    s += `</g>`;
+    if (i % every === 0) s += `<text x="${L + i * step + step / 2}" y="${H - 6}" text-anchor="middle">${mesLbl(lb)}</text>`;
+  });
+  s += `<line x1="${L}" x2="${W}" y1="${y(0)}" y2="${y(0)}" stroke="var(--axis)"/></svg>`;
+  el.innerHTML = (series.length > 1 ? `<div class="legend">${series.map(se => `<span><i style="--c:${se.c}"></i>${esc(se.n)}</span>`).join("")}</div>` : "") + s;
+}
+function linhas(el, labels, series, { fmt = n0, H = 220 } = {}) {
+  const W = Math.max(el.clientWidth || 480, 280), L = 56, B = 24, T = 8, R = 10, n = labels.length;
+  const all = series.flatMap(s => s.v.filter(v => v != null)), tk = ticks(Math.max(...all, 0)), top = tk[tk.length - 1] || 1;
+  const pw = W - L - R, ph = H - B - T, x = i => L + (n === 1 ? pw / 2 : i / (n - 1) * pw), y = v => T + ph - v / top * ph;
+  let s = `<svg width="${W}" height="${H}">`;
+  tk.forEach(t => s += `<line x1="${L}" x2="${W - R}" y1="${y(t)}" y2="${y(t)}" stroke="var(--grid)"/><text x="${L - 6}" y="${y(t) + 4}" text-anchor="end" class="num">${esc(fmt(t))}</text>`);
+  s += `<line x1="${L}" x2="${W - R}" y1="${y(0)}" y2="${y(0)}" stroke="var(--axis)"/>`;
+  const every = Math.ceil(n / Math.max(1, Math.floor(pw / 46)));
+  labels.forEach((lb, i) => { if (i % every === 0) s += `<text x="${x(i)}" y="${H - 6}" text-anchor="middle">${mesLbl(lb)}</text>`; });
+  series.forEach(se => {
+    let d = "", pen = false;
+    se.v.forEach((v, i) => { if (v == null) { pen = false; return; } d += (pen ? "L" : "M") + x(i) + "," + y(v); pen = true; });
+    s += `<path d="${d}" fill="none" stroke="${se.c}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+    const li = se.v.map((v, i) => v == null ? -1 : i).filter(i => i >= 0).pop();
+    if (li != null) s += `<circle cx="${x(li)}" cy="${y(se.v[li])}" r="4" fill="${se.c}" stroke="var(--surface)" stroke-width="2"/>`;
+  });
+  s += `<line class="xh" y1="${T}" y2="${T + ph}" stroke="var(--axis)" opacity="0"/><g class="xd"></g><rect class="hit" x="${L}" y="${T}" width="${pw}" height="${ph}" fill="transparent"/></svg>`;
+  el.innerHTML = (series.length > 1 ? `<div class="legend">${series.map(se => `<span><i class="ln" style="--c:${se.c}"></i>${esc(se.n)}</span>`).join("")}</div>` : "") + s;
+  const svg = el.querySelector("svg"), hit = svg.querySelector(".hit"), xh = svg.querySelector(".xh"), xd = svg.querySelector(".xd");
+  hit.addEventListener("mousemove", e => {
+    const i = Math.max(0, Math.min(n - 1, Math.round((e.clientX - svg.getBoundingClientRect().left - L) / pw * (n - 1))));
+    xh.setAttribute("x1", x(i)); xh.setAttribute("x2", x(i)); xh.setAttribute("opacity", 1);
+    xd.innerHTML = series.map(se => se.v[i] == null ? "" : `<circle cx="${x(i)}" cy="${y(se.v[i])}" r="4" fill="${se.c}" stroke="var(--surface)" stroke-width="2"/>`).join("");
+    hit.setAttribute("data-tip", mesLbl(labels[i]) + "\n" + series.map(se => `${se.n}: ${fmt(se.v[i])}`).join("\n"));
+  });
+  hit.addEventListener("mouseleave", () => { xh.setAttribute("opacity", 0); xd.innerHTML = ""; hit.removeAttribute("data-tip"); tip.style.opacity = 0; });
+}
+
+// ================= métrica das quebras =================
+const METRICAS = [
+  { k: "receita", t: "Receita", f: brl, ax: brlK },
+  { k: "clientes", t: "Clientes", f: n0 },
+  { k: "pedidos", t: "Pedidos", f: n0 },
+  { k: "aov", t: "Ticket médio", f: brl, media: true },
+  { k: "rpc", t: "Receita por cliente", f: brl, media: true },
+];
+let MET = METRICAS[0];
+function agrupar(ords, keyf) {
+  const g = new Map();
+  ords.forEach(o => { const k = keyf(o); if (k == null) return; let x = g.get(k); if (!x) g.set(k, x = { k, receita: 0, pedidos: 0, cli: new Set() }); x.receita += o.v; x.pedidos++; x.cli.add(o.p); });
+  return [...g.values()].map(x => ({ ...x, clientes: x.cli.size, aov: x.receita / x.pedidos, rpc: x.receita / x.cli.size }));
+}
+function quebra(el, dim, keyf, { ordem, cor, lw = 150, minCli = 0, top = 12 } = {}) {
+  const c = calc(F.ini, F.fim, dim);
+  let g = agrupar(c.ords, keyf);
+  const tot = sum(g, x => x[MET.k] || 0);
+  if (ordem) g.sort((a, b) => ordem.indexOf(a.k) - ordem.indexOf(b.k)); else g.sort((a, b) => b[MET.k] - a[MET.k]);
+  if (MET.media && minCli) g = g.filter(x => x.clientes >= minCli || F[dim].has(x.k));
+  const outros = !ordem && g.length > top ? g.slice(top) : [];
+  g = g.slice(0, top);
+  barras(el, g.map(x => ({ k: x.k, l: x.k, v: x[MET.k], c: cor ? cor(x.k) : null,
+    x: MET.media ? `${n0(x.clientes)} cl.` : pct(x[MET.k] / tot, 0),
+    tip: `${x.k}\nReceita: ${brl(x.receita)} (${pct(x.receita / c.receita)})\nClientes: ${n0(x.clientes)} · Pedidos: ${n0(x.pedidos)}\nTicket médio: ${brl(x.aov)} · Receita/cliente: ${brl(x.rpc)}` })),
+    { dim, fmt: MET.f, lw });
+  if (outros.length) el.insertAdjacentHTML("beforeend", `<div class="sub" style="padding:4px 6px">+ ${outros.length} outros (${MET.media ? "" : pct(sum(outros, x => x[MET.k]) / tot, 0) + " do total"})</div>`);
+}
+
+// ================= render =================
+function iniciar(d) {
+  D = d; HOJE = d.hoje; preparar(); aplicarPreset("12m");
+  $("lock").style.display = "none"; $("app").style.display = "block";
+  $("meta").textContent = `Atualizado em ${d.gerado_em} · ${n0(PS.length)} pessoas · ${n0(ORD.length)} pedidos`;
+  $("presets").innerHTML = PRESETS.map(([k, t]) => `<button data-k="${k}">${t}</button>`).join("");
+  $("presets").querySelectorAll("button").forEach(b => b.addEventListener("click", () => { aplicarPreset(b.dataset.k); render(); }));
+  ["d-ini", "d-fim"].forEach(id => $(id).addEventListener("change", () => { const a = $("d-ini").value, b = $("d-fim").value; if (b) { F.ini = a || null; F.fim = b; F.preset = "custom"; render(); } }));
+  $("metrica").innerHTML = METRICAS.map((m, i) => `<option value="${i}">${m.t}</option>`).join("");
+  $("metrica").addEventListener("change", () => { MET = METRICAS[+$("metrica").value]; renderOnde(); });
+  $("avisos").innerHTML = (d.avisos || []).map(a => `<div class="aviso">⚠️ ${esc(a)}</div>`).join("");
+  renderFontes();
+  $("abas").querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
+    $("app").dataset.aba = b.dataset.a; $("abas").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b));
+    if (b.dataset.a === "sug") renderSug(); scrollTo({ top: 0 });
+  }));
+  render();
+  let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(render, 150); });
+}
+
+function render() {
+  $("presets").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.k === F.preset));
+  $("d-ini").value = F.ini || ""; $("d-fim").value = F.fim;
+  const ativos = Object.keys(DIMS).filter(k => F[k].size);
+  $("chips").innerHTML = (ativos.length ? ativos.flatMap(k => [...F[k]].map(v => `<button class="chip" data-k="${k}" data-v="${esc(v)}">${esc(DIMS[k])}: <b>${esc(v)}</b><span>×</span></button>`)).join("")
+    + `<button class="limpar" id="limpar">Limpar filtros</button>` : `<span class="dica">Sem filtros: toda a base. Clique em qualquer barra, caixa ou estado para filtrar.</span>`)
+    + `<span class="dica" style="margin-left:auto">${F.ini ? dataBR(F.ini) : "início"} → ${dataBR(F.fim)}</span>`;
+  $("chips").querySelectorAll(".chip").forEach(c => c.addEventListener("click", () => toggle(c.dataset.k, c.dataset.v)));
+  if ($("limpar")) $("limpar").addEventListener("click", () => setFiltro({}));
+  // partes que só existem no site (UTM, cupom, cashback, carrinho Yampi, Meta) somem quando o filtro de canal não inclui o site
+  const site = temSiteF();
+  document.querySelectorAll('[data-so="site"]').forEach(el => el.classList.toggle("fora", !site));
+  document.querySelectorAll('[data-so="nao-site"]').forEach(el => el.classList.toggle("fora", site));
+  renderVisao(); renderCanais(); renderMeta(); renderOnde(); renderPerfil(); renderFunil(); renderEvol(); renderRet(); renderPlano();
+}
+const temSiteF = () => !F.canal.size || F.canal.has(SITE);
+
+// 2. canais lado a lado + leitura do canal escolhido
+function canalStats(cs, ini, fim) {   // cs = lista de canais (null = todos); período para receita, base histórica até o fim
+  const ok = o => !cs || cs.includes(o.canal), inP = d => (!ini || d >= ini) && d <= fim;
+  const ords = ORD.filter(o => ok(o) && inP(o.d) && passP(o.p)), cli = new Set(ords.map(o => o.p)), rec = sum(ords, o => o.v);
+  const pedC = p => p.ped.filter(o => ok(o) && o.d <= fim);
+  const base = PS.filter(p => passP(p) && pedC(p).length);
+  const gaps = base.flatMap(p => { const a = pedC(p); return a.slice(1).map((o, i) => diffD(a[i].d, o.d)).filter(g => g > 0); });
+  const ult = base.map(p => diffD(pedC(p).slice(-1)[0].d, fim));
+  return { ords, cli: cli.size, rec, ped: ords.length, aov: div(rec, ords.length), freq: div(ords.length, cli.size),
+    novas: new Set(ords.filter(o => o.n === 1).map(o => o.p)).size, pRec: div(sum(ords.filter(o => o.n > 1), o => o.v), rec),
+    base: base.length, rep: div(base.filter(p => pedC(p).length >= 2).length, base.length), gap: median(gaps),
+    ativas: ult.filter(u => u <= 90).length, mornas: ult.filter(u => u > 90 && u <= 365).length, paradas: ult.filter(u => u > 365).length,
+    outro: base.filter(p => [...p.canais].some(c => !ok({ canal: c }))).length, ltv: div(sum(base, p => sum(pedC(p), o => o.v)), base.length),
+    rj: div(base.filter(p => p.uf === "RJ").length, base.length) };
+}
+function renderCanais() {
+  const lista = [SITE, DIRETO, EVENTO, TIKTOK, NUVEM].filter(c => ORD.some(o => o.canal === c));
+  const rows = lista.map(c => ({ k: c, ...canalStats([c], F.ini, F.fim) })).filter(r => r.base);
+  const T = { k: "Todos", ...canalStats(null, F.ini, F.fim) };
+  const per = `${F.ini ? dataBR(F.ini) : "início"} a ${dataBR(F.fim)}`;
+  $("canais-lead").innerHTML = `Receita, pedidos, clientes e ticket são do período (${per}). As colunas da <b>base</b> olham todo o histórico de quem já comprou no canal: quantas voltam a comprar, de quanto em quanto tempo e quantas estão paradas. Outros filtros (estado, segmento…) valem aqui também.`;
+  const gapF = v => v == null ? "—" : dias(Math.round(v));
+  $("canais-tab").innerHTML = tabela([
+    { t: "Canal", k: "k", f: v => v === "Todos" ? "<b>Todos</b>" : `<i class="sw" style="--c:${corCanal(v)};display:inline-block;margin-right:6px"></i>${esc(v)}${F.canal.has(v) ? " ✓" : ""}` },
+    { t: "Receita", k: "rec", f: brl }, { t: "Pedidos", k: "ped", f: n0 }, { t: "Clientes", k: "cli", f: n0 }, { t: "Ticket médio", k: "aov", f: brl }, { t: "Pedidos/cliente", k: "freq", f: n1 },
+    { t: "Base: clientes", k: "base", f: n0 }, { t: "Voltam a comprar (2+)", k: "rep", f: v => pct(v, 0) }, { t: "Intervalo típico", k: "gap", f: gapF },
+    { t: "Ativas (até 90 d)", k: "ativas", f: n0 }, { t: "Paradas 3–12 meses", k: "mornas", f: n0 }, { t: "Paradas 1 ano+", k: "paradas", f: n0 }, { t: "LTV no canal", k: "ltv", f: brl },
+  ], [...rows, T], { click: true });
+  $("canais-tab").querySelectorAll("tr.click").forEach(tr => tr.addEventListener("click", () => { const r = [...rows, T][+tr.dataset.i]; if (r.k === "Todos") setFiltro({ ...Object.fromEntries(Object.keys(DIMS).filter(k => k !== "canal").map(k => [k, [...F[k]]])) }); else toggle("canal", r.k); }));
+
+  // tiles e leitura do canal escolhido
+  const sel = F.canal.size ? [...F.canal] : null, S = sel ? canalStats(sel, F.ini, F.fim) : T, nome = sel ? sel.join(" + ") : "todos os canais";
+  const ini0 = ORD.filter(o => !sel || sel.includes(o.canal)).reduce((m, o) => o.d < m ? o.d : m, "9999");
+  const pa = periodoAnterior(), Sp = pa && pa[0] >= ini0 ? canalStats(sel, pa[0], pa[1]) : null, P = (f, o) => Sp && f(Sp) ? delta(f(S), f(Sp), o) : "";
+  $("canal-tiles").innerHTML = [
+    tile(`Receita (${sel ? "canal" : "todos"})`, brl(S.rec), P(x => x.rec)),
+    tile("Pedidos", n0(S.ped), `${n0(S.cli)} clientes ${P(x => x.ped)}`),
+    tile("Ticket médio", brl(S.aov), P(x => x.aov)),
+    tile("Clientes novas", n0(S.novas), `${pct(div(S.novas, S.cli), 0)} das clientes do período`),
+    tile("Voltam a comprar", pct(S.rep, 0), `da base de ${n0(S.base)} · intervalo típico ${gapF(S.gap)}`, "Das clientes que já compraram neste canal, quantas compraram 2 vezes ou mais nele."),
+    tile("Paradas há 3–12 meses", n0(S.mornas), "ainda dá para trazer de volta", "Compraram no canal, mas a última compra nele foi há 91–365 dias."),
+  ].join("");
+  const L = [], tot = T;
+  if (!sel) {
+    const s = rows.find(r => r.k === SITE), d = rows.find(r => r.k === DIRETO);
+    if (s && d) L.push(`<b>Dois negócios diferentes:</b> o site vende mais pedidos (${n0(s.ped)}) com ticket de ${brl(s.aov)}; a venda direta faz ${n0(d.ped)} pedidos com ticket de ${brl(d.aov)}. ${pct(d.rep, 0)} das clientes da venda direta voltam a comprar, contra ${pct(s.rep, 0)} no site.`);
+    L.push(`Clique num canal (tabela acima) para ver o painel só dele. Partes que não existem naquele canal (Meta Ads, UTM, cupom, cashback, carrinho abandonado) somem sozinhas.`);
+  } else {
+    const ehSite = F.canal.has(SITE), ehDir = F.canal.has(DIRETO) || F.canal.has(EVENTO), ehEv = F.canal.has(EVENTO), ehNuv = F.canal.has(NUVEM);
+    if (ehEv) L.push(`<b>Eventos</b> (Bazar, lançamentos, Windsor, Península, Jockey, loja temporária…) vêm da planilha Controle de Vendas casada com o Bling. A ação aqui é <b>convite</b>: chamar clientes que moram perto do local e quem já foi em evento.`);
+    if (!ehSite) L.push(`<b>Meta Ads, UTM, cupom, cashback e carrinho abandonado ficaram escondidos</b>: só existem no site. O que vale aqui é receita, ticket, recompra, perfil e quem está parada.`);
+    L.push(`Ticket médio de ${brl(S.aov)} (${S.aov && tot.aov ? (S.aov > tot.aov ? pct(S.aov / tot.aov - 1, 0) + " acima" : pct(1 - S.aov / tot.aov, 0) + " abaixo") : ""} da média da Estovile, ${brl(tot.aov)}).`);
+    L.push(`${pct(S.rep, 0)} das ${n0(S.base)} clientes do canal compraram nele 2 vezes ou mais${S.gap ? `; quem volta, volta em cerca de ${gapF(S.gap)}` : ""}.`);
+    if (S.mornas) L.push(`<b>${n0(S.mornas)} clientes estão paradas há 3–12 meses</b> e ${n0(S.paradas)} há mais de 1 ano. ${ehDir ? "Na venda direta isso se resolve com contato pessoal da vendedora: é a ação de maior retorno do canal (ver plano de ação)." : ""}`);
+    if (ehDir) L.push(`${pct(S.rj, 0)} das clientes da venda direta são do RJ: o canal depende do atendimento presencial/WhatsApp. ${n0(S.outro)} delas também compram em outro canal.`);
+    if (ehSite) L.push(`No site, a recompra é o ponto fraco: só ${pct(S.rep, 0)} voltam. Cashback e régua de 2ª compra são as alavancas (ver plano de ação).`);
+    if (ehNuv) L.push(`O site antigo (Nuvemshop) foi desligado em 06/2026: essas clientes só voltam se forem levadas ao site novo ou à venda direta.`);
+  }
+  $("canal-leitura-tit").textContent = sel ? `Leitura: ${nome}` : "Leitura";
+  $("canal-leitura").innerHTML = L.map(x => `<li>${x}</li>`).join("");
+}
+
+// 1. árvore top-down
+function node(k, v, d, { dl = "", on = false, click = null, big = false, tipTxt = "" } = {}) {
+  const id = "n" + Math.random().toString(36).slice(2, 8);
+  if (click) setTimeout(() => { const el = $(id); if (el) el.addEventListener("click", click); });
+  return `<button class="node${big ? " big" : ""}${on ? " on" : ""}${click ? "" : " nolink"}" id="${id}" ${tipTxt ? `data-tip="${esc(tipTxt)}"` : ""}><div class="k">${esc(k)}</div><div class="v">${v}</div><div class="d">${dl} ${d || ""}</div></button>`;
+}
+function renderVisao() {
+  const c = calc(F.ini, F.fim);
+  // só compara se o período anterior inteiro já tinha dados (o site começou em 01/2026, o Bling em 07/2025)
+  const ordsF = ORD.filter(o => (!F.canal.size || F.canal.has(o.canal)) && passP(o.p));
+  const inicioDados = ordsF.reduce((m, o) => o.d < m ? o.d : m, "9999-12-31");
+  let pa = periodoAnterior();
+  const semBase = pa && pa[0] < inicioDados;
+  if (semBase) pa = null;
+  const p = pa ? calc(pa[0], pa[1]) : null;
+  const P = (f, o) => p ? delta(f(c), f(p), o) : "";
+  const ton = v => F.tipo.has(v), tg = v => () => toggle("tipo", v);
+  $("tree").innerHTML = `
+    <div class="root">${node("Receita", brl(c.receita), `${n0(c.pedidos)} pedidos${p ? ` · antes ${brlK(p.receita)}` : ""}`, { dl: P(x => x.receita), big: true, tipTxt: "Pedidos válidos de todas as fontes no período, com os filtros aplicados." })}</div>
+    <div class="cols3">
+      <div class="col">
+        ${node("Clientes que compraram", n0(c.cli.size), p ? `antes ${n0(p.cli.size)}` : "", { dl: P(x => x.cli.size) })}
+        <div class="pair">${node("Novas (1ª compra)", n0(c.novas.size), "", { dl: P(x => x.novas.size), on: ton("1ª compra"), click: tg("1ª compra"), tipTxt: "Clique: ver só pedidos de 1ª compra" })}<span class="op">+</span>${node("Recompraram", n0(c.rec.size), "", { dl: P(x => x.rec.size), on: ton("Recompra"), click: tg("Recompra"), tipTxt: "Clique: ver só recompras" })}</div>
+        <div class="pair">${node("Leads novos", n0(c.leads.length), "", { dl: P(x => x.leads.length), click: () => location.hash = "#s-funil", tipTxt: "Pessoas cujo 1º contato foi no período. Clique: ir ao funil" })}<span class="op">×</span>${node("Conversão do lead", pct(c.conv), "já compraram", { dl: P(x => x.conv, { pp: true }), click: () => location.hash = "#s-funil" })}</div>
+      </div>
+      <div class="col"><div class="op" style="padding-top:22px">×</div>
+        ${node("Pedidos por cliente", n1(c.freq), "no período", { dl: P(x => x.freq) })}
+        ${node("% da receita em recompra", pct(div(c.recR, c.receita)), brlK(c.recR), { dl: P(x => div(x.recR, x.receita), { pp: true }), on: ton("Recompra"), click: tg("Recompra") })}
+      </div>
+      <div class="col">
+        ${node("Ticket médio", brl(c.aov), "por pedido", { dl: P(x => x.aov) })}
+        <div class="pair">${node("Ticket 1ª compra", brl(c.aov1), "", { dl: P(x => x.aov1), on: ton("1ª compra"), click: tg("1ª compra") })}<span class="op">·</span>${node("Ticket recompra", brl(c.aovR), "", { dl: P(x => x.aovR), on: ton("Recompra"), click: tg("Recompra") })}</div>
+        ${node("Receita por cliente", brl(div(c.receita, c.cli.size)), "no período", { dl: P(x => div(x.receita, x.cli.size)) })}
+      </div>
+    </div>
+    <div class="sub" style="text-align:center">${p ? `Variação contra ${dataBR(pa[0])} → ${dataBR(pa[1])}` : semBase ? `Sem comparação: o período anterior começa antes do 1º pedido com esses filtros (${dataBR(inicioDados)}). Use 90 ou 30 dias para comparar.` : ""}</div>`;
+  // split por canal (Bling × site)
+  const cc = calc(F.ini, F.fim, "canal"), g = agrupar(cc.ords, o => o.canal).sort((a, b) => b.receita - a.receita), tot = cc.receita;
+  $("split").innerHTML = `<div class="stack">${g.map(x => `<button style="flex:${x.receita};background:${corCanal(x.k)}" class="${F.canal.size && !F.canal.has(x.k) ? "off" : ""}" data-k="${esc(x.k)}" data-tip="${esc(`${x.k}\n${brl(x.receita)} (${pct(x.receita / tot)})\nClientes: ${n0(x.clientes)} · Ticket médio: ${brl(x.aov)}`)}"></button>`).join("")}</div>`
+    + tabela([{ t: "Canal", k: "k", f: v => `<i class="sw" style="--c:${corCanal(v)};display:inline-block;margin-right:6px"></i>${esc(v)}${F.canal.has(v) ? " ✓" : ""}` },
+      { t: "Receita", k: "receita", f: brl }, { t: "% receita", k: "receita", f: v => pct(v / tot) }, { t: "Clientes", k: "clientes", f: n0 }, { t: "Pedidos", k: "pedidos", f: n0 },
+      { t: "Ticket médio", k: "aov", f: brl }, { t: "Receita/cliente", k: "rpc", f: brl }], g, { click: true });
+  $("split").querySelectorAll(".stack button").forEach(b => b.addEventListener("click", () => toggle("canal", b.dataset.k)));
+  $("split").querySelectorAll("tr.click").forEach(tr => tr.addEventListener("click", () => toggle("canal", g[+tr.dataset.i].k)));
+}
+
+// 2. Meta Ads
+const normC = s => String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+function fracMes(mes, ini, fim) {   // fração do mês que cai dentro do período (gasto por estado/campanha vem por mês)
+  const dim = new Date(+mes.slice(0, 4), +mes.slice(5, 7), 0).getDate(), a = mes + "-01", z = mes + "-" + String(dim).padStart(2, "0");
+  const i0 = !ini || ini < a ? a : ini, f0 = fim > z ? z : fim;
+  return f0 < i0 ? 0 : (diffD(i0, f0) + 1) / dim;
+}
+function metaIni() { return D.meta && D.meta.diario.length ? D.meta.diario[0][0] : null; }
+// tudo da Meta num período: gasto (proporcional aos estados filtrados), pedidos com UTM da Meta, clientes novas
+function metaCalc(ini, fim) {
+  const M = D.meta, i0 = metaIni();
+  if (!M || !i0) return null;
+  if (!ini || ini < i0) ini = i0;                     // antes disso o token não vê gasto: não comparar
+  if (fim < ini) return null;
+  const inP = d => d >= ini && d <= fim, dia = M.diario.filter(r => inP(r[0]));
+  const gUF = {}, fr = {};
+  M.regiao.forEach(([m, u, v]) => { const f = fr[m] ??= fracMes(m, ini, fim); if (f) gUF[u] = (gUF[u] || 0) + v * f; });
+  const totUF = sum(Object.values(gUF)), gTot = sum(dia, r => r[1]);
+  const share = F.uf.size ? (totUF ? sum([...F.uf], u => gUF[u] || 0) / totUF : 0) : 1;
+  const c = calc(ini, fim, "utm"), mo = c.ords.filter(o => o.utm === "Meta Ads");
+  const novas = new Set(mo.filter(o => o.n === 1).map(o => o.p)), novasSite = new Set(c.ords.filter(o => o.n === 1 && o.canal === SITE).map(o => o.p));
+  const gasto = gTot * share, receita = sum(mo, o => o.v);
+  const ltv = novas.size ? sum([...novas], p => p.ltv) / novas.size : null, cac = div(gasto, novas.size);
+  return { ini, fim, gasto, gTot, gUF, totUF, share, compras: sum(dia, r => r[2]) * share, valor: sum(dia, r => r[3]) * share,
+    c, mo, receita, novas, novasSite, cac, ltv, roas: div(receita, gasto), roasMeta: div(sum(dia, r => r[3]) * share, gasto),
+    recomp: novas.size ? [...novas].filter(p => p.ped.length > 1).length / novas.size : null };
+}
+function renderMeta() {
+  const M = D.meta, sec = $("s-meta");
+  const foraSite = !temSiteF();
+  $("meta-fora").classList.toggle("fora", !foraSite); $("meta-corpo").classList.toggle("fora", foraSite);
+  if (foraSite) { $("meta-fora").innerHTML = `Meta Ads não se aplica a <b>${esc([...F.canal].join(" + "))}</b>: os anúncios levam para o site, e as vendas desse canal não têm campanha nem ROAS. Veja os números do canal na seção 2.`; return; }
+  if (!M) { $("meta-lead").innerHTML = "Meta Ads ainda não conectada (falta o META_ACCESS_TOKEN no .env do PC)."; ["meta-tiles", "meta-ev", "meta-mes", "meta-uf", "meta-camp"].forEach(id => $(id).innerHTML = ""); return; }
+  const m = metaCalc(F.ini, F.fim);
+  if (!m) { $("meta-lead").innerHTML = `Sem investimento da Meta neste período (os dados da conta começam em ${dataBR(metaIni())}).`; ["meta-tiles", "meta-ev", "meta-mes", "meta-uf", "meta-camp"].forEach(id => $(id).innerHTML = ""); return; }
+  const pa = periodoAnterior(), p = pa && pa[0] >= metaIni() ? metaCalc(pa[0], pa[1]) : null;
+  const P = (f, o) => p ? delta(f(m), f(p), o) : "";
+  const cortado = !F.ini || F.ini < m.ini;
+  $("meta-lead").innerHTML = `Conta <b>${esc(M.conta)}</b>, de ${dataBR(m.ini)} a ${dataBR(m.fim)}${cortado ? ` (o período começa antes dos dados da conta, então a Meta é medida só a partir de ${dataBR(m.ini)})` : ""}. `
+    + (M.moeda === "USD" ? `A conta é cobrada em dólar: o gasto foi convertido pelo dólar PTAX de cada dia (média ${n1(M.cambio_medio)}), sem IOF. ` : "")
+    + (F.uf.size ? `Com filtro de estado, o investimento é a parte entregue nesses estados (${pct(m.share, 0)}). ` : "")
+    + `Receita "real" = pedidos do site com utm_source da Meta. Ela fica abaixo do que a Meta informa porque a Meta conta também quem viu o anúncio e comprou depois por outro caminho.`;
+  $("meta-tiles").innerHTML = [
+    tile("Investimento", brl(m.gasto), `${P(x => x.gasto)} ${p ? "vs. período anterior" : ""}`, "Valor gasto na Meta no período, em R$."),
+    tile("Receita com UTM da Meta", brl(m.receita), `${n0(m.mo.length)} pedidos · ${pct(div(m.receita, m.c.receita), 0)} da receita ${P(x => x.receita)}`, "Pedidos do site cuja UTM é da Meta (último clique)."),
+    tile("ROAS real", m.roas == null ? "—" : n1(m.roas) + "x", `receita UTM ÷ investimento ${P(x => x.roas)}`, "Quantos R$ de venda com UTM da Meta para cada R$ 1 investido."),
+    tile("ROAS que a Meta informa", m.roasMeta == null ? "—" : n1(m.roasMeta) + "x", `${n0(m.compras)} compras atribuídas pela Meta`, "Pela janela de atribuição da própria Meta (clique e visualização)."),
+    tile("Clientes novas pela Meta", n0(m.novas.size), `${pct(div(m.novas.size, m.novasSite.size), 0)} das ${n0(m.novasSite.size)} novas do site ${P(x => x.novas.size)}`, "1ª compra da cliente veio com UTM da Meta."),
+    tile("CAC Meta", brl(m.cac), `investimento ÷ novas pela Meta ${P(x => x.cac, { inv: true })}`, "Custo para trazer uma cliente nova pela Meta. Quanto menor, melhor."),
+    tile("Custo por cliente nova do site", brl(div(m.gasto, m.novasSite.size)), "investimento ÷ todas as novas do site", "Visão otimista: considera que a Meta ajuda também quem chega por Instagram, Google ou direto."),
+    tile("LTV ÷ CAC", m.ltv && m.cac ? n1(m.ltv / m.cac) + "x" : "—", `LTV até hoje ${brl(m.ltv)} · ${pct(m.recomp, 0)} já recompraram`, "Quanto as clientes que a Meta trouxe já gastaram (todas as compras, todos os canais) ÷ o custo de trazer cada uma. Acima de 3x é saudável."),
+  ].join("");
+
+  // mês a mês
+  const meses = [...new Set(M.diario.filter(r => r[0] >= m.ini && r[0] <= m.fim).map(r => r[0].slice(0, 7)))].sort();
+  const porMes = meses.map(mes => {
+    const a = mes + "-01" < m.ini ? m.ini : mes + "-01", z0 = mes + "-31", z = z0 > m.fim ? m.fim : z0;
+    const x = metaCalc(a, z) || {}; return { mes, gasto: x.gasto || 0, receita: x.receita || 0, valor: x.valor || 0, novas: x.novas ? x.novas.size : 0, roas: x.roas, roasMeta: x.roasMeta, cac: x.cac };
+  });
+  linhas($("meta-ev"), meses, [
+    { n: "Investimento", v: porMes.map(r => r.gasto), c: "var(--s2)" },
+    { n: "Receita UTM Meta", v: porMes.map(r => r.receita), c: "var(--s1)" },
+    { n: "Receita informada pela Meta", v: porMes.map(r => r.valor), c: "var(--s3)" }], { fmt: brlK });
+  const xR = v => v == null ? "—" : n1(v) + "x";
+  $("meta-mes").innerHTML = tabela([{ t: "Mês", k: "mes", f: mesLbl }, { t: "Investimento", k: "gasto", f: brl }, { t: "Receita UTM", k: "receita", f: brl },
+    { t: "ROAS real", k: "roas", f: xR }, { t: "ROAS Meta", k: "roasMeta", f: xR }, { t: "Novas", k: "novas", f: n0 }, { t: "CAC", k: "cac", f: brl }], [...porMes].reverse());
+
+  // estados (ignora o filtro de estado para mostrar todos, destacando os escolhidos)
+  const cu = calc(m.ini, m.fim, "uf"), moU = cu.ords.filter(o => o.utm === "Meta Ads"), ufs = {};
+  Object.entries(m.gUF).forEach(([u, g]) => (ufs[u] ||= { k: u, gasto: 0, novas: new Set(), receita: 0 }).gasto = g);
+  moU.forEach(o => { const u = ufs[o.p.uf] ||= { k: o.p.uf, gasto: 0, novas: new Set(), receita: 0 }; u.receita += o.v; if (o.n === 1) u.novas.add(o.p); });
+  const cacMed = div(m.gTot, sum(Object.values(ufs), u => u.novas.size));
+  const rowsU = Object.values(ufs).map(u => ({ ...u, nn: u.novas.size, pg: div(u.gasto, m.totUF), cac: div(u.gasto, u.novas.size), roas: div(u.receita, u.gasto) }))
+    .filter(u => u.gasto >= 1 || u.nn).sort((a, b) => b.gasto - a.gasto);
+  const sel = v => F.uf.has(v) ? " ✓" : "";
+  $("meta-uf").innerHTML = tabela([{ t: "Estado", k: "k", f: v => esc(v) + sel(v) }, { t: "Investimento", k: "gasto", f: brl }, { t: "% do invest.", k: "pg", f: v => pct(v, 0) },
+    { t: "Novas pela Meta", k: "nn", f: n0 }, { t: "Receita UTM", k: "receita", f: brl }, { t: "ROAS real", k: "roas", f: xR },
+    { t: "CAC", k: "cac", f: (v, r) => r.nn ? `${brl(v)}${cacMed && r.nn >= 3 ? (v < cacMed * 0.7 ? ' <span class="dl up">barato</span>' : v > cacMed * 1.4 ? ' <span class="dl down">caro</span>' : "") : ""}` : (r.gasto > 0 ? '<span class="sub">sem cliente nova</span>' : "—") }],
+    rowsU, { click: true }) + `<div class="sub" style="padding:6px">CAC médio: ${brl(cacMed)}. "Barato"/"caro" = 30% abaixo / 40% acima da média, com 3+ clientes novas. Estados com UF desconhecida ficam fora.</div>`;
+  $("meta-uf").querySelectorAll("tr.click").forEach(tr => tr.addEventListener("click", () => toggle("uf", rowsU[+tr.dataset.i].k)));
+
+  // campanhas
+  const idNome = {}; M.campanhas.forEach(r => { if (r[5]) idNome[r[5]] = r[1]; });
+  const cps = {}, key = n => normC(n), get = (k, nome) => cps[k] ||= { nome, gasto: 0, compras: 0, valor: 0, ped: 0, receita: 0, novas: new Set() };
+  M.campanhas.forEach(([mes, nome, g, cp, val]) => { const f = fracMes(mes, m.ini, m.fim); if (!f) return; const x = get(key(nome), nome); x.gasto += g * f * m.share; x.compras += cp * f * m.share; x.valor += val * f * m.share; });
+  m.mo.forEach(o => { const nome = o.camp && /^\d{9,}$/.test(o.camp) && idNome[o.camp] ? idNome[o.camp] : (o.camp || "Sem nome de campanha"); const x = get(key(nome), nome); x.ped++; x.receita += o.v; if (o.n === 1) x.novas.add(o.p); });
+  const rowsC = Object.values(cps).map(x => ({ ...x, nn: x.novas.size, roasMeta: div(x.valor, x.gasto), roas: div(x.receita, x.gasto), cac: div(x.gasto, x.novas.size),
+    rc: x.novas.size ? [...x.novas].filter(p => p.ped.length > 1).length / x.novas.size : null })).filter(x => x.gasto >= 1 || x.ped).sort((a, b) => b.gasto - a.gasto || b.receita - a.receita);
+  $("meta-camp").innerHTML = tabela([{ t: "Campanha", k: "nome", cls: "quebra", f: (v, r) => esc(v) + (r.gasto < 1 ? ' <span class="sub">(sem gasto nesta conta/período)</span>' : "") },
+    { t: "Investimento", k: "gasto", f: brl }, { t: "ROAS Meta", k: "roasMeta", f: xR }, { t: "Pedidos UTM", k: "ped", f: n0 }, { t: "Receita UTM", k: "receita", f: brl },
+    { t: "ROAS real", k: "roas", f: xR }, { t: "Novas", k: "nn", f: n0 }, { t: "CAC", k: "cac", f: brl }, { t: "% que recomprou", k: "rc", f: v => pct(v, 0) }], rowsC.slice(0, 25))
+    + (rowsC.length > 25 ? `<div class="sub" style="padding:6px">+ ${rowsC.length - 25} campanhas menores.</div>` : "")
+    + `<div class="sub" style="padding:6px">Investimento por campanha vem por mês: em períodos que cortam um mês no meio, é proporcional aos dias. Pedidos "sem gasto" vieram de campanhas de outras contas (CA 01/02) ou de nomes antigos.</div>`;
+}
+
+// 3. quebras
+const GRID = { RR: [1, 0], AP: [3, 0], AM: [1, 1], PA: [2, 1], MA: [3, 1], CE: [4, 1], RN: [5, 1], AC: [0, 2], RO: [1, 2], TO: [2, 2], PI: [3, 2], PE: [4, 2], PB: [5, 2], MT: [1, 3], GO: [2, 3], BA: [3, 3], SE: [4, 3], AL: [5, 3], MS: [1, 4], DF: [2, 4], MG: [3, 4], ES: [4, 4], PR: [1, 5], SP: [2, 5], RJ: [3, 5], SC: [1, 6], RS: [1, 7] };
+function renderOnde() {
+  // mapa
+  const c = calc(F.ini, F.fim, "uf"), g = agrupar(c.ords, o => o.p.uf), by = Object.fromEntries(g.map(x => [x.k, x]));
+  const minCli = MET.media ? 5 : 1, ok = x => x && x.clientes >= minCli;
+  const vals = g.filter(x => x.k !== "Sem UF" && ok(x)).map(x => x[MET.k]).sort((a, b) => a - b);
+  const nq = Math.min(7, new Set(vals).size), cortes = Array.from({ length: Math.max(0, nq - 1) }, (_, i) => vals[Math.floor((i + 1) / nq * vals.length)]);
+  const faixa = v => { let i = 0; while (i < cortes.length && v >= cortes[i]) i++; return nq > 1 ? Math.round(i * 6 / (nq - 1)) : 3; };
+  const dark = matchMedia("(prefers-color-scheme: dark)").matches;
+  let h = "";
+  for (let r = 0; r < 8; r++) for (let col = 0; col < 7; col++) {
+    const uf = Object.keys(GRID).find(u => GRID[u][0] === col && GRID[u][1] === r);
+    if (!uf) { h += "<div></div>"; continue; }
+    const x = by[uf]; let bg = "var(--muted)", fg = "var(--ink2)";
+    if (ok(x)) { const i = faixa(x[MET.k]); bg = `var(--q${i + 1})`; fg = (i >= 4) !== dark ? "#fff" : "#0b0b0b"; }
+    const st = F.uf.size ? (F.uf.has(uf) ? " on" : " off") : "";
+    const t = x ? `${uf}\n${MET.t}: ${ok(x) ? MET.f(x[MET.k]) : "poucos clientes"}\nReceita: ${brl(x.receita)} · Clientes: ${n0(x.clientes)}\nTicket médio: ${brl(x.aov)}` : `${uf}: sem compras`;
+    h += `<button class="${st}" style="background:${bg};color:${fg}" data-uf="${uf}" data-tip="${esc(t)}">${uf}</button>`;
+  }
+  $("map").innerHTML = h;
+  $("map").querySelectorAll("button").forEach(b => b.addEventListener("click", () => toggle("uf", b.dataset.uf)));
+  $("mapscale").innerHTML = vals.length ? `${esc(MET.f(vals[0]))} ${[1, 2, 3, 4, 5, 6, 7].map(i => `<i style="background:var(--q${i})"></i>`).join("")} ${esc(MET.f(vals[vals.length - 1]))} · tons por faixa` : "";
+  $("uf-sub").textContent = `${MET.t}${MET.media ? " · só estados com 5+ clientes" : ""} · clique para filtrar`;
+  quebra($("uf-bars"), "uf", o => o.p.uf, { lw: 60, minCli: 5, top: 10 });
+  quebra($("b-seg"), "seg", o => o.p.seg, { ordem: SEGS, cor: k => COR_SEG[k], lw: 110 });
+  quebra($("b-tipo"), "tipo", tipoK, { ordem: ["1ª compra", "Recompra"], cor: k => k === "Recompra" ? "var(--s2)" : "var(--s1)", lw: 110 });
+  quebra($("b-utm"), "utm", o => o.p.utmK, { lw: 150 });
+  quebra($("b-cupom"), "cupom", o => o.p.cupomK, { lw: 140, minCli: 3, top: 10 });
+  quebra($("b-cb"), "cb", o => o.p.cbK, { ordem: ["Já usou cashback", "Nunca usou"], lw: 140 });
+}
+
+// 3. perfil
+function faixas(vals, lims, fmtL) {
+  const out = lims.map((l, i) => ({ l: fmtL(i), v: 0 }));
+  vals.forEach(v => { let i = lims.findIndex(l => v < l); if (i < 0) i = lims.length - 1; out[i].v++; });
+  return out;
+}
+function renderPerfil() {
+  const c = calc(F.ini, F.fim), cl = [...c.cli], N = cl.length;
+  $("perfil-lead").textContent = N ? `As ${n0(N)} clientes que compraram no período com os filtros aplicados. Valores de "vida" contam todas as compras delas, em qualquer canal.` : "Nenhuma cliente com esses filtros.";
+  if (!N) { ["perfil-tiles", "p-ticket", "p-ltv", "p-freq", "p-rec", "p-onde", "p-dados"].forEach(i => $(i).innerHTML = ""); return; }
+  const ltv = cl.map(p => p.ltv), tm = cl.map(p => p.ltv / p.ped.length), rec = cl.map(p => diffD(p.ult, HOJE));
+  const site = cl.filter(p => p.canais.has(SITE));
+  $("perfil-tiles").innerHTML = [
+    tile("Clientes", n0(N), `${pct(c.novas.size / N, 0)} novas no período`),
+    tile("Ticket médio (período)", brl(c.aov), `${n0(c.pedidos)} pedidos`),
+    tile("LTV médio", brl(sum(ltv) / N), `mediana ${brl(median(ltv))}`),
+    tile("Compras na vida", n1(sum(cl, p => p.ped.length) / N), `${pct(cl.filter(p => p.ped.length >= 2).length / N, 0)} com 2+ compras`),
+    tile("Última compra", dias(median(rec)), "mediana de dias atrás"),
+    ...(temSiteF() ? [tile("Usou cashback", pct(site.length ? site.filter(p => p.cbUsed).length / site.length : null, 0), `das ${n0(site.length)} que compram no site`)] : []),
+  ].join("");
+  barras($("p-ticket"), faixas(tm, [200, 400, 700, 1200, Infinity], i => ["até R$ 200", "R$ 200–400", "R$ 400–700", "R$ 700–1.200", "R$ 1.200+"][i]).map(r => ({ ...r, x: pct(r.v / N, 0) })), { lw: 110 });
+  barras($("p-ltv"), faixas(ltv, [300, 600, 1200, 3000, Infinity], i => ["até R$ 300", "R$ 300–600", "R$ 600–1.200", "R$ 1.200–3.000", "R$ 3.000+"][i]).map(r => ({ ...r, x: pct(r.v / N, 0) })), { lw: 110 });
+  barras($("p-freq"), faixas(cl.map(p => p.ped.length), [2, 3, 4, 5, Infinity], i => ["1 compra", "2 compras", "3 compras", "4 compras", "5+ compras"][i]).map(r => ({ ...r, x: pct(r.v / N, 0) })), { lw: 110 });
+  barras($("p-rec"), faixas(rec, [31, 61, 121, 181, 366, Infinity], i => ["até 30", "31–60", "61–120", "121–180", "181–365", "365+"][i] + " dias").map(r => ({ ...r, x: pct(r.v / N, 0) })), { lw: 110 });
+  const onde = { "Só no site": 0, "Só na venda direta": 0, "Site e venda direta": 0, "Outros (Nuvemshop/TikTok)": 0 };
+  cl.forEach(p => { const s = p.canais.has(SITE), b = p.canais.has(DIRETO) || p.canais.has(EVENTO); onde[s && b ? "Site e venda direta" : s ? "Só no site" : b ? "Só na venda direta" : "Outros (Nuvemshop/TikTok)"]++; });
+  barras($("p-onde"), Object.entries(onde).map(([l, v]) => ({ l, v, x: pct(v / N, 0) })), { lw: 170 });
+  const fl = bit => cl.filter(p => p.fl & (1 << bit)).length / N;
+  barras($("p-dados"), [["Com WhatsApp/telefone", fl(1)], ["Com e-mail", fl(0)], ["Com CPF", fl(2)], ["Aceita marketing", fl(4)], ["Com aniversário", fl(3)]].map(([l, v]) => ({ l, v })), { fmt: v => pct(v, 0), max: 1, lw: 170 });
+}
+
+// 4. funil
+function renderFunil() {
+  const c = calc(F.ini, F.fim), L = c.leads, n = L.length || 1;
+  $("funil-lead").textContent = (F.ini ? `Pessoas cujo 1º contato (cadastro, carrinho ou compra) foi de ${dataBR(F.ini)} a ${dataBR(F.fim)}` : "Todas as pessoas da base") + ", com os filtros de estado/canal/segmento. Mesma pessoa em Shopify, Bling e Yampi conta uma vez.";
+  const et = [["Leads", L.length, "var(--q3)"], ["Compraram (1+)", L.filter(p => p.ped.length).length, "var(--q4)"], ["Recompraram (2+)", L.filter(p => p.ped.length >= 2).length, "var(--q5)"], ["Fiéis (3+)", L.filter(p => p.ped.length >= 3).length, "var(--q6)"]];
+  barras($("funil"), et.map(([l, v, cor], i) => ({ l, v, c: cor, x: `${pct(v / n)}${i ? " · " + pct(div(v, et[i - 1][1])) + " da etapa anterior" : ""}` })), { lw: 130, max: Math.max(1, et[0][1]) });
+  const nc = calc(F.ini, F.fim, "status").leads.filter(p => !p.ped.length);
+  $("nc-sub").textContent = `${n0(nc.length)} pessoas sem compra · clique para filtrar`;
+  barras($("b-status"), STATUS_NC.map(s => ({ k: s, l: s, v: nc.filter(p => p.status === s).length, c: COR_STATUS[s] })).filter(r => r.v || F.status.has(r.k)).map(r => ({ ...r, x: pct(r.v / (nc.length || 1), 0) })), { dim: "status", lw: 170 });
+  const ce = calc(F.ini, F.fim, "etapa").leads.filter(p => p.etapa);
+  const etapas = [...new Set(ce.map(p => p.etapa))];
+  barras($("b-etapa"), etapas.map(e => ({ k: e, l: e, v: ce.filter(p => p.etapa === e).length, x: `${ce.filter(p => p.etapa === e && p.ped.length).length} compraram depois` })).sort((a, b) => b.v - a.v), { dim: "etapa", lw: 130 });
+}
+
+// 5. evolução + cashback
+function renderEvol() {
+  const fim = F.fim.slice(0, 7);
+  let ini = F.ini ? F.ini.slice(0, 7) : (ORD.length ? ORD.reduce((m, o) => o.d < m ? o.d : m, "9999").slice(0, 7) : fim);
+  const back6 = (() => { const [a, b] = fim.split("-").map(Number), t = a * 12 + b - 1 - 5; return `${Math.floor(t / 12)}-${String(t % 12 + 1).padStart(2, "0")}`; })();
+  if (ini > back6) ini = back6;
+  const meses = []; for (let m = ini; m <= fim;) { meses.push(m); const [a, b] = m.split("-").map(Number); m = b === 12 ? `${a + 1}-01` : `${a}-${String(b + 1).padStart(2, "0")}`; }
+  const c = calc(ini + "-01", F.fim);
+  const g = Object.fromEntries(meses.map(m => [m, { r1: 0, rR: 0, n: 0, v: 0, nov: new Set(), rec: new Set(), leads: 0 }]));
+  c.ords.forEach(o => { const x = g[o.d.slice(0, 7)]; if (!x) return; x[o.n === 1 ? "r1" : "rR"] += o.v; x.n++; x.v += o.v; (o.n === 1 ? x.nov : x.rec).add(o.p); });
+  c.leads.forEach(p => { if (p.pc && g[p.pc.slice(0, 7)]) g[p.pc.slice(0, 7)].leads++; });
+  $("evol-lead").textContent = `${mesLbl(meses[0])} a ${mesLbl(meses[meses.length - 1])}, com os filtros (mês atual incompleto). Antes de 2026 os dados vêm só do Bling (Nuvemshop e venda direta).`;
+  colunas($("ev-rec"), meses, [{ n: "1ª compra", v: meses.map(m => g[m].r1), c: "var(--s1)" }, { n: "Recompra", v: meses.map(m => g[m].rR), c: "var(--s2)" }], { fmt: brl, fmtAxis: brlK });
+  linhas($("ev-cli"), meses, [{ n: "Clientes novas", v: meses.map(m => g[m].nov.size), c: "var(--s1)" }, { n: "Recompraram", v: meses.map(m => g[m].rec.size), c: "var(--s2)" }, { n: "Leads novos", v: meses.map(m => g[m].leads), c: "var(--s3)" }]);
+  linhas($("ev-aov"), meses, [{ n: "Ticket médio", v: meses.map(m => g[m].n ? g[m].v / g[m].n : null), c: "var(--s1)" }], { fmt: brl });
+  // cashback
+  const cp = calc(F.ini, F.fim), cb = cp.ords.filter(o => o.cb > 0), siteCli = new Set(cp.ords.filter(o => o.canal === SITE).map(o => o.p)), siteRec = new Set(cp.ords.filter(o => o.canal === SITE && o.n > 1).map(o => o.p));
+  const cbCli = new Set(cb.map(o => o.p)), dd = cb.map(o => o.dPrev).filter(v => v != null);
+  $("cb-sub").textContent = "Crédito de carteira usado no checkout do site. Só dá para usar a partir da 2ª compra.";
+  $("cb-tiles").innerHTML = [
+    tile("% das que recompraram no site", pct(div([...cbCli].filter(p => siteRec.has(p)).length, siteRec.size), 0), `${n0(cbCli.size)} clientes usaram`),
+    tile("% das clientes do site", pct(div(cbCli.size, siteCli.size), 0), `${n0(siteCli.size)} compraram no site`),
+    tile("Tempo até usar", dias(median(dd)), "mediana desde a compra anterior"),
+    tile("Cashback usado", brl(sum(cb, o => o.cb)), `${n0(cb.length)} pedidos`),
+  ].join("");
+  const fx = [[30, "0–30 dias"], [60, "31–60 dias"], [90, "61–90 dias"], [180, "91–180 dias"], [Infinity, "180+ dias"]];
+  barras($("cb-dias"), fx.map(([l, t], i) => ({ l: t, v: dd.filter(v => v <= l && (i === 0 || v > fx[i - 1][0])).length })).map(r => ({ ...r, x: pct(r.v / (dd.length || 1), 0) })), { lw: 100 });
+}
+
+// 6. retenção
+function poolClientes() { return PS.filter(p => p.ped.length && passP(p) && (!F.canal.size || F.canal.has(p.prim.canal))); }
+function renderRet() {
+  const pool = poolClientes();
+  const jan = [30, 60, 90, 180, 365].map(n => { const el = pool.filter(p => diffD(p.prim.d, HOJE) >= n); const v = el.filter(p => p.ped.length > 1 && diffD(p.prim.d, p.ped[1].d) <= n).length; return { l: `${n} dias`, v: div(v, el.length) || 0, x: `${n0(el.length)} elegíveis` }; });
+  barras($("janelas"), jan, { fmt: v => pct(v), lw: 70, max: Math.max(...jan.map(j => j.v), 0.01) });
+  const mes = d => d.slice(0, 7), hm = mes(HOJE), addM = (m, k) => { const [a, b] = m.split("-").map(Number), t = a * 12 + b - 1 + k; return `${Math.floor(t / 12)}-${String(t % 12 + 1).padStart(2, "0")}`; };
+  const coh = [...new Set(pool.map(p => mes(p.prim.d)))].sort().slice(-14).map(m => {
+    const gr = pool.filter(p => mes(p.prim.d) === m), ret = [];
+    for (let k = 1; k <= 12 && addM(m, k) <= hm; k++) { const al = addM(m, k); ret.push(div(gr.filter(p => p.ped.slice(1).some(o => mes(o.d) > m && mes(o.d) <= al)).length, gr.length)); }
+    return { m, n: gr.length, ret };
+  });
+  const mk = Math.max(0, ...coh.map(c => c.ret.length));
+  const cel = v => v == null ? "<td></td>" : `<td style="background:color-mix(in srgb, var(--s1) ${Math.round(Math.min(1, v / 0.4) * 85)}%, transparent);color:${v / 0.4 > 0.55 ? "#fff" : "var(--ink)"}" data-tip="${pct(v)}">${pct(v, 0)}</td>`;
+  $("coortes").innerHTML = `<table class="coh"><thead><tr><th>1ª compra</th><th>Clientes</th>${Array.from({ length: mk }, (_, i) => `<th>+${i + 1}m</th>`).join("")}</tr></thead><tbody>${coh.map(c => `<tr><td>${mesLbl(c.m)}</td><td>${n0(c.n)}</td>${Array.from({ length: mk }, (_, i) => cel(c.ret[i])).join("")}</tr>`).join("")}</tbody></table>`;
+}
+
+// 7. plano de ação
+const TAXAS = {};   // ajustes do usuário (por id), guardados no aparelho
+try { Object.assign(TAXAS, JSON.parse(localStorage.getItem("estovile-crm-taxas") || "{}")); } catch { }
+const CLI = { [SITE]: "site", [DIRETO]: "showroom", [EVENTO]: "eventos", [NUVEM]: "nuvemshop", [TIKTOK]: "tiktok" };
+function comando(extra) {
+  const a = ["python crm_lista.py"], q = v => /\s/.test(v) ? `"${v}"` : v;
+  const add = (flag, vals) => vals.forEach(v => a.push(`--${flag} ${q(v)}`));
+  add("uf", [...F.uf].filter(u => u !== "Sem UF")); add("canal", [...F.canal].map(c => CLI[c] || c));
+  if (!extra.seg) add("segmento", [...F.seg]);
+  add("utm", [...F.utm].filter(v => v !== "Fora do site")); add("cupom", [...F.cupom].filter(v => v !== "Sem cupom"));
+  Object.entries(extra).forEach(([k, v]) => (Array.isArray(v) ? v : [v]).forEach(x => a.push(x === true ? `--${k}` : `--${k} ${q(String(x))}`)));
+  return a.join(" ");
+}
+function renderPlano() {
+  const pool = PS.filter(p => passP(p) && canalOkP(p)), cli = pool.filter(p => p.ped.length);
+  const todos = ORD, o1 = todos.filter(o => o.n === 1), oR = todos.filter(o => o.n > 1);
+  const poolO = cli.flatMap(p => p.ped), pO1 = poolO.filter(o => o.n === 1), pOR = poolO.filter(o => o.n > 1);
+  const aov1 = pO1.length >= 20 ? sum(pO1, o => o.v) / pO1.length : sum(o1, o => o.v) / o1.length;
+  const aovR = pOR.length >= 20 ? sum(pOR, o => o.v) / pOR.length : sum(oR, o => o.v) / oR.length;
+  const bySeg = s => cli.filter(p => p.seg === s);
+  const ltvM = a => a.length ? sum(a, p => p.ltv) / a.length : 0;
+  const temSite = temSiteF();
+  const ops = [];
+  const add = o => { if (o.n > 0) ops.push(o); };
+
+  const novas = bySeg("Novas"), novasSite = novas.filter(p => p.canais.has(SITE));
+  add({ id: "novas", prio: "Rápido", titulo: "Garantir a 2ª compra das clientes novas", n: novas.length, taxa: 12, ticket: aovR,
+    pq: `${n0(novas.length)} clientes compraram 1 vez nos últimos 60 dias. Hoje só ${pct(D.janelas.find(j => j.dias === 90)?.pct)} fazem a 2ª compra em até 90 dias, e quem recompra tem ticket de ${brl(aovR)}.${temSite && novasSite.length ? ` ${n0(novasSite.length)} compraram no site e têm cashback: ninguém usou cashback depois de 60 dias.` : ""}`,
+    acao: `<b>Régua de 2ª compra no WhatsApp/e-mail:</b> D+7 (como ficou a peça + look que combina), D+20 (lembrete do cashback e prazo), D+45 (novidade da mesma categoria). Vendedora assina a mensagem.`,
+    filtro: { seg: ["Novas"] }, cmd: { segmento: "Novas" } });
+
+  const prom = bySeg("Promissoras");
+  add({ id: "prom", prio: "Rápido", titulo: "Reaquecer quem comprou há 2–4 meses", n: prom.length, taxa: 7, ticket: aovR,
+    pq: `${n0(prom.length)} clientes com 1 compra há 61–120 dias. Ainda lembram da marca, mas estão saindo da janela em que a recompra acontece.`,
+    acao: `<b>Mensagem com novidades da categoria que ela comprou</b> + benefício com prazo curto (7 dias). Se compraram no site, avisar o saldo de cashback.`,
+    filtro: { seg: ["Promissoras"] }, cmd: { segmento: "Promissoras" } });
+
+  const risco = bySeg("Em risco");
+  add({ id: "risco", prio: "Alto valor", titulo: "Recuperar clientes recorrentes em risco", n: risco.length, taxa: 15, ticket: aovR,
+    pq: `${n0(risco.length)} clientes já compraram 2+ vezes, mas a última foi há 6–12 meses. LTV médio de ${brl(ltvM(risco))}: são as que mais valem a pena recuperar.`,
+    acao: `<b>Contato pessoal da vendedora/showroom pelo WhatsApp</b> (não disparo em massa): "separei peças no seu estilo", convite para provar ou para a pré-venda.`,
+    filtro: { seg: ["Em risco"] }, cmd: { segmento: "Em risco" } });
+
+  const esfr = bySeg("Esfriando");
+  add({ id: "esfr", prio: "Volume", titulo: "Win-back de quem comprou 1 vez e sumiu", n: esfr.length, taxa: 3, ticket: aov1,
+    pq: `${n0(esfr.length)} clientes com 1 compra há 4–12 meses: o maior grupo da base. Taxa de resposta baixa, mas o volume compensa.`,
+    acao: `<b>Campanha de retorno com prazo</b> (cupom ou frete grátis por 10 dias) por e-mail/WhatsApp + <b>público personalizado na Meta</b> com essa lista.`,
+    filtro: { seg: ["Esfriando"] }, cmd: { segmento: "Esfriando" } });
+
+  const vip = [...bySeg("Campeãs"), ...bySeg("Fiéis")];
+  add({ id: "vip", prio: "Alto valor", titulo: "Programa VIP para campeãs e fiéis", n: vip.length, taxa: 25, ticket: aovR,
+    pq: `${n0(vip.length)} clientes recorrentes e ativas, com LTV médio de ${brl(ltvM(vip))} (${pct(sum(vip, p => p.ltv) / (sum(cli, p => p.ltv) || 1), 0)} da receita histórica do filtro).`,
+    acao: `<b>Acesso antecipado a lançamentos, pré-venda e mimo na entrega</b>; pedir indicação (cupom para amiga) e conteúdo (UGC). Não dar desconto: dar exclusividade.`,
+    filtro: { seg: ["Campeãs", "Fiéis"] }, cmd: { segmento: ["Campeãs", "Fiéis"] } });
+
+  const cart = temSite ? pool.filter(p => !p.ped.length && p.status === "Carrinho abandonado") : [];
+  if (cart.length) {
+    const et = {}; cart.forEach(p => et[p.etapa || "?"] = (et[p.etapa || "?"] || 0) + 1);
+    const top = Object.entries(et).sort((a, b) => b[1] - a[1])[0];
+    add({ id: "cart", prio: "Rápido", titulo: "Recuperar carrinhos abandonados", n: cart.length, taxa: 10, ticket: aov1,
+      pq: `${n0(cart.length)} pessoas abandonaram o checkout e nunca compraram. A maioria parou em <b>${esc(top[0])}</b> (${n0(top[1])}).`,
+      acao: top[0].startsWith("Frete") ? `<b>O frete está travando:</b> testar frete grátis acima de um valor (ex.: R$ 399) e mostrar o prazo antes do checkout. WhatsApp em até 1h para quem parou no frete.` : `<b>WhatsApp em até 1h</b> com o link do carrinho e ajuda com tamanho/pagamento.`,
+      filtro: { status: ["Carrinho abandonado"] }, cmd: { status: "Carrinho abandonado" } });
+  }
+  const cad = temSite ? pool.filter(p => !p.ped.length && p.status === "Cadastro sem compra" && p.pc && diffD(p.pc, HOJE) <= 180) : [];
+  add({ id: "cad", prio: "Volume", titulo: "Converter cadastros recentes sem compra", n: cad.length, taxa: 4, ticket: aov1,
+    pq: `${n0(cad.length)} pessoas se cadastraram (loja/checkout) nos últimos 6 meses e não compraram.`,
+    acao: `<b>Boas-vindas com benefício de 1ª compra</b> (cupom com prazo) e prova social (looks de clientes); público personalizado na Meta.`,
+    filtro: { status: ["Cadastro sem compra"] }, cmd: { status: "Cadastro sem compra", "dias-contato": 180 } });
+
+  if (!F.canal.size || F.canal.has(DIRETO) || F.canal.has(EVENTO)) {
+    const pedD = p => p.ped.filter(o => FISICO(o.canal)), dirO = cli.flatMap(pedD), aovD = dirO.length ? sum(dirO, o => o.v) / dirO.length : aovR;
+    const repo = cli.filter(p => { const a = pedD(p); if (!a.length) return false; const u = diffD(a[a.length - 1].d, HOJE); return u > 90 && u <= 365; });
+    const repoRec = repo.filter(p => pedD(p).length >= 2);
+    add({ id: "dir-repo", prio: "Alto valor", titulo: "Agenda de reposição da venda direta", n: repo.length, taxa: 15, ticket: aovD,
+      pq: `${n0(repo.length)} clientes da venda direta não compram no canal há 3–12 meses (${n0(repoRec.length)} delas já compraram 2+ vezes). Quem volta na venda direta volta em ~2 meses, e o ticket do canal é ${brl(aovD)}.`,
+      acao: `<b>Lista semanal para a vendedora</b> com quem passou de 90 dias sem comprar: mensagem pessoal no WhatsApp com 3–4 peças escolhidas para ela (fotos), convite para provar no showroom ou entrega/sacola em casa. Começar pelas que já compraram 2+ vezes.`,
+      filtro: { canal: [DIRETO, EVENTO] }, cmd: { canal: "bling" } });
+    const soDir = cli.filter(p => (p.canais.has(DIRETO) || p.canais.has(EVENTO)) && !p.canais.has(SITE) && diffD(p.ult, HOJE) <= 365);
+    add({ id: "dir2site", prio: "Alto valor", titulo: "Levar clientes da venda direta para o site", n: soDir.length, taxa: 8, ticket: aov1,
+      pq: `${n0(soDir.length)} clientes compraram na venda direta (showroom/WhatsApp) no último ano e nunca no site. Ticket alto, mas dependem de atendimento para comprar de novo.`,
+      acao: `<b>Apresentar o site</b> (link de novidades com cashback na 1ª compra online) e cadastrar no WhatsApp de lançamentos. Atenção: medir se não canibaliza a venda direta.`,
+      filtro: { canal: [DIRETO, EVENTO] }, cmd: { canal: "bling", "nunca-canal": "site" } });
+  }
+  if (!F.canal.size || F.canal.has(NUVEM)) {
+    const nuv = cli.filter(p => p.canais.has(NUVEM) && !p.canais.has(SITE) && !(p.canais.has(DIRETO) || p.canais.has(EVENTO)));
+    add({ id: "nuvem", prio: "Volume", titulo: "Trazer as clientes do site antigo (Nuvemshop) para o site novo", n: nuv.length, taxa: 4, ticket: aov1,
+      pq: `${n0(nuv.length)} clientes compraram só no site antigo, desligado em 06/2026, e nunca no site novo nem na venda direta. Já conhecem a marca, mas não têm conta nem cashback no site novo.`,
+      acao: `<b>E-mail/WhatsApp de "a Estovile mudou de casa"</b> com link do site novo, benefício de boas-vindas (cashback ou frete) e as novidades; incluir no público de clientes da Meta.`,
+      filtro: { canal: [NUVEM] }, cmd: { canal: "nuvemshop", "nunca-canal": ["site", "bling"] } });
+  }
+  if (temSite) {
+    const soSite = cli.filter(p => p.canais.has(SITE) && !(p.canais.has(DIRETO) || p.canais.has(EVENTO)) && p.uf === "RJ" && diffD(p.ult, HOJE) <= 365);
+    add({ id: "site2dir", prio: "Alto valor", titulo: "Convidar clientes do site no RJ para o atendimento pessoal", n: soSite.length, taxa: 10, ticket: (cli.filter(p => (p.canais.has(DIRETO) || p.canais.has(EVENTO))).flatMap(p => p.ped.filter(o => FISICO(o.canal))).reduce((s, o, _, a) => s + o.v / a.length, 0)) || aovR,
+      pq: `${n0(soSite.length)} clientes do RJ compraram no site no último ano e nunca na venda direta, onde o ticket médio é bem maior.`,
+      acao: `<b>Convite para o showroom/atendimento por WhatsApp</b> com hora marcada e curadoria de looks.`,
+      filtro: { uf: ["RJ"], canal: [SITE] }, cmd: { uf: "RJ", canal: "site", "nunca-canal": "bling" } });
+  }
+
+  // cupons que não retêm
+  const cup = {}; if (temSite) cli.forEach(p => { if (p.prim.cupom) { const c = cup[p.prim.cupom] ||= { n: 0, volta: 0, semVolta: [] }; c.n++; if (p.ped.length > 1) c.volta++; else if (diffD(p.prim.d, HOJE) >= 30) c.semVolta.push(p); } });
+  const ret = sum(cli, p => p.ped.length > 1 ? 1 : 0) / (cli.length || 1);
+  Object.entries(cup).filter(([, c]) => c.n >= 10 && c.volta / c.n < ret).sort((a, b) => b[1].semVolta.length - a[1].semVolta.length).slice(0, 2).forEach(([k, c]) => {
+    add({ id: "cup-" + k, prio: "Volume", titulo: `Cupom ${k}: trouxe clientes que não voltam`, n: c.semVolta.length, taxa: 6, ticket: aovR,
+      pq: `${n0(c.n)} clientes entraram com ${esc(k)}, só ${pct(c.volta / c.n, 0)} compraram de novo (média do filtro: ${pct(ret, 0)}).`,
+      acao: `<b>Régua pós-compra específica</b> para esse público (conteúdo da influenciadora + benefício da 2ª compra) e rever a parceria se não melhorar.`,
+      filtro: { cupom: [k] }, cmd: { cupom: k, compras: 1 } });
+  });
+
+  // estados com espaço (qualitativo)
+  const ufs = {}; cli.forEach(p => { if (p.uf === "Sem UF") return; const u = ufs[p.uf] ||= { n: 0, v: 0, ped: 0 }; u.n++; u.v += p.ltv; u.ped += p.ped.length; });
+  const ticketMed = sum(Object.values(ufs), u => u.v) / (sum(Object.values(ufs), u => u.ped) || 1);
+  const bons = Object.entries(ufs).filter(([, u]) => u.n >= 5 && u.v / u.ped >= ticketMed).sort((a, b) => (b[1].v / b[1].ped) - (a[1].v / a[1].ped)).slice(0, 4).filter(([k]) => !F.uf.size || F.uf.has(k));
+  if (temSite && bons.length) ops.push({ id: "geo", prio: "Aquisição", titulo: "Estados com ticket alto para investir em aquisição", n: sum(bons, ([, u]) => u.n), taxa: null, ticket: null,
+    pq: bons.map(([k, u]) => `<b>${k}</b>: ${n0(u.n)} clientes, ticket ${brl(u.v / u.ped)}`).join(" · ") + ` (média ${brl(ticketMed)}).`,
+    acao: `<b>Campanha de Meta Ads geolocalizada</b> nesses estados com público semelhante (lookalike) às clientes de lá; criativo com frete/prazo para o estado.`,
+    filtro: { uf: bons.map(([k]) => k) }, cmd: null });
+
+  // Meta Ads: estados baratos/caros e campanhas que não se pagam (período atual)
+  const mm = D.meta ? metaCalc(F.ini, F.fim) : null;
+  if (temSite && mm && mm.gasto > 0) {
+    const cu = calc(mm.ini, mm.fim, "uf"), nU = {};
+    cu.ords.forEach(o => { if (o.utm === "Meta Ads" && o.n === 1) (nU[o.p.uf] ||= new Set()).add(o.p); });
+    const totN = sum(Object.values(nU), s => s.size), cacMed = div(mm.gTot, totN);
+    const linhasU = Object.entries(mm.gUF).map(([u, g]) => ({ u, g, n: nU[u]?.size || 0, cac: div(g, nU[u]?.size || 0) })).filter(x => !F.uf.size || F.uf.has(x.u));
+    const baratos = linhasU.filter(x => x.n >= 3 && cacMed && x.cac < cacMed * 0.7).sort((a, b) => a.cac - b.cac).slice(0, 4);
+    if (baratos.length) ops.push({ id: "meta-baratos", prio: "Aquisição", titulo: "Mais verba da Meta onde a cliente sai barata", n: sum(baratos, x => x.n), taxa: null, ticket: null,
+      pq: baratos.map(x => `<b>${x.u}</b>: CAC ${brl(x.cac)} (${n0(x.n)} novas, ${brl(x.g)} investidos)`).join(" · ") + ` · média ${brl(cacMed)}.`,
+      acao: `<b>Conjunto de anúncios só para esses estados</b> (ou aumentar o lance neles), com os criativos que já vendem. Acompanhar o CAC semanal: se subir para perto da média, parar de aumentar.`,
+      filtro: { uf: baratos.map(x => x.u) }, cmd: null });
+    const caros = linhasU.filter(x => x.g >= Math.max(300, mm.gTot * 0.04) && (x.n === 0 || (cacMed && x.n >= 1 && x.cac > cacMed * 1.6))).sort((a, b) => b.g - a.g).slice(0, 4);
+    if (caros.length) ops.push({ id: "meta-caros", prio: "Economia", titulo: "Cortar verba da Meta em estados que não trazem cliente", n: sum(caros, x => x.n), taxa: null, ticket: null,
+      pq: caros.map(x => `<b>${x.u}</b>: ${brl(x.g)} investidos, ${x.n ? `CAC ${brl(x.cac)}` : "nenhuma cliente nova com UTM"}`).join(" · ") + `. Juntos: ${brl(sum(caros, x => x.g))} no período.`,
+      acao: `<b>Excluir esses estados</b> dos conjuntos de conversão (ou deixar só em reconhecimento de marca) e mover a verba para os estados baratos.`,
+      filtro: { uf: caros.map(x => x.u) }, cmd: null });
+    const idNome = {}; D.meta.campanhas.forEach(r => { if (r[5]) idNome[r[5]] = r[1]; });
+    const cps = {};
+    D.meta.campanhas.forEach(([mes, nome, g]) => { const f = fracMes(mes, mm.ini, mm.fim); if (f) (cps[normC(nome)] ||= { nome, g: 0, r: 0 }).g += g * f * mm.share; });
+    mm.mo.forEach(o => { const nome = o.camp && /^\d{9,}$/.test(o.camp) && idNome[o.camp] ? idNome[o.camp] : o.camp; const x = cps[normC(nome)]; if (x) x.r += o.v; });
+    const ruins = Object.values(cps).filter(x => x.g >= 500 && x.r / x.g < 1).sort((a, b) => b.g - a.g).slice(0, 4);
+    if (ruins.length) ops.push({ id: "meta-camp", prio: "Economia", titulo: "Revisar campanhas que vendem menos do que custam", n: 0, taxa: null, ticket: null,
+      pq: ruins.map(x => `<b>${esc(x.nome)}</b>: ${brl(x.g)} investidos, ${brl(x.r)} em vendas com UTM (ROAS ${n1(x.r / x.g)}x)`).join(" · ") + ".",
+      acao: `<b>Conferir no Gerenciador</b> se a UTM está no anúncio (sem UTM a venda não aparece aqui) e o ROAS que a Meta mostra. Se as duas visões forem ruins, pausar e passar a verba para as campanhas com ROAS real acima de 2x.`,
+      filtro: null, cmd: null });
+    if (mm.ltv && mm.cac && mm.novas.size >= 5) ops.push({ id: "meta-ltv", prio: "Aquisição", titulo: mm.ltv / mm.cac >= 3 ? "A cliente da Meta se paga: dá para investir mais" : "A cliente da Meta ainda não se paga: focar na 2ª compra", n: mm.novas.size, taxa: null, ticket: null,
+      pq: `As ${n0(mm.novas.size)} clientes novas que vieram pela Meta custaram ${brl(mm.cac)} cada e já gastaram ${brl(mm.ltv)} em média (LTV ÷ CAC = ${n1(mm.ltv / mm.cac)}x). ${pct(mm.recomp, 0)} já compraram de novo.`,
+      acao: mm.ltv / mm.cac >= 3 ? `<b>Subir o orçamento aos poucos (20% por semana)</b> nas campanhas e estados com CAC abaixo da média, de olho no CAC.` : `<b>Antes de aumentar a verba, melhorar a recompra</b> dessas clientes (régua de 2ª compra, cashback) para o LTV passar de 3x o CAC.`,
+      filtro: { utm: ["Meta Ads"] }, cmd: { utm: "Meta Ads" } });
+  }
+
+  // permissão de marketing
+  const semOpt = pool.filter(p => !(p.fl & 16)).length;
+  if (pool.length) ops.push({ id: "optin", prio: "Base", titulo: "Pedir permissão de marketing e aniversário", n: semOpt, taxa: null, ticket: null,
+    pq: `${pct(semOpt / pool.length, 0)} da base não aceitou receber marketing e quase ninguém tem aniversário cadastrado. Sem isso, as réguas acima ficam limitadas.`,
+    acao: temSite ? `<b>Ativar opt-in de WhatsApp/newsletter e campo de aniversário no checkout Yampi</b>; no showroom, cadastrar no Bling. Depois: régua de aniversário.` : `<b>No atendimento, perguntar aniversário e se pode mandar novidades</b> e registrar no cadastro do Bling. Depois: régua de aniversário com a vendedora.`,
+    filtro: null, cmd: null });
+
+  ops.forEach(o => { if (TAXAS[o.id] != null && o.taxa != null) o.taxa = TAXAS[o.id]; o.pot = o.taxa != null ? o.n * o.taxa / 100 * o.ticket : null; });
+  ops.sort((a, b) => (b.pot ?? -1) - (a.pot ?? -1));
+  const totPot = sum(ops, o => o.pot || 0);
+  $("plano-tiles").innerHTML = [
+    tile("Potencial somado", brl(totPot), `${ops.filter(o => o.pot).length} ações com estimativa`, "Soma de público × taxa × ticket de cada ação. Os públicos não se sobrepõem entre segmentos, mas carrinho/cadastro podem coincidir com cross-canal."),
+    tile("Pessoas no filtro", n0(pool.length), `${n0(cli.length)} já compraram`),
+    tile("Ticket de recompra usado", brl(aovR), pOR.length >= 20 ? "do filtro" : "da base toda (poucos dados no filtro)"),
+    tile("Ticket de 1ª compra usado", brl(aov1), pO1.length >= 20 ? "do filtro" : "da base toda"),
+  ].join("");
+  $("teaser").innerHTML = `<div><div class="sub">Plano de ação para este filtro</div><div class="v">${n0(ops.length)} ações · potencial de ${brl(totPot)}</div></div><div class="sub">Maior: ${esc(ops[0]?.titulo || "—")}</div><a href="#s-plano">Ver plano →</a>`;
+  $("opps").innerHTML = ops.map((o, i) => `<div class="opp">
+    <div class="top"><div><div class="prio">${i + 1}. ${esc(o.prio)}</div><h3>${esc(o.titulo)}</h3></div><div class="pot" data-pot="${o.id}">${o.pot != null ? brl(o.pot) : ""}</div></div>
+    <div class="pq">${o.pq}</div>
+    <div class="ac">${o.acao}</div>
+    <div class="meta"><span class="tag">${n0(o.n)} pessoas</span>${o.taxa != null ? `<label>taxa <input type="number" min="0" max="100" step="1" value="${o.taxa}" data-id="${o.id}">%</label><span>× ticket ${brl(o.ticket)}</span>` : `<span>sem estimativa em R$</span>`}</div>
+    <div class="btns">${o.filtro ? `<button class="btn pri" data-f="${i}">Ver público</button>` : ""}${o.cmd ? `<button class="btn" data-c="${i}" data-tip="${esc(comando(o.cmd))}">Copiar comando da lista</button>` : ""}</div>
+  </div>`).join("");
+  $("opps").querySelectorAll("[data-f]").forEach(b => b.addEventListener("click", () => setFiltro({ ...Object.fromEntries(["uf", "canal"].map(k => [k, [...F[k]]])), ...ops[+b.dataset.f].filtro })));
+  $("opps").querySelectorAll("[data-c]").forEach(b => b.addEventListener("click", async () => { const t = comando(ops[+b.dataset.c].cmd); try { await navigator.clipboard.writeText(t); b.textContent = "Copiado ✓"; } catch { prompt("Copie o comando:", t); } setTimeout(() => b.textContent = "Copiar comando da lista", 1500); }));
+  $("opps").querySelectorAll("input[data-id]").forEach(inp => inp.addEventListener("change", () => { TAXAS[inp.dataset.id] = Math.max(0, Math.min(100, +inp.value || 0)); localStorage.setItem("estovile-crm-taxas", JSON.stringify(TAXAS)); renderPlano(); }));
+}
+
+// ================= aba: como aumentar a receita =================
+// Sempre olha os últimos 12 meses e a base inteira (não depende dos filtros do painel).
+let SIM = { cli: 10, freq: 10, tk: 5 };
+function renderSug() {   // ignora os filtros do painel enquanto calcula
+  const guard = Object.keys(DIMS).map(k => [k, new Set(F[k])]); Object.keys(DIMS).forEach(k => F[k].clear());
+  try { renderSug0(); } finally { guard.forEach(([k, s]) => s.forEach(v => F[k].add(v))); }
+}
+function renderSug0() {
+  const fim = HOJE, ini = addDays(HOJE, -364), inP = d => d >= ini && d <= fim;
+  const o12 = ORD.filter(o => inP(o.d)), R = sum(o12, o => o.v), C12 = new Set(o12.map(o => o.p)).size, aov = div(R, o12.length), freq = div(o12.length, C12);
+  const cli = PS.filter(p => p.ped.length);
+  const st = c => canalStats([c], ini, fim), S = st(SITE), Dd = st(DIRETO);
+  const segs = s => cli.filter(p => p.seg === s), ltvTot = sum(cli, p => p.ltv) || 1;
+  const camp = segs("Campeãs"), fiel = segs("Fiéis"), vip = [...camp, ...fiel];
+  const uma = cli.filter(p => p.ped.length === 1).length;
+  const so = (a, b) => cli.filter(p => p.canais.has(a) && !p.canais.has(b)), amb = cli.filter(p => p.canais.has(SITE) && (p.canais.has(DIRETO) || p.canais.has(EVENTO)));
+  const ltvM = a => a.length ? sum(a, p => p.ltv) / a.length : 0, soSite = cli.filter(p => p.canais.has(SITE) && !p.canais.has(DIRETO) && !p.canais.has(EVENTO)), soDir = cli.filter(p => (p.canais.has(DIRETO) || p.canais.has(EVENTO)) && !p.canais.has(SITE));
+  const siteO = o12.filter(o => o.canal === SITE), faixa = siteO.filter(o => o.v >= 300 && o.v < 400), aovS = div(sum(siteO, o => o.v), siteO.length);
+  const dirO = o12.filter(o => FISICO(o.canal)), aovD = div(sum(dirO, o => o.v), dirO.length);
+  const oR = ORD.filter(o => o.n > 1), aovR = sum(oR, o => o.v) / (oR.length || 1), o1 = ORD.filter(o => o.n === 1), aov1 = sum(o1, o => o.v) / (o1.length || 1);
+  const novasSite = cli.filter(p => p.prim.canal === SITE && inP(p.prim.d)).length;
+  const pedD = p => p.ped.filter(o => FISICO(o.canal));
+  const repo = cli.filter(p => { const a = pedD(p); if (!a.length) return false; const u = diffD(a[a.length - 1].d, HOJE); return u > 90 && u <= 365; });
+  const rjSite = cli.filter(p => p.uf === "RJ" && p.canais.has(SITE) && !(p.canais.has(DIRETO) || p.canais.has(EVENTO)) && diffD(p.ult, HOJE) <= 365);
+  const nuv = cli.filter(p => p.canais.has(NUVEM) && !p.canais.has(SITE) && !(p.canais.has(DIRETO) || p.canais.has(EVENTO)));
+  const cad = PS.filter(p => !p.ped.length && (p.status === "Cadastro sem compra" && p.pc && diffD(p.pc, HOJE) <= 180 || p.status === "Carrinho abandonado"));
+  const meses = {}; o12.forEach(o => meses[o.d.slice(0, 7)] = (meses[o.d.slice(0, 7)] || 0) + o.v);
+  const mm = Object.entries(meses).filter(([m]) => m < HOJE.slice(0, 7)).sort((a, b) => a[1] - b[1]);
+  const fracos = mm.slice(0, 2).map(([m]) => mesLbl(m)), forte = mm.length ? mm[mm.length - 1] : null;
+  const cupons = {}; cli.forEach(p => { if (p.prim.cupom && p.prim.canal === SITE) { const c = cupons[p.prim.cupom] ||= { n: 0, v: 0 }; c.n++; if (p.ped.length > 1) c.v++; } });
+  const cupL = Object.entries(cupons).filter(([, c]) => c.n >= 10).sort((a, b) => b[1].n - a[1].n);
+  const repSite = S.rep, repDir = Dd.rep;
+
+  $("sug-lead").innerHTML = `Análise dos últimos 12 meses (${dataBR(ini)} a ${dataBR(fim)}), todos os canais, recalculada a cada atualização. As estimativas em R$ são conservadoras e mostram a premissa usada: servem para comparar as ideias entre si, não como promessa.`;
+  $("sug-tiles").innerHTML = [
+    tile("Receita 12 meses", brl(R), `${n0(o12.length)} pedidos`),
+    tile("Clientes que compraram", n0(C12), "nos 12 meses"),
+    tile("Compras por cliente", n1(freq), "no ano"),
+    tile("Ticket médio", brl(aov), `site ${brl(aovS)} · venda direta ${brl(aovD)}`),
+    tile("Compraram só 1 vez", pct(uma / cli.length, 0), `${n0(uma)} de ${n0(cli.length)} clientes (toda a base)`),
+  ].join("");
+
+  const simDraw = () => {
+    const novo = R * (1 + SIM.cli / 100) * (1 + SIM.freq / 100) * (1 + SIM.tk / 100);
+    $("sim").innerHTML = `<label>Clientes <input type="number" step="1" value="${SIM.cli}" data-s="cli">%</label>
+      <label>Compras por cliente <input type="number" step="1" value="${SIM.freq}" data-s="freq">%</label>
+      <label>Ticket <input type="number" step="1" value="${SIM.tk}" data-s="tk">%</label>
+      <span>→ receita de 12 meses iria de <b>${brl(R)}</b> para <b>${brl(novo)}</b> (<b>+${brl(novo - R)}</b>)</span>
+      <span class="sub">Ex.: +10% em compras por cliente = ${n0(C12)} clientes fazendo ${n1(freq * 1.1)} compras em vez de ${n1(freq)}.</span>`;
+    $("sim").querySelectorAll("input").forEach(i => i.addEventListener("change", () => { SIM[i.dataset.s] = +i.value || 0; simDraw(); }));
+  };
+  simDraw();
+
+  $("sug-diag").innerHTML = [
+    `<b>${pct(uma / cli.length, 0)} das clientes compraram uma vez só.</b> A Estovile é boa em trazer cliente nova (principalmente pela Meta, no site) e fraca em fazer ela voltar: no site só <b>${pct(repSite, 0)}</b> compram de novo; na venda direta, <b>${pct(repDir, 0)}</b>.`,
+    `<b>Poucas clientes sustentam a receita:</b> as ${n0(camp.length)} campeãs são ${pct(sum(camp, p => p.ltv) / ltvTot, 0)} de tudo o que já foi vendido, e campeãs + fiéis (${n0(vip.length)}) somam ${pct(sum(vip, p => p.ltv) / ltvTot, 0)}.`,
+    `<b>Quem compra nos dois canais vale muito mais:</b> LTV médio de ${brl(ltvM(amb))} (${n0(amb.length)} clientes) contra ${brl(ltvM(soSite))} de quem compra só no site e ${brl(ltvM(soDir))} só na venda direta.`,
+    `<b>Venda direta:</b> ticket de ${brl(aovD)}, mas ${n0(repo.length)} clientes do canal estão sem comprar nele há 3–12 meses. É o dinheiro mais perto de ser recuperado.`,
+    `<b>Ticket do site travado em R$ 300–400:</b> ${pct(div(faixa.length, siteO.length), 0)} dos pedidos do site nos 12 meses ficaram nessa faixa (1 peça). Um empurrão para a 2ª peça mexe direto no ticket.`,
+    fracos.length ? `<b>Sazonalidade:</b> os meses mais fracos foram ${fracos.join(" e ")}${forte ? `; o mais forte, ${mesLbl(forte[0])} (${brl(forte[1])})` : ""}. Mês fraco precisa de motivo para comprar planejado com antecedência (lançamento, data comemorativa, evento no showroom).` : "",
+  ].filter(Boolean).map(x => `<li>${x}</li>`).join("");
+
+  const ideias = [
+    { g: "Fazer quem já comprou comprar de novo", t: "Agenda de reposição da venda direta", esf: "Baixo", quando: "Já", n: repo.length, pot: repo.length * 0.15 * aovD, prem: `15% de ${n0(repo.length)} clientes compram 1 vez × ticket de ${brl(aovD)}`,
+      por: `${n0(repo.length)} clientes da venda direta não compram há 3–12 meses. No canal, quem volta costuma voltar em ~2 meses, então elas já passaram do ponto.`,
+      fazer: ["Toda segunda, a vendedora recebe a lista de quem passou de 90 dias sem comprar (crm_lista.py --canal bling).", "Mensagem pessoal, não disparo: 3–4 fotos de peças escolhidas para o estilo dela.", "Convite para provar no showroom ou levar a sacola em casa (RJ). Começar pelas que já compraram 2+ vezes."] },
+    { g: "Fazer quem já comprou comprar de novo", t: "Régua de 2ª compra do site", esf: "Médio (montar uma vez)", quando: "Jan", n: novasSite, pot: novasSite * 0.05 * aovS, prem: `+5 p.p. de recompra (de ${pct(repSite, 0)} para ${pct(repSite + 0.05, 0)}) em ${n0(novasSite)} clientes novas/ano × ${brl(aovS)}`,
+      por: `O site traz ~${n0(novasSite)} clientes novas por ano, mas só ${pct(repSite, 0)} voltam. Cada ponto de recompra a mais vale sem gastar com anúncio.`,
+      fazer: ["D+7: como ficou a peça + look que combina.", "D+20: lembrete do saldo de cashback e do prazo para usar.", "D+45: novidade da mesma categoria. Automatizar no WhatsApp/e-mail (Yampi/Shopify Flow ou ferramenta de régua)."] },
+    { g: "Fazer quem já comprou comprar de novo", t: "Clube das campeãs e fiéis (exclusividade, não desconto)", esf: "Baixo", quando: "Já", n: vip.length, pot: vip.length * 0.2 * aovR, prem: `20% de ${n0(vip.length)} fazem 1 compra extra/ano × ${brl(aovR)}`,
+      por: `${n0(vip.length)} clientes respondem por ${pct(sum(vip, p => p.ltv) / ltvTot, 0)} da receita histórica. Perder uma campeã custa o mesmo que trazer várias clientes novas.`,
+      fazer: ["Grupo/lista de transmissão VIP com acesso antecipado a cada lançamento (24–48h antes).", "Pré-venda das peças novas só para elas; mimo na entrega.", "Contato de aniversário pela vendedora."] },
+    { g: "Ligar os canais", t: "Convidar clientes do site no RJ para o atendimento pessoal", esf: "Baixo", quando: "Jan", n: rjSite.length, pot: rjSite.length * 0.08 * aovD, prem: `8% de ${n0(rjSite.length)} clientes do RJ fazem 1 compra na venda direta × ${brl(aovD)}`,
+      por: `${n0(rjSite.length)} clientes do RJ compraram no site no último ano e nunca no atendimento pessoal, onde o ticket é ${brl(aovD)} (site: ${brl(aovS)}). Quem compra nos dois canais tem LTV ${n1(div(ltvM(amb), ltvM(soSite)))}x maior.`,
+      fazer: ["WhatsApp da vendedora: convite com hora marcada no showroom e curadoria de looks.", "Evento pequeno no showroom a cada lançamento (só convidadas).", "Medir: quantas vieram e quanto compraram."] },
+    { g: "Ligar os canais", t: "Levar as clientes da venda direta para o site", esf: "Baixo", quando: "Fev", n: soDir.length, pot: soDir.length * 0.06 * aov1, prem: `6% de ${n0(soDir.length)} fazem 1 compra no site × ${brl(aov1)}`,
+      por: `${n0(soDir.length)} clientes só compram com a vendedora. Ter o site como 2ª opção aumenta a frequência sem depender de atendimento.`,
+      fazer: ["Ao entregar a sacola, cartão com link e cashback na 1ª compra online.", "Lista de transmissão de lançamentos com link do site.", "Cuidado: medir se não tira venda da própria vendedora (comissionar quem indicou)."] },
+    { g: "Fazer cada compra valer mais", t: "Puxar a 2ª peça no site (frete grátis / brinde / look completo)", esf: "Baixo", quando: "Jan", n: faixa.length, pot: faixa.length * 0.2 * 150, prem: `20% dos ${n0(faixa.length)} pedidos de R$ 300–400 levam +R$ 150`,
+      por: `${pct(div(faixa.length, siteO.length), 0)} dos pedidos do site ficam entre R$ 300 e 400: normalmente 1 peça.`,
+      fazer: ["Frete grátis (ou brinde) a partir de ~R$ 450, com barra de progresso no carrinho.", "\"Complete o look\" na página do produto com a peça que combina.", "Kits (2 peças com preço fechado) nos lançamentos."] },
+    { g: "Trazer mais clientes novas", t: "Indicação: amiga traz amiga", esf: "Médio", quando: "Fev", n: vip.length, pot: vip.length * 0.1 * aov1, prem: `10% de ${n0(vip.length)} campeãs/fiéis trazem 1 amiga × ${brl(aov1)}`,
+      por: `Cliente indicada por cliente fiel costuma ter perfil parecido e custa menos que anúncio. Hoje não existe programa de indicação.`,
+      fazer: ["Cupom pessoal por cliente (ex.: NOME10) que dá benefício para a amiga e cashback para quem indicou.", "Começar só com campeãs e fiéis.", "Medir pelo cupom no painel (seção Cupom de entrada)."] },
+    { g: "Trazer mais clientes novas", t: "Converter cadastros e carrinhos abandonados", esf: "Baixo", quando: "Já", n: cad.length, pot: cad.length * 0.05 * aov1, prem: `5% de ${n0(cad.length)} pessoas compram × ${brl(aov1)}`,
+      por: `${n0(cad.length)} pessoas deixaram contato (cadastro nos últimos 6 meses ou carrinho) e nunca compraram.`,
+      fazer: ["Boas-vindas com benefício de 1ª compra e prazo curto.", "WhatsApp em até 1h para carrinho abandonado.", "Público personalizado na Meta com essa lista."] },
+    { g: "Trazer mais clientes novas", t: "Trazer de volta as clientes do site antigo", esf: "Baixo", quando: "Jan", n: nuv.length, pot: nuv.length * 0.04 * aov1, prem: `4% de ${n0(nuv.length)} compram × ${brl(aov1)}`,
+      por: `${n0(nuv.length)} clientes compraram só na Nuvemshop (desligada em 06/2026) e nunca no site novo.`,
+      fazer: ["E-mail \"a Estovile mudou de casa\" com link e benefício de boas-vindas.", "Incluir no público de clientes da Meta."] },
+    { g: "Trazer mais clientes novas", t: "Meta Ads com o público certo", esf: "Médio", quando: "Contínuo", n: null, pot: null, prem: "",
+      por: `A Meta traz a maior parte das clientes novas do site. O teste clientes × não clientes (dez/26) mostra se vale separar as verbas.`,
+      fazer: ["Público semelhante (lookalike) das campeãs e fiéis, em vez de semelhante de todas as compradoras.", "Mais verba nos estados com CAC barato (seção 3 do painel) e cortar os caros.", "Pausar toda semana os anúncios com nota baixa no ranking do dashboard de vendas."] },
+    { g: "Trazer mais clientes novas", t: "Influenciadoras pelo que trazem de volta", esf: "Baixo", quando: "Contínuo", n: null, pot: null, prem: "",
+      por: cupL.length ? cupL.slice(0, 4).map(([k, c]) => `<b>${esc(k)}</b>: ${n0(c.n)} clientes, ${pct(c.v / c.n, 0)} voltaram`).join(" · ") + ` (média do site: ${pct(repSite, 0)}).` : "Ainda não há cupons com 10+ clientes.",
+      fazer: ["Avaliar cada parceria pela recompra das clientes que ela trouxe, não só pelo nº de pedidos.", "Renovar com quem traz cliente que volta; régua pós-compra própria para quem entrou com cupom."] },
+    { g: "Calendário", t: "Planejar os meses fracos com antecedência", esf: "Médio", quando: "6 semanas antes", n: null, pot: null, prem: "",
+      por: fracos.length ? `${fracos.join(" e ")} foram os meses mais fracos dos últimos 12. Venda não aparece sozinha nesses meses.` : "",
+      fazer: ["Ter um motivo de compra por mês: lançamento, Dia das Mães (mai), inverno, aniversário da marca.", "Usar o clube VIP e a agenda da venda direta para puxar o mês fraco.", "Definir a meta do mês e acompanhar no dashboard de vendas."] },
+  ];
+  const comPot = ideias.filter(i => i.pot).sort((a, b) => b.pot - a.pot), totPot = sum(comPot, i => i.pot);
+  const ordem = ["Agenda de reposição da venda direta", "Clube das campeãs e fiéis (exclusividade, não desconto)", "Régua de 2ª compra do site"].map(t => ideias.find(i => i.t === t));
+  $("sug-comeco").innerHTML = ordem.map(i => `<li><b>${esc(i.t)}</b> (${brl(i.pot)}/ano estimado, esforço ${esc(i.esf.toLowerCase())}). ${i.por}</li>`).join("")
+    + `<li><b>Depois:</b> puxar a 2ª peça no site e ligar os canais (convite RJ, venda direta → site). Somando tudo que tem estimativa: <b>${brl(totPot)}</b> em 12 meses.</li>`;
+  const grupos = [...new Set(ideias.map(i => i.g))];
+  $("sug-grupos").innerHTML = grupos.map(g => `<h3 style="margin:22px 0 10px">${esc(g)}</h3><div class="opps">` + ideias.filter(i => i.g === g).sort((a, b) => (b.pot ?? -1) - (a.pot ?? -1)).map(i => `<div class="opp">
+      <div class="top"><div><div class="prio">Quando: ${esc(i.quando)} · <span class="esf">esforço ${esc(i.esf.toLowerCase())}</span></div><h3>${esc(i.t)}</h3></div><div class="pot">${i.pot ? brl(i.pot) : ""}</div></div>
+      <div class="pq">${i.por}</div>
+      <div class="ac"><ul class="leitura" style="margin:0">${i.fazer.map(f => `<li>${esc(f)}</li>`).join("")}</ul></div>
+      ${i.prem ? `<div class="meta"><span>Estimativa/ano: ${esc(i.prem)}</span></div>` : ""}
+    </div>`).join("") + `</div>`).join("");
+  $("sug-rodape").textContent = `Sugestões escritas pelo Claude em 16/12/26 a partir destes dados; os números se recalculam a cada atualização (${D.gerado_em}). Para a lista de contatos de cada público, use o Plano de ação (seção 9) ou o crm_lista.py no PC.`;
+}
+
+function renderFontes() {
+  const f = D.fontes, li = [];
+  if (f.shopify) li.push(["Shopify", `${n0(f.shopify.clientes)} clientes · ${n0(f.shopify.pedidos_validos)} pedidos válidos`]);
+  if (f.bling) li.push(["Bling", `${n0(f.bling.contatos)} contatos · ${Object.entries(f.bling.por_canal).map(([k, v]) => `${k}: ${n0(v)} pedidos`).join(", ")}`]);
+  li.push(["Yampi", f.yampi ? `${n0(f.yampi.clientes)} clientes · ${n0(f.yampi.carrinhos)} carrinhos abandonados (histórico acumulado)` : "não conectada"]);
+  li.push(["Meta Ads", f.meta ? `${esc(f.meta.conta)} · ${brl(f.meta.gasto_brl)} investidos desde ${dataBR(f.meta.desde)}${f.meta.moeda === "USD" ? ` (cobrada em US$, convertido pelo dólar PTAX do dia, média ${n1(f.meta.cambio_medio)})` : ""}` : "não conectada"]);
+  li.push(["Base unificada", `${n0(PS.length)} pessoas, ${n0(ORD.length)} pedidos`]);
+  $("fontes").innerHTML = tabela([{ t: "Fonte", k: 0 }, { t: "O que entrou", k: 1, cls: "quebra" }], li);
+  const G = [
+    ["CAC Meta", "Investimento na Meta ÷ clientes novas cuja 1ª compra veio com UTM da Meta. Só conta o período em que a conta conectada tem dados."],
+    ["ROAS real × ROAS Meta", "Real = pedidos com UTM da Meta (último clique, Shopify) ÷ investimento. Meta = o que o Gerenciador atribui (inclui quem só viu o anúncio). A verdade fica entre os dois."],
+    ["Lead", "Qualquer pessoa com dado na base: cadastro, carrinho abandonado, newsletter, contato do Bling (showroom, WhatsApp, Instagram) ou quem comprou. Data = 1º contato."],
+    ["Mesma pessoa", "Shopify, Bling e Yampi são unidos por CPF, e-mail ou telefone."],
+    ["Pedido válido", "Shopify: pago/autorizado, não cancelado, valor depois de reembolso. Bling: não cancelado; pedidos da Shopify que também estão no Bling contam uma vez."],
+    ["Canais", "Site (Shopify) = loja atual com checkout Yampi. Venda direta (Bling) = pedidos lançados no Bling sem loja (showroom, WhatsApp, Instagram). Site antigo = Nuvemshop até 06/2026."],
+    ["Recompra", "Pedido que não é a 1ª compra da cliente (em qualquer canal)."],
+    ["Segmento (RFM)", Object.entries(SEG_REGRA).map(([k, v]) => `${k}: ${v}`).join(" · ")],
+    ["Variação", "Comparação com o período anterior de mesmo tamanho (ex.: 90 dias vs. os 90 anteriores)."],
+    ["Privacidade", "Esta página tem a base sem identificação (sem nome, e-mail, telefone ou CPF), criptografada com senha. As listas de contato só saem no seu PC, pelo crm_lista.py."],
+  ];
+  $("glossario").innerHTML = G.map(([a, b]) => `<tr><td style="vertical-align:top;font-weight:600">${esc(a)}</td><td class="quebra">${esc(b)}</td></tr>`).join("");
+}
+</script>
+</body>
+</html>
