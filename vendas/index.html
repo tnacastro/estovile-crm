@@ -291,10 +291,10 @@ document.addEventListener("mousemove", e => {
 
 // ================= dados =================
 let D, HOJE, ORD = [], MD = [], PROD = [], AD = [];
-const SITE = "Site", DIRETA = "Venda direta";
-const COR = { "Site": "var(--s1)", "Venda direta": "var(--s2)", "TikTok Shop": "var(--s4)", "Outros": "var(--s7)" };
+const SITE = "Site", DIRETA = "Showroom/WhatsApp", EVENTOS = "Eventos";
+const COR = { "Site": "var(--s1)", "Showroom/WhatsApp": "var(--s2)", "Eventos": "var(--s5)", "Venda direta": "var(--s2)", "TikTok Shop": "var(--s4)", "Outros": "var(--s7)" };
 const cor = c => COR[c] || "var(--s7)";
-const grupoMeta = c => c === SITE || c === DIRETA ? c : "Outros";
+const grupoMeta = c => c === SITE || c === DIRETA || c === EVENTOS ? c : "Outros";
 
 function preparar() {
   const T = D.tab, nm = (t, i) => i < 0 ? null : T[t][i];
@@ -449,7 +449,7 @@ function renderMetas() {
     $("meta-lead").innerHTML = `Meta de <b>${brl(mt.total)}</b> em ${mesLong(m)}, dividida entre os canais pela ${esc(mt.base)}: ${esc(fr)}. `
       + (corrente ? `Hoje é o dia ${dia} de ${nd}: o "esperado até hoje" é a meta × ${dia}/${nd} (ritmo linear). A projeção mantém a média diária do mês até agora.` : futuro ? "Mês ainda não começou." : "Mês fechado.");
   }
-  const grupos = ["Total", ...(mt ? Object.keys(mt.canais) : [SITE, DIRETA].filter(g => real(g) > 0))];
+  const grupos = ["Total", ...(mt ? Object.keys(mt.canais) : [SITE, DIRETA, EVENTOS].filter(g => real(g) > 0))];
   $("metas").innerHTML = grupos.map(g => {
     const r = real(g), alvo = mt ? (g === "Total" ? mt.total : mt.canais[g]) : null, p = peds(g);
     const esp = alvo != null ? alvo * dia / nd : null, proj = dia ? r / dia * nd : null;
@@ -479,7 +479,7 @@ function renderMetas() {
   const serie = (g) => { let a = 0; return ds.map(d => { if (d > lim || futuro) return null; a += sum(os.filter(o => o.d === d && (g === "Total" || grupoMeta(o.canal) === g)), o => o.v); return a; }); };
   const ser = [{ n: "Total realizado", c: "var(--ink)", v: serie("Total") }];
   if (mt) ser.push({ n: "Meta total (ritmo)", c: "var(--ink2)", dash: true, v: ds.map((_, i) => mt.total * (i + 1) / nd) });
-  (mt ? Object.keys(mt.canais) : [SITE, DIRETA]).forEach(g => {
+  (mt ? Object.keys(mt.canais) : [SITE, DIRETA, EVENTOS]).forEach(g => {
     ser.push({ n: g + " realizado", c: cor(g), v: serie(g) });
     if (mt) ser.push({ n: "Meta " + g, c: cor(g), dash: true, v: ds.map((_, i) => mt.canais[g] * (i + 1) / nd) });
   });
@@ -524,7 +524,8 @@ function renderCanal() {
   const m = F.ini.slice(0, 7), mt = D.metas[m], alvo = mt && F.ini.slice(8) === "01" && F.fim.slice(0, 7) === m ? (c === "Todos" ? mt.total : mt.canais[grupoMeta(c)]) : null;
   $("canal-lead").innerHTML = (c === "Todos" ? "Escolha um canal no topo (ou clique numa linha da tabela acima) para ver só ele. " : "")
     + `Período ${dBRy(F.ini)} a ${dBRy(F.fim)} · Δ contra ${dBRy(ai)} a ${dBRy(af)}.`
-    + (c === DIRETA ? " Venda direta = pedidos lançados no Bling fora das lojas virtuais (showroom, WhatsApp, Instagram)." : "")
+    + (c === DIRETA ? " Showroom/WhatsApp = pedidos lançados no Bling fora das lojas virtuais (showroom, WhatsApp, Instagram) que não foram de evento." : "")
+      + (c === EVENTOS ? " Eventos = vendas marcadas como evento na planilha Controle de Vendas (Bazar, lançamentos, Windsor, Península, Jockey, loja temporária), casadas com o Bling; as que só estão na planilha entram sem produto." : "")
     + (c === SITE ? " Site = Shopify (e a Nuvemshop antiga, até 06/2026)." : "");
   let t = tile("Receita", brl(x.rec), delta(x.rec, a.rec) + (alvo ? ` · ${pct(div(x.rec, alvo))} da meta (${brlK(alvo)})` : ""), "Receita dos pedidos pagos, com frete, já sem reembolso", true)
     + tile("Pedidos", n0(x.ped), delta(x.ped, a.ped))
@@ -760,13 +761,13 @@ function agregaProdCat(ini, fim) { const s = F.agr; F.agr = "cat"; const r = agr
 function renderFontes() {
   const f = D.fontes, it = [];
   if (f.shopify) it.push(["Shopify (site)", `${n0(f.shopify.validos)} pedidos válidos desde 07/2025 · ${n0(f.shopify.produtos)} produtos`]);
-  if (f.bling) it.push(["Bling (venda direta, Nuvemshop, TikTok)", Object.entries(f.bling.validos_fora_shopify).map(([k, v]) => `${k}: ${n0(v)}`).join(" · ") + (f.bling.sem_itens ? ` · ${f.bling.sem_itens} sem itens` : "")]);
+  if (f.bling) it.push(["Bling (showroom/WhatsApp, eventos, Nuvemshop, TikTok)", Object.entries(f.bling.validos_fora_shopify).map(([k, v]) => `${k}: ${n0(v)}`).join(" · ") + (f.bling.sem_itens ? ` · ${f.bling.sem_itens} sem itens` : "")]);
   if (f.meta) it.push(["Meta Ads", `${esc(f.meta.conta)} (${f.meta.moeda}, fuso ${esc(f.meta.fuso || "?")}) · ${brl(f.meta.gasto_brl)} desde ${dBRy(f.meta.desde)} · dólar médio ${nf2.format(f.meta.cambio_medio)}`]);
   $("fontes").innerHTML = `<table><tbody>${it.map(([a, b]) => `<tr><td class="l">${esc(a)}</td><td class="l" style="white-space:normal">${b}</td></tr>`).join("")}</tbody></table><div class="sub" style="margin-top:8px">Atualizado em ${esc(D.gerado_em)}.</div>`;
   const G = [
     ["Receita", "Pedidos pagos/autorizados e não cancelados, com frete, já sem reembolso (Shopify). No Bling, todo pedido não cancelado fora da loja Shopify."],
-    ["Canais", "Site = Shopify + Nuvemshop antiga · Venda direta = Bling loja 0 (showroom/WhatsApp/Insta) · TikTok Shop = lojas TikTok no Bling."],
-    ["Meta do mês", "Total do metas_vendas.json, dividido entre Site e Venda direta pela proporção do mesmo mês do ano anterior (ou divisão fixa, se estiver no arquivo)."],
+    ["Canais", "Site = Shopify + Nuvemshop antiga · Showroom/WhatsApp = Bling loja 0 que não foi evento · Eventos = planilha Controle de Vendas casada com o Bling · TikTok Shop = lojas TikTok no Bling."],
+    ["Meta do mês", "Total do metas_vendas.json, dividido entre Site, Showroom/WhatsApp e Eventos pela proporção do mesmo mês do ano anterior (ou divisão fixa, se estiver no arquivo)."],
     ["ROAS real", "Receita total do site ÷ investimento Meta. Inclui venda orgânica: é o retorno da operação do site."],
     ["ROAS UTM", "Receita dos pedidos com utm_source da Meta ÷ investimento (último clique)."],
     ["ROAS Meta", "Valor de compra que a Meta atribui ÷ investimento. Costuma ser maior que o UTM."],
