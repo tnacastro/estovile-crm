@@ -233,6 +233,25 @@ a.abrir { display: inline-block; margin: 2px 0 6px; font-size: 13px; color: var(
 .ev-k { display: flex; gap: 22px; flex-wrap: wrap; margin-top: 8px; }
 .ev-k div { font-size: 13px; color: var(--ink2); } .ev-k b { display: block; font-family: var(--serif); font-size: 24px; color: var(--ink); font-weight: 500; }
 @media (max-width: 900px) { .ev-g { grid-template-columns: 1fr; } }
+/* agenda */
+.ag-dias { display: flex; gap: 8px; overflow-x: auto; padding: 6px 0 10px; }
+.ag-dia { display: flex; flex-direction: column; align-items: center; min-width: 74px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); font-size: 12px; cursor: pointer; }
+.ag-dia b { font-family: var(--serif); font-size: 18px; font-weight: 500; }
+.ag-dia.on { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent) inset; }
+.ag-als { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+.ag-al { font-size: 12.5px; padding: 5px 11px; border-radius: 99px; border: 1px solid var(--line); background: var(--surface); cursor: pointer; }
+.ag-al.on { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+.ag-head { display: flex; justify-content: space-between; align-items: end; border-bottom: 1px solid var(--line); padding-bottom: 10px; }
+.ag-acao { border: 1px solid var(--line); border-left: 5px solid var(--line); border-radius: 12px; background: var(--surface); padding: 14px 16px; margin: 10px 0; }
+.ag-top { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.ag-meta { margin-left: auto; font-family: var(--serif); font-size: 18px; }
+.ag-tit { display: block; font-family: var(--serif); font-weight: 500; font-size: 19px; margin: 6px 0 2px; }
+.ag-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px 18px; margin: 8px 0; }
+.ag-grid a { color: var(--accent); }
+.ag-texto { background: var(--soft); border-radius: 10px; padding: 10px 12px; font-size: 14px; margin: 8px 0; white-space: normal; }
+.ag-bts { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.ag-bts button { font-size: 12.5px; padding: 5px 10px; }
+.ag-bts a { color: var(--accent); word-break: break-all; }
 /* senha */
 #lock { min-height: 100vh; display: grid; place-items: center; padding: 20px; }
 #lock form { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 30px; width: 100%; max-width: 360px; }
@@ -835,6 +854,66 @@ function secEventos(D) {
       ${hist.map(([n, h]) => `<tr><td>${esc(n)}</td><td>${dBR(h.data)}</td><td class="r">${brl(h.receita)}</td><td class="r">${h.pedidos}</td><td class="r">${brl(h.ticket)}</td></tr>`).join("")}</table></div></section>`;
 }
 
+// ================= agenda dia a dia por alavanca (marketing.json > agenda)
+const AL_COR = { Instagram: "#c0587e", WhatsApp: "#2e8b57", Site: "var(--accent)", Meta: "var(--info)", Showroom: "#b8860b", Eventos: "#8a5cc2" };
+const DIAS_SEM = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
+let AG_DIA = null, AG_AL = "Todas";
+function pubPorId(D, id) {
+  const cs = (D.base.top_down || {}).canais || {};
+  for (const [c, v] of Object.entries(cs)) for (const p of v.publicos || []) if (p.id === id) return { ...p, canal: c };
+  return null;
+}
+function cartaoAcao(D, a) {
+  const pub = a.para_quem ? pubPorId(D, a.para_quem) : null;
+  const slug = pub ? ({ "Showroom/WhatsApp": "showroom", "Eventos": "eventos", "Site": "site", "TikTok Shop": "tiktok" })[pub.canal] : null;
+  const quem = pub ? `<a href="#/${slug}">${esc(pub.nome)}</a> <span class="muted">(${nf0.format(a.pessoas || pub.n)} pessoas · abrir a lista)</span>` : esc(a.para_quem || "");
+  return `<div class="ag-acao" style="border-left-color:${AL_COR[a.alavanca] || "var(--line)"}">
+    <div class="ag-top"><span class="pill" style="color:${AL_COR[a.alavanca] || "var(--ink2)"}">${esc(a.alavanca)}</span>
+      <span class="muted small">${esc(a.formato || "")}${a.horario ? " · " + esc(a.horario) : ""}${a.dono ? " · " + esc(a.dono) : ""}</span>
+      ${a.meta_rs ? `<span class="ag-meta">${mil(a.meta_rs)}</span>` : ""}</div>
+    <b class="ag-tit">${esc(a.titulo || "")}</b>
+    ${a.sobre ? `<p class="small">${esc(a.sobre)}</p>` : ""}
+    <div class="ag-grid">
+      ${a.para_quem ? `<div><span class="muted small">Para quem</span><div class="small">${quem}</div></div>` : ""}
+      ${a.objetivo ? `<div><span class="muted small">Objetivo</span><div class="small">${esc(a.objetivo)}</div></div>` : ""}
+      ${(a.produtos || []).length ? `<div><span class="muted small">Produto</span><div class="small">${a.produtos.map(esc).join(", ")}</div></div>` : ""}
+      ${a.meta ? `<div><span class="muted small">Meta</span><div class="small">${esc(a.meta)}</div></div>` : ""}
+    </div>
+    ${a.texto ? `<div class="ag-texto">${esc(a.texto).replace(/\n/g, "<br>")}</div>` : ""}
+    <div class="ag-bts">${a.texto ? `<button type="button" data-copiar-txt="${esc(a.texto)}">Copiar texto</button>` : ""}
+      ${a.link ? `<button type="button" data-copiar-txt="${esc(a.link)}">Copiar link</button><a class="small" href="${esc(a.link)}" target="_blank" rel="noopener">${esc(a.link.replace(/^https?:\/\//, "").slice(0, 70))}</a>` : ""}</div>
+  </div>`;
+}
+function secAgenda(D) {
+  const M = D.analises.marketing || {}, ag = M.agenda || [];
+  if (!ag.length) return "";
+  const hoje = (D.vendas && D.vendas.hoje) || D.base.hoje;
+  if (!AG_DIA || !ag.some(d => d.data === AG_DIA)) AG_DIA = (ag.find(d => d.data >= hoje) || ag[0]).data;
+  const als = ["Todas", ...new Set(ag.flatMap(d => (d.acoes || []).map(a => a.alavanca)))];
+  const dia = ag.find(d => d.data === AG_DIA);
+  const acoes = (dia.acoes || []).filter(a => AG_AL === "Todas" || a.alavanca === AG_AL);
+  const grupos = {};
+  acoes.forEach(a => (grupos[a.alavanca] = grupos[a.alavanca] || []).push(a));
+  const chipsDia = ag.map(d => { const dt = new Date(d.data + "T12:00"); const n = (d.acoes || []).filter(a => AG_AL === "Todas" || a.alavanca === AG_AL).length;
+    return `<button type="button" class="ag-dia${d.data === AG_DIA ? " on" : ""}" data-ag-dia="${d.data}"><b>${dBR(d.data).slice(0, 5)}</b><span>${d.dia_semana || DIAS_SEM[dt.getDay()]}</span><span class="muted">${n} ações</span></button>`; }).join("");
+  const chipsAl = als.map(a => `<button type="button" class="ag-al${a === AG_AL ? " on" : ""}" data-ag-al="${esc(a)}">${esc(a)}</button>`).join("");
+  return `<section id="agenda"><div class="kicker">Marketing · dia a dia</div><h2>O que fazer em cada dia, por alavanca</h2>
+    <p class="muted" style="max-width:860px">Instagram: sobre o que é o post e o link (no story ou na bio). WhatsApp: para quem mandar, o objetivo, o texto pronto, o produto e a meta. Os links já levam UTM, então a venda aparece no painel por origem.</p>
+    <div class="ag-dias">${chipsDia}</div><div class="ag-als">${chipsAl}</div>
+    <div class="ag-head"><div><div style="font-family:var(--serif);font-size:24px">${dBR(dia.data)} · ${esc(dia.dia_semana || "")}</div><div class="muted">${esc(dia.foco || "")}</div></div>
+      ${dia.meta_dia_rs ? `<div style="text-align:right"><div class="muted small">meta do dia</div><div style="font-family:var(--serif);font-size:24px">${mil(dia.meta_dia_rs)}</div></div>` : ""}</div>
+    ${Object.keys(grupos).length ? Object.entries(grupos).map(([al, xs]) => `<h3 style="margin:18px 0 6px;color:${AL_COR[al] || "inherit"}">${esc(al)}</h3>${xs.map(a => cartaoAcao(D, a)).join("")}`).join("") : '<p class="muted">Nada nesta alavanca neste dia.</p>'}
+  </section>`;
+}
+function ligarAgenda(D) {
+  const re = () => { const s = document.getElementById("agenda"); if (s) { s.outerHTML = secAgenda(D); ligarAgenda(D); } };
+  document.querySelectorAll("[data-ag-dia]").forEach(b => b.addEventListener("click", () => { AG_DIA = b.dataset.agDia; re(); }));
+  document.querySelectorAll("[data-ag-al]").forEach(b => b.addEventListener("click", () => { AG_AL = b.dataset.agAl; re(); }));
+  document.querySelectorAll("#agenda [data-copiar-txt]").forEach(b => b.addEventListener("click", async () => {
+    await navigator.clipboard.writeText(b.dataset.copiarTxt); const t = b.textContent; b.textContent = "Copiado ✓"; setTimeout(() => b.textContent = t, 1500);
+  }));
+}
+
 // ================= marketing dos próximos 3 meses (agente estovile-marketing)
 const TIPO_COR = { festiva: "#c0587e", comercial: "var(--warn)", evento: "#8a5cc2", lancamento: "var(--accent)", sazonal: "var(--info)" };
 function secMarketing(D) {
@@ -917,7 +996,7 @@ function vGeral(D) {
       <div style="text-align:right"><div class="small">+${mil(p.impacto_rs)} <span class="muted">em 90 dias</span></div>${SLUG[p.alavanca] ? `<a class="abrir" href="#/${SLUG[p.alavanca]}">${esc(p.alavanca)} ›</a>` : ""}</div></div>`).join("")}
     <p style="margin-top:14px"><a class="abrir" href="#/board">Ver o board completo (causas, ações, metas, decisões) ›</a></p></section>` : "";
   const fundo = `<section><div class="kicker">Mais fundo</div><div class="fundo-g">
-    <a class="fundo" href="#/marketing"><b>Marketing: próximos 3 meses</b><span class="muted small">Datas festivas, eventos e lançamentos, e os produtos a girar com preço.</span></a>
+    <a class="fundo" href="#/marketing"><b>Marketing: dia a dia e 3 meses</b><span class="muted small">O que postar no Instagram e mandar no WhatsApp a cada dia (texto, link, produto, meta), datas festivas e produtos a girar.</span></a>
     <a class="fundo" href="#/plano"><b>Plano de 90 dias</b><span class="muted small">Apostas por alavanca, calendário semana a semana e a saúde da empresa.</span></a>
     <a class="fundo" href="#/estoque"><b>Estoque e remarcação</b><span class="muted small">O que está parado, quanto descontar e por qual canal escoar.</span></a>
     <a class="fundo" href="#/clientes"><b>Clientes (CRM)</b><span class="muted small">Base, recompra, retenção, estados, plano de ação com listas.</span></a>
@@ -964,13 +1043,14 @@ function rota() {
   else if (a === "board") html = migalha(["Board completo"]) + secBoard(D) + secAlavancas(D);
   else if (a === "plano") html = migalha(["Plano de 90 dias"]) + secPlano(D) + secSemanas(D) + secSaude(D);
   else if (a === "estoque") html = migalha(["Estoque e remarcação"]) + secEstoque(D);
-  else if (a === "marketing") html = migalha(["Marketing dos próximos 3 meses"]) + secMarketing(D);
+  else if (a === "marketing") html = migalha(["Marketing"]) + secAgenda(D) + secMarketing(D);
   else if (a === "clientes") html = vFrame("crm/?embed=1", "Clientes (CRM)");
   else if (a === "vendas") html = vFrame("vendas/?embed=1" + (NOME[b] ? "&canal=" + encodeURIComponent(NOME[b]) : ""), NOME[b] ? "Vendas de " + NOME[b] : "Vendas e metas");
   else html = vGeral(D);
   $("conteudo").innerHTML = html;
   document.querySelectorAll("nav a[href^='#/']").forEach(x => x.classList.toggle("on", x.getAttribute("href") === "#/" + (a || "")));
   if (a === "site") ligarFunil();
+  if (a === "marketing") ligarAgenda(D);
   ligarListas();
   window.scrollTo(0, 0);
 }
