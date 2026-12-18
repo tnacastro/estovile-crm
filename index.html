@@ -204,7 +204,7 @@ a.alav .ir { margin-top: auto; padding-top: 8px; color: var(--accent); font-weig
 .ritmo { font-size: 12px; font-weight: 650; padding: 2px 8px; border-radius: 99px; align-self: flex-start; }
 .ritmo.ok { background: color-mix(in srgb, var(--ok, #2e7d4f) 15%, transparent); color: var(--ok, #2e7d4f); }
 .ritmo.mal { background: color-mix(in srgb, var(--bad, #b3261e) 13%, transparent); color: var(--bad, #b3261e); }
-.fundo-g { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.fundo-g { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
 a.fundo { display: block; text-decoration: none; color: inherit; border: 1px solid var(--line); border-radius: 12px; padding: 14px; background: var(--surface); }
 a.fundo b { display: block; font-family: var(--serif); font-weight: 500; font-size: 17px; margin-bottom: 4px; }
 a.fundo:hover { border-color: var(--accent); }
@@ -215,6 +215,24 @@ a.abrir { display: inline-block; margin: 2px 0 6px; font-size: 13px; color: var(
 .td-c.so { max-width: none; }
 @media (max-width: 980px) { .alav-g, .fundo-g { grid-template-columns: 1fr 1fr; } .mes-topo { grid-template-columns: 1fr; } }
 @media (max-width: 640px) { .alav-g, .fundo-g { grid-template-columns: 1fr; } }
+/* listas e eventos */
+.lista { border: 1px solid var(--line); border-radius: 12px; background: var(--surface); margin: 12px 0; }
+.lista > summary { list-style: none; cursor: pointer; padding: 14px 16px; display: grid; grid-template-columns: 1fr auto; gap: 4px 14px; }
+.lista > summary::-webkit-details-marker { display: none; }
+.lista > summary b { font-family: var(--serif); font-weight: 500; font-size: 18px; }
+.lista > summary .n { font-family: var(--serif); font-size: 22px; color: var(--accent); text-align: right; }
+.lista .msg { margin: 0 16px 10px; padding: 10px 12px; border-left: 3px solid var(--accent); background: var(--soft); border-radius: 0 8px 8px 0; font-size: 14px; }
+.lista .acoes-l { margin: 0 16px 10px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.lista .acoes-l button { font-size: 12.5px; padding: 5px 10px; }
+.lista .tab { max-height: 460px; overflow: auto; margin: 0 8px 12px; }
+.lista table { font-size: 13px; }
+.lista td a { color: var(--accent); text-decoration: none; }
+.ev-card { border: 1px solid var(--line); border-radius: 14px; background: var(--surface); padding: 18px; margin: 14px 0; border-left: 5px solid #8a5cc2; }
+.ev-card h3 { font-family: var(--serif); font-weight: 500; font-size: 22px; margin: 0; }
+.ev-g { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 12px; }
+.ev-k { display: flex; gap: 22px; flex-wrap: wrap; margin-top: 8px; }
+.ev-k div { font-size: 13px; color: var(--ink2); } .ev-k b { display: block; font-family: var(--serif); font-size: 24px; color: var(--ink); font-weight: 500; }
+@media (max-width: 900px) { .ev-g { grid-template-columns: 1fr; } }
 /* senha */
 #lock { min-height: 100vh; display: grid; place-items: center; padding: 20px; }
 #lock form { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 30px; width: 100%; max-width: 360px; }
@@ -248,7 +266,7 @@ a.abrir { display: inline-block; margin: 2px 0 6px; font-size: 13px; color: var(
   <header class="top"><div class="wrap bar">
     <div class="marca">Estovile<small id="gerado"></small></div>
     <nav>
-      <a href="#/">Visão geral</a><a href="#/site">Site</a><a href="#/showroom">Showroom</a><a href="#/eventos">Eventos</a><a href="#/estoque">Estoque</a><a href="#/clientes">Clientes</a><a href="#/vendas">Vendas</a><a href="#" id="sair">Sair</a>
+      <a href="#/">Visão geral</a><a href="#/site">Site</a><a href="#/showroom">Showroom</a><a href="#/eventos">Eventos</a><a href="#/marketing">Marketing</a><a href="#/estoque">Estoque</a><a href="#/clientes">Clientes</a><a href="#/vendas">Vendas</a><a href="#" id="sair">Sair</a>
     </nav>
   </div></header>
   <main class="wrap" id="conteudo"></main>
@@ -706,10 +724,6 @@ function secAlavancas(D) {
       <div class="td-pot">Potencial da alavanca: <b style="color:var(--ink)">${pot ? "+" + mil(pot) : "—"}</b></div>
     </div>`;
   }).join("");
-  const E = T.evento_proximo, PR = { 1: "Mora na Barra/Recreio/Jacarepaguá e já foi em evento", 2: "Mora lá e compra no showroom/eventos", 3: "Mora lá e compra no site", 4: "Já foi em evento, mora em outra zona do Rio" };
-  const hist = Object.entries(E.historico_eventos || {}).sort((a, b) => b[1].data.localeCompare(a[1].data));
-  const dataBR = s => s.slice(8, 10) + "/" + s.slice(5, 7) + "/" + s.slice(2, 4);
-  const evA = D.analises.venda_fisica && D.analises.venda_fisica.extra && D.analises.venda_fisica.extra.eventos;
   return `<section id="s-alavancas">
     <div class="kicker">Top-down · últimos 12 meses</div><h2>As 4 alavancas e quem vamos atacar em cada uma</h2>
     <p class="muted" style="max-width:860px">Cada cliente está em <b>uma lista só</b>, para ninguém receber três abordagens na mesma semana. A ordem é ${esc(T.regra.split("ordem: ")[1] || T.regra)}</p>
@@ -717,21 +731,139 @@ function secAlavancas(D) {
       <div class="muted small">${nf0.format(T.clientes_em_listas)} clientes nas listas · potencial somado <b style="color:var(--accent)">+${mil(T.potencial_total)}</b></div></div>
     <div class="td-ramos"></div>
     <div class="td-canais">${cards}</div>
-    <div class="ev">
-      <div class="card"><div class="kicker">Evento de ${dataBR(E.data)} · perto da Barra</div>
-        <div class="big">${nf0.format(E.clientes)} <span class="muted" style="font-size:16px">convidadas, ${nf0.format(E.com_telefone)} com telefone</span></div>
-        <div style="margin-top:10px">${[1, 2, 3, 4].map(k => `<div class="prio"><span class="k">${k}</span><span>${PR[k]}</span><b>${nf0.format((E.por_prioridade || {})[k] || 0)}</b></div>`).join("")}</div>
-        <p class="small muted">Chame na ordem 1 → 4. Por zona: ${Object.entries(E.por_zona || {}).map(([z, n]) => `${esc(z)} ${n}`).join(" · ")}.</p>
-        <div class="nota">A lista com nome, telefone, bairro e os eventos em que cada uma já foi fica só no PC: <code>03_Reports\\estrategia\\listas\\alavanca_evento_barra.csv</code>.</div>
-        ${evA && evA.proximo_evento ? `<div class="fator" style="margin-top:12px">${esc(typeof evA.proximo_evento === "string" ? evA.proximo_evento : (evA.proximo_evento.meta || evA.proximo_evento.resumo || ""))}</div>
-          ${Array.isArray(evA.proximo_evento.roteiro) ? `<ol class="small">${evA.proximo_evento.roteiro.map(s => `<li>${esc(s)}</li>`).join("")}</ol>` : ""}` : ""}
-      </div>
-      <div class="card scroll"><div class="kicker">Histórico de eventos</div>
-        <table><tr><th>Evento</th><th>Data</th><th class="r">Receita</th><th class="r">Vendas</th><th class="r">Ticket</th></tr>
-        ${hist.map(([n, h]) => `<tr><td>${esc(n)}</td><td>${dataBR(h.data)}</td><td class="r">${brl(h.receita)}</td><td class="r">${h.pedidos}</td><td class="r">${brl(h.ticket)}</td></tr>`).join("")}</table>
-        <p class="muted small">Da planilha Controle de Vendas casada com o Bling. Na loja temporária, a maioria das vendas não tem o nome da cliente.</p></div>
-    </div>
   </section>`;
+}
+
+// ================= listas com contato (listas.enc.json, criptografado) + tela de eventos
+let LISTAS = null, LISTAS_P = null;
+async function carregarListas() {
+  if (LISTAS) return LISTAS;
+  if (!LISTAS_P) LISTAS_P = (async () => {
+    const pw = sessionStorage.getItem(LS) || localStorage.getItem(LS);
+    const r = await fetch("listas.enc.json", { cache: "no-store" });
+    if (!r.ok) throw new Error("listas não publicadas");
+    const e = await r.json();
+    const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveKey"]);
+    const key = await crypto.subtle.deriveKey({ name: "PBKDF2", salt: b64(e.sal), iterations: e.iter, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+    LISTAS = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(e.iv) }, key, b64(e.dados))));
+    return LISTAS;
+  })();
+  return LISTAS_P;
+}
+const waLink = tel => { let d = String(tel || "").replace(/\D/g, ""); if (!d) return ""; if (!d.startsWith("55")) d = "55" + d; return `https://wa.me/${d}`; };
+const dBR = s => s ? s.slice(8, 10) + "/" + s.slice(5, 7) + "/" + s.slice(2, 4) : "";
+function blocoLista(pub) {   // pub = resumo da base (sem contato); a tabela entra quando as listas carregam
+  return `<details class="lista" data-lista="${esc(pub.id)}"><summary>
+      <div><b>${esc(pub.nome)}</b><div class="muted small">${esc(pub.regra)}</div></div>
+      <div><div class="n">${nf0.format(pub.n)}</div><div class="muted small">${nf0.format(pub.com_telefone)} com telefone${pub.potencial ? " · +" + mil(pub.potencial) : ""}</div></div></summary>
+    <div class="msg"><b>O que mandar:</b> ${esc(pub.acao)}</div>
+    <div class="acoes-l"><button type="button" data-copiar="${esc(pub.id)}">Copiar nomes e telefones</button><button type="button" data-csv="${esc(pub.id)}">Baixar CSV</button>
+      <span class="muted small">No PC: <code>03_Reports\\estrategia\\listas\\${esc(pub.arquivo || "")}</code> · todas num Excel: <code>listas_por_alavanca.xlsx</code></span></div>
+    <div class="tab"><p class="muted small" style="margin:8px">Carregando a lista…</p></div></details>`;
+}
+function tabelaLista(L, id) {
+  const x = L.listas[id];
+  if (!x || !x.linhas.length) return '<p class="muted small" style="margin:8px">Ninguém nesta lista agora.</p>';
+  const pend = x.linhas.some(l => l.valor_pendente !== "" && l.valor_pendente != null), ev = x.linhas.some(l => l.eventos_que_foi);
+  return `<table><tr><th>#</th><th>Nome</th><th>WhatsApp</th><th>Onde</th>${ev ? "<th>Eventos</th>" : ""}<th class="r">Compras</th><th class="r">Gasto</th><th>Última</th>${pend ? '<th class="r">Valor parado</th><th>Quando</th>' : ""}<th>Perfil</th></tr>
+    ${x.linhas.map((l, i) => `<tr><td class="muted">${i + 1}</td><td>${esc(l.nome)}</td>
+      <td>${l.telefone ? `<a href="${waLink(l.telefone)}" target="_blank" rel="noopener">${esc(l.telefone)}</a>` : `<span class="muted">${esc(l.email || "—")}</span>`}</td>
+      <td>${esc(l.bairro || l.zona || l.cidade || "")}</td>${ev ? `<td>${esc(l.eventos_que_foi)}</td>` : ""}
+      <td class="r">${l.compras || 0}</td><td class="r">${l.gasto_total ? brl(l.gasto_total) : "—"}</td><td>${dBR(l.ultima_compra)}</td>
+      ${pend ? `<td class="r">${l.valor_pendente !== "" ? brl(l.valor_pendente) : ""}</td><td>${dBR(l.data_pendente)}${l.etapa ? " · " + esc(l.etapa) : ""}</td>` : ""}
+      <td class="muted">${esc(l.segmento || "")}</td></tr>`).join("")}</table>`;
+}
+function ligarListas() {
+  document.querySelectorAll("details.lista").forEach(d => d.addEventListener("toggle", async () => {
+    if (!d.open || d.dataset.ok) return;
+    try { const L = await carregarListas(); d.querySelector(".tab").innerHTML = tabelaLista(L, d.dataset.lista); d.dataset.ok = 1; }
+    catch (x) { d.querySelector(".tab").innerHTML = `<p class="muted small" style="margin:8px">Não consegui abrir as listas (${esc(x.message || "erro")}). Use o arquivo no PC.</p>`; }
+  }));
+  document.querySelectorAll("[data-copiar]").forEach(b => b.addEventListener("click", async () => {
+    const L = await carregarListas(), x = L.listas[b.dataset.copiar];
+    await navigator.clipboard.writeText(x.linhas.filter(l => l.telefone).map(l => `${l.nome}\t${l.telefone}`).join("\n"));
+    b.textContent = "Copiado ✓"; setTimeout(() => b.textContent = "Copiar nomes e telefones", 1800);
+  }));
+  document.querySelectorAll("[data-csv]").forEach(b => b.addEventListener("click", async () => {
+    const L = await carregarListas(), x = L.listas[b.dataset.csv], cols = Object.keys(x.linhas[0] || { nome: "" });
+    const csv = String.fromCharCode(0xFEFF) + [cols.join(";"), ...x.linhas.map(l => cols.map(c => String(l[c] ?? "").replace(/;/g, ",")).join(";"))].join("\n");
+    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" })); a.download = b.dataset.csv + ".csv"; a.click();
+  }));
+}
+function listasDe(D, c, filtro) {
+  const pubs = ((D.base.top_down || { canais: {} }).canais[c] || {}).publicos || [];
+  return pubs.filter(filtro || (() => true)).map(blocoLista).join("");
+}
+const REC = p => /^(pix|carrinho|leads)/.test(p.id);
+function secQuemChamar(D, c) {
+  const rec = listasDe(D, c, REC), rel = listasDe(D, c, p => !REC(p));
+  return `<section><div class="kicker">${esc(c)} · quem chamar e o que mandar</div><h2>Listas de ${esc(c)}</h2>
+    <p class="muted" style="max-width:860px">Cada pessoa está em uma lista só no painel inteiro. Abra a lista para ver nomes e WhatsApp (o número abre a conversa). "Copiar" leva nome + telefone para colar no WhatsApp Business ou numa planilha.</p>
+    ${rec ? `<h3 style="margin-top:18px">Recuperar: carrinho abandonado, PIX não pago e leads</h3>${rec}` : ""}
+    ${rel ? `<h3 style="margin-top:18px">Relacionamento com quem já compra</h3>${rel}` : ""}</section>`;
+}
+function secEventos(D) {
+  const E = (D.base.top_down || {}).eventos;
+  if (!E) return "";
+  const est = ((D.analises.estoque || {}).extra || {}).remarcacao || [];
+  const arara = (est.length ? est.filter(x => /evento|showroom/i.test(x.canal || "") || ["Parado", "Encalhado"].includes(x.situacao)) : (E.estoque_para_escoar || []))
+    .slice().sort((a, b) => (b.estoque || 0) * (b.custo || 0) - (a.estoque || 0) * (a.custo || 0)).slice(0, 12);
+  const tabArara = `<table><tr><th>Peça</th><th>Cor</th><th class="r">Estoque</th><th class="r">Preço</th><th class="r">Sugestão</th><th>Por quê</th></tr>
+    ${arara.map(x => `<tr><td>${esc(x.modelo)}</td><td>${esc(x.cor || "")}</td><td class="r">${x.estoque ?? ""}</td><td class="r">${brl(x.preco)}</td>
+      <td class="r">${x.preco_novo ? `<b>${brl(x.preco_novo)}</b> <span class="muted">(-${x.desconto_pct}%)</span>` : "—"}</td>
+      <td class="muted small">${esc(x.motivo || ((x.situacao || "") + (x.dias_sem_venda ? ", " + x.dias_sem_venda + " dias sem venda" : "")))}</td></tr>`).join("")}</table>`;
+  const cards = (E.planejados || []).map(e => e.sem_evento ? `<div class="ev-card" style="border-left-color:var(--line)"><h3>${esc(e.nome)}</h3><p class="muted">${esc(e.meta_nota || "")}</p></div>` :
+    `<div class="ev-card"><div class="kicker" style="color:#8a5cc2">${dBR(e.data)} · ${esc(e.local || "")}</div><h3>${esc(e.nome)}</h3>
+      ${e.data_nota ? `<div class="muted small">${esc(e.data_nota)}</div>` : ""}
+      <div class="ev-k"><div><b>${mil(e.meta)}</b>meta do evento</div><div><b>${nf0.format(e.vendas_necessarias)}</b>vendas a ${brl(E.ticket_medio_12m)} (ticket médio de eventos)</div></div>
+      ${e.meta_nota ? `<p class="muted small">${esc(e.meta_nota)}</p>` : ""}
+      <div class="ev-g"><div><div class="kicker">O que vender: lançamento</div>
+        <ul>${(e.lancamentos || []).map(l => `<li><b>${esc(l.produto)}</b>: ${l.pecas} peças a ${brl(l.preco)} (potencial ${mil(l.pecas * l.preco)})${l.cores ? ` · ${esc(l.cores)}` : ""}<div class="muted small">${esc(l.nota || "")}</div></li>`).join("")}</ul></div>
+        <div><div class="kicker">Como vai ser</div><p class="small">${esc(e.mecanica || "")}</p><p class="small"><b>Convite:</b> ${esc(e.convite || "")}</p>
+        <p class="small"><b>Estoque parado:</b> a arara abaixo vale para todos os eventos.</p></div></div></div>`).join("");
+  const hist = Object.entries(E.historico || {}).sort((a, b) => b[1].data.localeCompare(a[1].data));
+  const pubs = (((D.base.top_down || {}).canais || {})["Eventos"] || {}).publicos || [];
+  const cne = E.clientes_por_n_eventos || {};
+  return `<section><div class="kicker">Eventos · próximos 3 meses (calendário da Nina)</div><h2>Meta e o que vender em cada evento</h2>${cards}
+      <div class="card scroll" style="margin-top:6px"><div class="kicker">O que vender: estoque parado para a arara dos eventos</div>
+        <p class="muted small">As peças com mais dinheiro parado e o preço sugerido pelo agente de estoque (nunca abaixo de custo × 1,3).</p>${tabArara}</div></section>
+    <section><div class="kicker">Eventos · quem convidar</div><h2>Listas para os eventos</h2>
+      <p class="muted" style="max-width:860px">Hoje ${nf0.format(cne["0"] || 0)} clientes nunca foram em evento, ${nf0.format(cne["1"] || 0)} foram em 1 e ${nf0.format(Object.entries(cne).filter(([k]) => +k >= 2).reduce((s, [, v]) => s + v, 0))} em 2 ou mais. Cada pessoa está em uma lista só.</p>
+      ${pubs.map(blocoLista).join("")}</section>
+    <section><div class="card scroll"><div class="kicker">Histórico de eventos</div>
+      <table><tr><th>Evento</th><th>Data</th><th class="r">Receita</th><th class="r">Vendas</th><th class="r">Ticket</th></tr>
+      ${hist.map(([n, h]) => `<tr><td>${esc(n)}</td><td>${dBR(h.data)}</td><td class="r">${brl(h.receita)}</td><td class="r">${h.pedidos}</td><td class="r">${brl(h.ticket)}</td></tr>`).join("")}</table></div></section>`;
+}
+
+// ================= marketing dos próximos 3 meses (agente estovile-marketing)
+const TIPO_COR = { festiva: "#c0587e", comercial: "var(--warn)", evento: "#8a5cc2", lancamento: "var(--accent)", sazonal: "var(--info)" };
+function secMarketing(D) {
+  const M = D.analises.marketing;
+  if (!M) return `<section><h2>Marketing dos próximos 3 meses</h2><p class="muted">O agente de marketing ainda não rodou.</p></section>`;
+  const datas = (M.datas || []).map(d => `<div class="resumo-prob" style="grid-template-columns:92px 1fr auto;${d.vale === false ? "opacity:.6" : ""}">
+      <div><div style="font-family:var(--serif);font-size:20px">${dBR(d.data)}</div>${d.fim ? `<div class="muted small">até ${dBR(d.fim)}</div>` : ""}
+        <span class="pill" style="color:${TIPO_COR[d.tipo] || "var(--ink2)"}">${esc(d.tipo || "")}</span></div>
+      <div><b>${esc(d.nome)}</b>${d.vale === false ? ' <span class="muted small">· não vale o esforço</span>' : ""}
+        <div class="small" style="margin-top:4px">${esc(d.o_que_fazer || "")}</div>
+        <div class="muted small" style="margin-top:4px">${(d.canais || []).map(esc).join(" · ")}${d.produtos && d.produtos.length ? " · Produtos: " + d.produtos.map(esc).join(", ") : ""}</div>
+        ${d.oferta ? `<div class="muted small">Oferta: ${esc(d.oferta)}</div>` : ""}${d.publico ? `<div class="muted small">Público: ${esc(d.publico)}</div>` : ""}
+        ${(d.prazos || []).length ? `<div class="muted small">Prazos: ${d.prazos.map(esc).join(" · ")}</div>` : ""}</div>
+      <div style="text-align:right">${d.meta_rs ? `<div class="small"><b>${mil(d.meta_rs)}</b></div><div class="muted small" style="max-width:220px">${esc(d.conta || "")}</div>` : ""}</div></div>`).join("");
+  const prods = `<table><tr><th>Peça</th><th>Cor</th><th class="r">Estoque</th><th class="r">Parado (custo)</th><th class="r">Cobertura</th><th class="r">Preço</th><th class="r">Sugerido</th><th>Estratégia</th><th>Quando / canal</th></tr>
+    ${(M.produtos_girar || []).map(x => `<tr><td>${esc(x.modelo)}</td><td>${esc(x.cor || "")}</td><td class="r">${x.estoque ?? ""}</td><td class="r">${brl(x.valor_custo)}</td>
+      <td class="r">${x.cobertura_dias ? nf0.format(x.cobertura_dias) + " d" : ""}</td><td class="r">${brl(x.preco_atual)}</td>
+      <td class="r"><b>${brl(x.preco_sugerido)}</b>${x.desconto_pct ? ` <span class="muted">(-${x.desconto_pct}%)</span>` : ""}</td>
+      <td class="small">${esc(x.estrategia || "")}<div class="muted">${esc(x.por_que || "")}</div></td><td class="small">${esc(x.quando || "")}<div class="muted">${esc(x.canal || "")}</div></td></tr>`).join("")}</table>`;
+  const nao = (M.nao_descontar || []).map(x => `<li><b>${esc(x.modelo)}</b>: ${esc(x.por_que)}</li>`).join("");
+  const ritmo = (M.ritmo || []).map(x => `<tr><td>${dBR(x.ate)}</td><td>${esc(x.o_que)}</td><td class="muted">${esc(x.dono || "")}</td></tr>`).join("");
+  return `<section><div class="kicker">Marketing · ${esc(M.periodo || "próximos 3 meses")}</div><h2>${esc(M.titulo || "Marketing dos próximos 3 meses")}</h2>
+      <p class="manchete" style="font-size:20px">${esc(M.veredito || "")}</p></section>
+    <section><div class="kicker">Calendário</div><h2>Datas festivas, eventos e lançamentos: o que fazer em cada um</h2>${datas}</section>
+    <section><div class="kicker">Giro de estoque</div><h2>Produtos que precisam girar: estratégia e preço</h2><div class="card scroll">${prods}</div>
+      ${nao ? `<div class="card" style="margin-top:14px"><h3>Sem desconto (vendem bem)</h3><ul>${nao}</ul></div>` : ""}</section>
+    ${ritmo ? `<section><div class="kicker">Ritmo</div><h2>O que precisa estar pronto e até quando</h2><div class="card scroll"><table><tr><th>Até</th><th>O quê</th><th>Dono</th></tr>${ritmo}</table></div></section>` : ""}
+    ${(M.ajustes_ao_plano_da_nina || []).length ? `<section><div class="card"><h3>Ajustes sugeridos ao plano da Nina</h3><ul>${M.ajustes_ao_plano_da_nina.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div></section>` : ""}
+    ${naoSabemos(M)}`;
 }
 
 // ================= painel único com drill-down (#/, #/site, #/showroom, #/eventos, #/tiktok, #/estoque, #/plano, #/board, #/clientes, #/vendas)
@@ -785,6 +917,7 @@ function vGeral(D) {
       <div style="text-align:right"><div class="small">+${mil(p.impacto_rs)} <span class="muted">em 90 dias</span></div>${SLUG[p.alavanca] ? `<a class="abrir" href="#/${SLUG[p.alavanca]}">${esc(p.alavanca)} ›</a>` : ""}</div></div>`).join("")}
     <p style="margin-top:14px"><a class="abrir" href="#/board">Ver o board completo (causas, ações, metas, decisões) ›</a></p></section>` : "";
   const fundo = `<section><div class="kicker">Mais fundo</div><div class="fundo-g">
+    <a class="fundo" href="#/marketing"><b>Marketing: próximos 3 meses</b><span class="muted small">Datas festivas, eventos e lançamentos, e os produtos a girar com preço.</span></a>
     <a class="fundo" href="#/plano"><b>Plano de 90 dias</b><span class="muted small">Apostas por alavanca, calendário semana a semana e a saúde da empresa.</span></a>
     <a class="fundo" href="#/estoque"><b>Estoque e remarcação</b><span class="muted small">O que está parado, quanto descontar e por qual canal escoar.</span></a>
     <a class="fundo" href="#/clientes"><b>Clientes (CRM)</b><span class="muted small">Base, recompra, retenção, estados, plano de ação com listas.</span></a>
@@ -807,9 +940,9 @@ function vAlavanca(D, slug) {
       <div class="muted">${mt ? `de ${mil(mt)} (${pct(f / mt)}) · faltam ${mil(Math.max(0, mt - f))} · projeção ${mil(f / M.dia * M.dm)}` : "sem meta no mês"} · ${M.ped(c)} vendas · ticket ${brl(M.ped(c) ? f / M.ped(c) : null)}</div>
       ${barra(f, mt, M.frac, COR_ALAV[c])}${ritmo(f, mt, M.frac)}</div><div></div></div>` : ""}
     <div style="margin-top:18px;display:grid;grid-template-columns:minmax(0,1fr);gap:14px">${A.card.replace('class="td-c"', 'class="td-c so"')}</div></section>`;
-  if (slug === "site") html += secFunil(D) + secSite(D);
-  if (slug === "showroom") html += secFisico(D);
-  if (slug === "eventos") html += `<section>${A.ev}</section>` + secFisico(D);
+  if (slug === "site") html += secQuemChamar(D, c) + secFunil(D) + secSite(D);
+  if (slug === "showroom") html += secQuemChamar(D, c) + secFisico(D);
+  if (slug === "eventos") html += secEventos(D) + secFisico(D);
   html += `<section><div class="kicker">Mais fundo · ${esc(c)}</div><div class="fundo-g">
     <a class="fundo" href="#/vendas/${slug}"><b>Vendas de ${esc(c)}</b><span class="muted small">Meta dia a dia, produtos e linhas deste canal${slug === "site" ? ", ranking de anúncios" : ""}.</span></a>
     <a class="fundo" href="#/clientes"><b>Clientes</b><span class="muted small">No CRM, filtre pelo canal ${esc(c)} para ver base, recompra e listas.</span></a>
@@ -831,12 +964,14 @@ function rota() {
   else if (a === "board") html = migalha(["Board completo"]) + secBoard(D) + secAlavancas(D);
   else if (a === "plano") html = migalha(["Plano de 90 dias"]) + secPlano(D) + secSemanas(D) + secSaude(D);
   else if (a === "estoque") html = migalha(["Estoque e remarcação"]) + secEstoque(D);
+  else if (a === "marketing") html = migalha(["Marketing dos próximos 3 meses"]) + secMarketing(D);
   else if (a === "clientes") html = vFrame("crm/?embed=1", "Clientes (CRM)");
   else if (a === "vendas") html = vFrame("vendas/?embed=1" + (NOME[b] ? "&canal=" + encodeURIComponent(NOME[b]) : ""), NOME[b] ? "Vendas de " + NOME[b] : "Vendas e metas");
   else html = vGeral(D);
   $("conteudo").innerHTML = html;
   document.querySelectorAll("nav a[href^='#/']").forEach(x => x.classList.toggle("on", x.getAttribute("href") === "#/" + (a || "")));
   if (a === "site") ligarFunil();
+  ligarListas();
   window.scrollTo(0, 0);
 }
 
