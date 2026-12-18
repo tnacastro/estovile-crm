@@ -22,10 +22,11 @@ a { color: inherit; }
 .wrap { max-width: 1220px; margin: 0 auto; padding: 0 22px; }
 header.top { position: sticky; top: 0; z-index: 5; background: color-mix(in srgb, var(--page) 92%, transparent);
   backdrop-filter: blur(6px); border-bottom: 1px solid var(--line); }
-.bar { display: flex; align-items: center; gap: 18px; padding: 12px 0; flex-wrap: wrap; }
+.bar { display: flex; align-items: center; gap: 8px 18px; padding: 10px 22px; flex-wrap: wrap; }
+.marca small { display: inline !important; margin-left: 10px; }
 .marca { font-family: var(--serif); font-size: 19px; letter-spacing: .02em; }
 .marca small { display: block; font-family: system-ui, sans-serif; font-size: 12px; color: var(--ink2); letter-spacing: 0; }
-nav { margin-left: auto; display: flex; gap: 4px; flex-wrap: wrap; font-size: 13px; }
+nav { width: 100%; margin: 0 -10px; display: flex; gap: 4px; flex-wrap: wrap; font-size: 13px; }
 nav a { text-decoration: none; padding: 5px 10px; border-radius: 99px; color: var(--ink2); }
 nav a.on, nav a:hover { background: var(--soft); color: var(--ink); }
 nav a.ext { border: 1px solid var(--line); }
@@ -260,6 +261,19 @@ a.abrir { display: inline-block; margin: 2px 0 6px; font-size: 13px; color: var(
 .ag-bts { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .ag-bts button { font-size: 12.5px; padding: 5px 10px; }
 .ag-bts a { color: var(--accent); word-break: break-all; }
+/* plano único, clientes e benchmark */
+.ir-plano { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin: 28px 0 0; padding: 16px 20px; border: 1px solid var(--accent); border-radius: 14px; background: var(--surface); text-decoration: none; }
+.ir-plano b { font-family: var(--serif); font-weight: 500; font-size: 18px; } .ir-plano .ir { color: var(--accent); font-weight: 600; white-space: nowrap; }
+.pl-h { display: flex; justify-content: space-between; align-items: baseline; margin: 28px 0 8px; } .pl-h span { font-family: var(--serif); font-weight: 500; font-size: 22px; }
+.decidido { color: var(--warn); font-size: 13px; margin-top: 4px; }
+.ag-al, .ag-dia, .ag-bts button, .acoes-l button { color: var(--ink); font-family: inherit; } .ag-al.on { color: var(--surface); }
+.bm-img { aspect-ratio: 4/5; background: var(--soft) center/cover no-repeat; border-radius: 10px; }
+.bm-img.sem::after { content: "sem imagem"; display: grid; place-items: center; height: 100%; font-size: 12px; color: var(--ink2); }
+.bm-grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px; }
+.bm-ref { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 12px; scroll-margin-top: 90px; } .bm-ref p { margin: 6px 0; } .bm-tx { padding: 10px 4px 0; }
+.bm-cri h3 { font-family: var(--serif); font-weight: 500; font-size: 21px; margin: 6px 0 2px; } .bm-cri p { margin: 6px 0; } .bm-cri ol { padding-left: 18px; margin: 6px 0; }
+.bm-cri .pn { font-family: var(--serif); font-size: 24px; color: var(--accent); line-height: 1; }
+.bm-min { display: flex; gap: 10px; margin-top: 10px; } .bm-min a { width: 78px; font-size: 11.5px; text-decoration: none; line-height: 1.3; } .bm-min .bm-img { margin-bottom: 4px; }
 /* senha */
 #lock { min-height: 100vh; display: grid; place-items: center; padding: 20px; }
 #lock form { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 30px; width: 100%; max-width: 360px; }
@@ -271,7 +285,7 @@ a.abrir { display: inline-block; margin: 2px 0 6px; font-size: 13px; color: var(
   .g2, .g3, .arvore { grid-template-columns: 1fr; }
   .etapa { grid-template-columns: 90px 1fr; } .etapa .taxa { grid-column: 2; }
   .sem { grid-template-columns: 1fr; gap: 4px; } h2 { font-size: 26px; } .tese { font-size: 22px; }
-  nav { display: none; }
+  nav { flex-wrap: nowrap; overflow-x: auto; } nav a { white-space: nowrap; }
 }
 @media print { header.top { position: static; } #lock { display: none; } #app { display: block !important; } }
 </style>
@@ -293,7 +307,7 @@ a.abrir { display: inline-block; margin: 2px 0 6px; font-size: 13px; color: var(
   <header class="top"><div class="wrap bar">
     <div class="marca">Estovile<small id="gerado"></small></div>
     <nav>
-      <a href="#/">Visão geral</a><a href="#/site">Site</a><a href="#/showroom">Showroom</a><a href="#/eventos">Eventos</a><a href="#/marketing">Marketing</a><a href="#/estoque">Estoque</a><a href="#/clientes">Clientes</a><a href="#/vendas">Vendas</a><a href="#" id="sair">Sair</a>
+      <a href="#/">Visão Geral</a><a href="#/showroom">Showroom</a><a href="#/eventos">Eventos</a><a href="#/site">Site</a><a href="#/estoque">Estoque</a><a href="#/marketing">Marketing</a><a href="#/benchmark">Benchmark dos Anúncios</a><a href="#/clientes">Clientes</a><a href="#/plano">Plano de Ação</a><a href="#" id="sair">Sair</a>
     </nav>
   </div></header>
   <main class="wrap" id="conteudo"></main>
@@ -336,20 +350,33 @@ const seta = v => v == null ? '<span class="var muted">—</span>' :
 const pill = (txt, cls) => `<span class="pill ${esc(cls)}">${esc(txt)}</span>`;
 const acaoCls = a => "a-" + String(a || "").split(" ")[0].normalize("NFD").replace(/[^\w]/g, "").toLowerCase();
 
-function acoes(lista) {
+// troca o id interno das listas (hora_de_voltar, alavanca_segunda_compra.csv…) pelo nome que aparece no painel
+function nomear(s) {
+  let t = String(s ?? "").replace(/03_Reports[\\/]estrategia[\\/]listas[\\/]/g, "").replace(/fisico\.malas_em_aberto/g, "malas em aberto")
+    .replace(/\b(alavanca_)?evento_barra(\.csv)?\b/g, "“Perto da Barra”").replace(/\b(alavanca_)?site_para_showroom(\.csv)?\b/g, "“Compram no site e moram perto do showroom”");
+  for (const v of Object.values((DD && DD.base.top_down || {}).canais || {})) for (const p of v.publicos || [])
+    t = t.replace(new RegExp(p.id.includes("_") ? `\\b(alavanca_)?${p.id}(\\.csv)?\\b|alavanca_${p.id}(\\.csv)?` : `alavanca_${p.id}\\.csv`, "g"), `“${p.nome}”`);
+  return t;
+}
+// nos textos dos agentes; os nomes de arquivo (<code>) ficam como estão
+function nomearTela() {
+  const w = document.createTreeWalker($("conteudo"), NodeFilter.SHOW_TEXT);
+  while (w.nextNode()) { const n = w.currentNode; if (/\w_\w/.test(n.data) && !n.parentElement.closest("code,script,style,textarea")) { const s = nomear(n.data); if (s !== n.data) n.data = s; } }
+}
+function acoes(lista, D) {
   if (!lista || !lista.length) return '<p class="muted">Sem ações.</p>';
   return '<div class="card">' + lista.map((a, i) => `
     <div class="acao">
       <div class="n">${i + 1}</div>
-      <div><h3>${esc(a.titulo)}</h3>
+      <div><h3>${esc(nomear(a.titulo))}</h3>
         <div class="tags">${a.prazo ? `<span class="tag">${esc(a.prazo)}</span>` : ""}${a.esforco ? `<span class="tag">esforço ${esc(a.esforco)}</span>` : ""}
-        ${a.publico_ou_itens ? `<span class="tag">${esc(String(a.publico_ou_itens).slice(0, 90))}${String(a.publico_ou_itens).length > 90 ? "…" : ""}</span>` : ""}</div></div>
+        ${a.publico_ou_itens ? `<span class="tag">${esc(nomear(a.publico_ou_itens).slice(0, 90))}${nomear(a.publico_ou_itens).length > 90 ? "…" : ""}</span>` : ""}</div>${D && notaDecisao(D, a) ? `<div class="decidido">${esc(notaDecisao(D, a))}</div>` : ""}</div>
       <div class="imp">${a.impacto_rs ? "+" + mil(a.impacto_rs) : ""}<small>${a.impacto_rs ? "potencial" : ""}</small></div>
       <details><summary>por quê e como</summary>
-        ${a.porque ? `<p><b>Por quê.</b> ${esc(a.porque)}</p>` : ""}
-        ${a.como ? `<p><b>Como.</b> ${esc(a.como)}</p>` : ""}
-        ${a.publico_ou_itens ? `<p><b>Para quem / o quê.</b> ${esc(a.publico_ou_itens)}</p>` : ""}
-        ${a.impacto_conta ? `<p class="muted small">Conta: ${esc(a.impacto_conta)}</p>` : ""}
+        ${a.porque ? `<p><b>Por quê.</b> ${esc(nomear(a.porque))}</p>` : ""}
+        ${a.como ? `<p><b>Como.</b> ${esc(nomear(a.como))}</p>` : ""}
+        ${a.publico_ou_itens ? `<p><b>Para quem / o quê.</b> ${esc(nomear(a.publico_ou_itens))}</p>` : ""}
+        ${a.impacto_conta ? `<p class="muted small">Conta: ${esc(nomear(a.impacto_conta))}</p>` : ""}
       </details>
     </div>`).join("") + "</div>";
 }
@@ -371,15 +398,15 @@ function cabeca(k, titulo, a) {
 
 // ---------- seções
 function secPlano(D) {
-  const p = D.analises.plano || {}, x = p.extra || {};
-  return `<section id="s-plano">
-    <div class="kicker">A estratégia em uma página · ${esc(D.gerado_em)}</div>
-    <p class="tese">${esc(x.tese || p.veredito || "Rode os agentes para gerar o plano.")}</p>
-    ${x.impacto_total_rs ? `<div class="card" style="margin-bottom:16px"><div class="muted small">Potencial somado das apostas (90 dias, conservador)</div>
-      <div class="big">+${mil(x.impacto_total_rs)}</div><div class="muted small">${esc(x.impacto_conta || "")}</div></div>` : ""}
+  const p = D.analises.plano || {}, x = p.extra || {}, tese = [].concat(x.tese || p.veredito || "Rode os agentes para gerar o plano.");
+  return `<section id="s-plano" style="padding-top:14px">
+    <div class="kicker">Plano de Ação · próximos 90 dias · ${esc(D.gerado_em)}</div>
+    <p class="tese" style="margin-bottom:14px">${esc(nomear(tese[0]))}</p>
+    ${tese.length > 1 ? `<ul style="max-width:920px;margin:0 0 22px;padding-left:20px">${tese.slice(1).map(s => `<li style="margin-bottom:6px">${esc(nomear(s))}</li>`).join("")}</ul>` : ""}
+    ${x.impacto_total_rs ? `<div class="card" style="margin-bottom:16px"><div class="muted small">Potencial somado das apostas (90 dias, conservador, sem contar a mesma cliente duas vezes)</div>
+      <div class="big">+${mil(x.impacto_total_rs)}</div><details><summary class="muted small" style="cursor:pointer">ver a conta</summary><div class="muted small">${esc(nomear(x.impacto_conta))}</div></details></div>` : ""}
     <h3 style="margin:18px 0 8px">As apostas, em ordem</h3>
-    ${acoes(p.acoes)}
-    ${diagnostico(p.diagnostico)}
+    ${acoes(p.acoes, D)}
   </section>`;
 }
 
@@ -410,7 +437,7 @@ function secSaude(D) {
   const alav = (x.alavancas || []).map(l => `<tr><td>${esc(l.alavanca)}</td><td>${pill(l.situacao, l.situacao)}</td>
       <td class="r">${l.potencial_90d_rs ? "+" + mil(l.potencial_90d_rs) : "—"}</td><td class="muted small">${esc(l.conta || "")}</td></tr>`).join("");
   return `<section id="s-saude">
-    ${cabeca("1 · A empresa hoje", "Como a Estovile está", a)}
+    ${cabeca("A empresa hoje", "Como a Estovile está", a)}
     <div class="grid g2">
       <div class="card"><div class="muted small">Dezembro até dia ${m.dia} de ${m.dias_no_mes}</div>
         <div class="big">${mil(m.feito)} <span class="muted" style="font-size:18px">de ${mil(m.meta)}</span></div>
@@ -428,7 +455,7 @@ function secSaude(D) {
     <div class="arvore">${arv}</div>
     ${alav ? `<h3 style="margin:28px 0 8px">As alavancas</h3><div class="card scroll"><table><tr><th>Alavanca</th><th>Situação</th><th class="r">Potencial 90 dias</th><th>Conta</th></tr>${alav}</table></div>` : ""}
     <h3 style="margin:28px 0 8px">Diagnóstico</h3>${diagnostico(a.diagnostico)}
-    <h3 style="margin:28px 0 8px">O que fazer</h3>${acoes(a.acoes)}${naoSabemos(a)}
+    ${linkPlano(D, "empresa")}${naoSabemos(a)}
   </section>`;
 }
 
@@ -447,17 +474,17 @@ function secSite(D) {
     <td class="r">${brl(d.gasto)}</td><td class="r">${d.roas == null ? "—" : nf1.format(d.roas)}</td><td class="r">${pct(d.ctr)}</td><td class="r">${pct(d.clique_carrinho)}</td>
     <td>${esc(d.diagnostico)}</td><td>${pill(d.acao, acaoCls(d.acao))}</td></tr>`).join("");
   return `<section id="s-site">
-    ${cabeca("2 · Site e anúncios", "Onde o site trava", a)}
+    ${cabeca("Site e anúncios", "Onde o site trava", a)}
     ${f.length ? `<div class="card"><div class="muted small">Funil dos últimos 90 dias (Meta + Shopify)</div><div class="funil">${funil}</div>
       ${x.gargalo ? `<div class="fator"><b>Gargalo:</b> ${esc(x.gargalo.explicacao || x.gargalo.etapa)}</div>` : ""}</div>` : ""}
     <h3 style="margin:28px 0 8px">Diagnóstico</h3>${diagnostico(a.diagnostico)}
     ${ads ? `<h3 style="margin:28px 0 8px">Anúncios: o que fazer com cada um (últimos 30 dias)</h3>
       <div class="card scroll"><table><tr><th>Anúncio</th><th class="r">Gasto</th><th class="r">ROAS</th><th class="r">CTR</th><th class="r">Clique→carrinho</th><th>Leitura</th><th>Ação</th></tr>${ads}</table></div>` : ""}
-    <h3 style="margin:28px 0 8px">O que fazer</h3>${acoes(a.acoes)}${naoSabemos(a)}
+    ${linkPlano(D, "site")}${naoSabemos(a)}
   </section>`;
 }
 
-function secFisico(D) {
+function secFisico(D, slug) {
   const a = D.analises.venda_fisica || {}, x = a.extra || {}, S = D.base.showroom, F = D.base.fisico;
   const pubs = (x.publicos || []).map(p => `<div class="card"><div class="kicker" style="color:var(--info)">${esc(p.mecanica)}</div>
       <h3 style="font-family:var(--serif);font-weight:500;font-size:20px">${esc(p.nome)}</h3>
@@ -473,7 +500,7 @@ function secFisico(D) {
       ${(x.showroom_faixas || {})[k] ? `<p class="small" style="margin-top:10px">${esc(x.showroom_faixas[k])}</p>` : ""}</div>`; }).join("");
   const r = x.ritmo_semanal;
   return `<section id="s-fisico">
-    ${cabeca("3 · Venda física e showroom", "Quem chamar, e com qual oferta", a)}
+    ${cabeca("Venda física e showroom", "Quem chamar, e com qual oferta", a)}
     <h3 style="margin:8px 0 8px">Diagnóstico</h3>${diagnostico(a.diagnostico)}
     ${pubs ? `<h3 style="margin:28px 0 8px">Públicos e mecânicas</h3><div class="grid g2">${pubs}</div>` : ""}
     <h3 style="margin:28px 0 4px">Clientes do Rio que só compram no site</h3>
@@ -483,7 +510,7 @@ function secFisico(D) {
     ${r ? `<div class="card" style="margin-top:16px"><div class="muted small">Ritmo para bater a meta</div>
       <div class="num-row"><div><b>${mil(r.meta_restante_rs)}</b>falta</div><div><b>${esc(r.semanas)}</b>semanas</div><div><b>${esc(r.vendas_por_semana)}</b>vendas por semana</div><div><b>${esc(r.atendimentos_por_semana)}</b>atendimentos por semana</div></div>
       <p class="muted small">${esc(r.premissa || "")}</p></div>` : ""}
-    <h3 style="margin:28px 0 8px">O que fazer</h3>${acoes(a.acoes)}${naoSabemos(a)}
+    ${linkPlano(D, slug)}${naoSabemos(a)}
   </section>`;
 }
 
@@ -500,7 +527,7 @@ function secEstoque(D) {
     <td class="small">${esc(i.canal)}<div class="muted">${esc(i.motivo)}</div></td></tr>`).join("");
   const lista = (l, campo) => (l || []).map(i => `<li><b>${esc(i[campo] || i.modelo)}</b>${i.cor ? " · " + esc(i.cor) : ""} <span class="muted">${esc(i.motivo)}</span></li>`).join("");
   return `<section id="s-estoque">
-    ${cabeca("4 · Estoque", "O dinheiro parado na prateleira", a)}
+    ${cabeca("Estoque", "O dinheiro parado na prateleira", a)}
     <div class="card"><div class="muted small">Estoque a preço de custo: ${mil(R.valor_custo)}, ou ${mil(R.valor_venda)} a preço de venda, em ${nf0.format(R.unidades)} peças</div>
       <div style="height:22px;border-radius:6px;overflow:hidden;display:flex;margin:12px 0 8px">${barra}</div>
       <div class="legenda">${leg}</div>
@@ -513,17 +540,17 @@ function secEstoque(D) {
       ${x.nao_repor && x.nao_repor.length ? `<div class="card"><h3>Não repor</h3><ul class="small">${lista(x.nao_repor, "linha_ou_modelo")}</ul></div>` : ""}
     </div>
     ${x.politica ? `<div class="fator" style="margin-top:16px"><b>Regra da casa:</b> ${esc(x.politica)}</div>` : ""}
-    <h3 style="margin:28px 0 8px">O que fazer</h3>${acoes(a.acoes)}${naoSabemos(a)}
+    ${linkPlano(D, "estoque")}${naoSabemos(a)}
   </section>`;
 }
 
 function secSemanas(D) {
   const p = D.analises.plano || {}, x = p.extra || {};
   const cal = (x.calendario || []).map(s => `<div class="sem"><div><b>${esc(s.semana)}</b><div class="muted small">${esc(s.foco)}</div></div>
-    <ul>${(s.acoes || []).map(t => `<li>${esc(t)}</li>`).join("")}</ul></div>`).join("");
+    <ul>${(s.acoes || []).map(t => `<li>${esc(nomear(t))}</li>`).join("")}</ul></div>`).join("");
   const ind = (x.indicadores || []).map(i => `<tr><td>${esc(i.nome)}</td><td class="r">${esc(i.hoje)}</td><td class="r"><b>${esc(i.meta)}</b></td><td class="muted small">${esc(i.onde_ver)}</td></tr>`).join("");
   return `<section id="s-semanas">
-    <div class="kicker">5 · Execução</div><h2>Semana a semana</h2>
+    <div class="kicker">Execução</div><h2>Semana a semana</h2>
     ${cal ? `<div class="card cal">${cal}</div>` : '<p class="muted">Sem calendário ainda.</p>'}
     ${ind ? `<h3 style="margin:28px 0 8px">Para olhar toda segunda</h3><div class="card scroll"><table><tr><th>Indicador</th><th class="r">Hoje</th><th class="r">Meta</th><th>Onde ver</th></tr>${ind}</table></div>` : ""}
     ${naoSabemos(p)}
@@ -829,16 +856,7 @@ function secAlavancas(D) {
 let LISTAS = null, LISTAS_P = null;
 async function carregarListas() {
   if (LISTAS) return LISTAS;
-  if (!LISTAS_P) LISTAS_P = (async () => {
-    const pw = sessionStorage.getItem(LS) || localStorage.getItem(LS);
-    const r = await fetch("listas.enc.json", { cache: "no-store" });
-    if (!r.ok) throw new Error("listas não publicadas");
-    const e = await r.json();
-    const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveKey"]);
-    const key = await crypto.subtle.deriveKey({ name: "PBKDF2", salt: b64(e.sal), iterations: e.iter, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
-    LISTAS = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(e.iv) }, key, b64(e.dados))));
-    return LISTAS;
-  })();
+  if (!LISTAS_P) LISTAS_P = decifrar("listas.enc.json").then(x => (LISTAS = x));
   return LISTAS_P;
 }
 const waLink = tel => { let d = String(tel || "").replace(/\D/g, ""); if (!d) return ""; if (!d.startsWith("55")) d = "55" + d; return `https://wa.me/${d}`; };
@@ -1006,18 +1024,224 @@ function secMarketing(D) {
       <td class="r"><b>${brl(x.preco_sugerido)}</b>${x.desconto_pct ? ` <span class="muted">(-${x.desconto_pct}%)</span>` : ""}</td>
       <td class="small">${esc(x.estrategia || "")}<div class="muted">${esc(x.por_que || "")}</div></td><td class="small">${esc(x.quando || "")}<div class="muted">${esc(x.canal || "")}</div></td></tr>`).join("")}</table>`;
   const nao = (M.nao_descontar || []).map(x => `<li><b>${esc(x.modelo)}</b>: ${esc(x.por_que)}</li>`).join("");
-  const ritmo = (M.ritmo || []).map(x => `<tr><td>${dBR(x.ate)}</td><td>${esc(x.o_que)}</td><td class="muted">${esc(x.dono || "")}</td></tr>`).join("");
   return `<section><div class="kicker">Marketing · ${esc(M.periodo || "próximos 3 meses")}</div><h2>${esc(M.titulo || "Marketing dos próximos 3 meses")}</h2>
       <p class="manchete" style="font-size:20px">${esc(M.veredito || "")}</p></section>
     <section><div class="kicker">Calendário</div><h2>Datas festivas, eventos e lançamentos: o que fazer em cada um</h2>${datas}</section>
     <section><div class="kicker">Giro de estoque</div><h2>Produtos que precisam girar: estratégia e preço</h2><div class="card scroll">${prods}</div>
       ${nao ? `<div class="card" style="margin-top:14px"><h3>Sem desconto (vendem bem)</h3><ul>${nao}</ul></div>` : ""}</section>
-    ${ritmo ? `<section><div class="kicker">Ritmo</div><h2>O que precisa estar pronto e até quando</h2><div class="card scroll"><table><tr><th>Até</th><th>O quê</th><th>Dono</th></tr>${ritmo}</table></div></section>` : ""}
+    ${linkPlano(D, "marketing")}
     ${(M.ajustes_ao_plano_da_nina || []).length ? `<section><div class="card"><h3>Ajustes sugeridos ao plano da Nina</h3><ul>${M.ajustes_ao_plano_da_nina.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div></section>` : ""}
     ${naoSabemos(M)}`;
 }
 
-// ================= painel único com drill-down (#/, #/site, #/showroom, #/eventos, #/tiktok, #/estoque, #/plano, #/board, #/clientes, #/vendas)
+// ================= arquivos cifrados extras (listas, imagens do benchmark)
+async function decifrar(arquivo) {
+  const pw = sessionStorage.getItem(LS) || localStorage.getItem(LS);
+  const r = await fetch(arquivo, { cache: "no-store" });
+  if (!r.ok) throw new Error("arquivo não publicado");
+  const e = await r.json();
+  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveKey"]);
+  const key = await crypto.subtle.deriveKey({ name: "PBKDF2", salt: b64(e.sal), iterations: e.iter, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+  return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(e.iv) }, key, b64(e.dados))));
+}
+
+// ================= plano de ação único: as ações de todas as abas, na ordem do menu
+const ABAS_PLANO = [["showroom", "Showroom"], ["eventos", "Eventos"], ["site", "Site"], ["estoque", "Estoque"], ["marketing", "Marketing"],
+  ["benchmark", "Benchmark dos Anúncios"], ["clientes", "Clientes"], ["empresa", "Empresa"]];
+let PL = { aba: "", prazo: "" };
+function acoesPorAba(D) {
+  const A = D.analises, ac = k => (A[k] || {}).acoes || [];
+  const ehShow = a => /showroom|mala|hora de voltar|campe/i.test(a.titulo) || !/evento|pré-venda|back to work|bazar/i.test(a.titulo);
+  const M = (A.marketing || {}).ritmo || [];
+  return {
+    showroom: ac("venda_fisica").filter(ehShow), eventos: ac("venda_fisica").filter(a => !ehShow(a)), site: ac("funil_site"), estoque: ac("estoque"),
+    marketing: M.map(x => ({ titulo: x.o_que, ate: x.ate, dono: x.dono })), benchmark: ac("benchmark"),
+    clientes: (D.clientes || {}).acoes || [], empresa: ac("saude"),
+  };
+}
+function linkPlano(D, aba) {
+  const n = acoesPorAba(D)[aba].length, nome = ABAS_PLANO.find(x => x[0] === aba)[1];
+  return n ? `<a class="ir-plano" href="#/plano/${aba}"><span><b>O que fazer em ${esc(nome)}</b><br><span class="muted small">As ações ficam juntas no Plano de Ação, com as das outras abas.</span></span><span class="ir">Ver as ${n} ações ›</span></a>` : "";
+}
+function notaDecisao(D, a) {   // decisões já tomadas pelo Lucas sobre uma ação (decisoes_plano.json)
+  const hoje = (D.vendas && D.vendas.hoje) || "";
+  const d = (D.decisoes || []).find(x => String(a.titulo).toLowerCase().includes(x.contem.toLowerCase()) && (!x.a_partir_de || hoje >= x.a_partir_de));
+  return d ? d.nota : "";
+}
+function secTodasAcoes(D) {
+  const T = acoesPorAba(D);
+  const prazos = ["esta semana", "este mês", "próximo mês"];
+  const vale = a => !PL.prazo || a.prazo === PL.prazo;
+  const abas = ABAS_PLANO.filter(([k]) => T[k].length);
+  const chip = (tipo, v, t) => `<button type="button" class="ag-al${PL[tipo] === v ? " on" : ""}" data-pl="${tipo}" data-v="${esc(v)}">${esc(t)}</button>`;
+  const blocos = abas.filter(([k]) => !PL.aba || PL.aba === k).map(([k, nome]) => {
+    if (k === "marketing") {
+      if (PL.prazo) return "";
+      return `<h3 class="pl-h"><span>${esc(nome)}</span><a class="abrir" href="#/marketing">Abrir a aba ›</a></h3><div class="card scroll"><table><tr><th>Até</th><th>O que precisa estar pronto</th><th>Quem</th></tr>
+        ${T[k].map(x => `<tr><td style="white-space:nowrap">${dBR(x.ate)}</td><td>${esc(nomear(x.titulo))}</td><td class="muted">${esc(x.dono || "")}</td></tr>`).join("")}</table></div>
+        <p class="muted small">O que postar e mandar em cada dia está na agenda da aba Marketing.</p>`;
+    }
+    const xs = T[k].filter(vale);
+    const rota = k === "empresa" ? "saude" : k;
+    return xs.length ? `<h3 class="pl-h"><span>${esc(nome)}</span><a class="abrir" href="#/${rota}">Abrir a aba ›</a></h3>${acoes(xs, D)}` : "";
+  }).join("");
+  return `<section id="todas-acoes"><div class="kicker">Todas as abas</div><h2>O que fazer em cada aba</h2>
+    <p class="muted" style="max-width:860px">Na ordem do menu. O potencial de cada ação não se soma com o das outras: a mesma lista de clientes ou a mesma peça pode aparecer em mais de uma. O total sem repetição é o do começo da página.</p>
+    <div class="ag-als" style="margin-bottom:8px">${chip("aba", "", "Todas as abas")}${abas.map(([k, n]) => chip("aba", k, `${n} (${T[k].length})`)).join("")}</div>
+    <div class="ag-als">${chip("prazo", "", "Qualquer prazo")}${prazos.map(p => chip("prazo", p, p[0].toUpperCase() + p.slice(1))).join("")}</div>
+    ${blocos || '<p class="muted">Nenhuma ação com esse filtro.</p>'}</section>`;
+}
+function ligarPlano(D) {
+  document.querySelectorAll("#todas-acoes [data-pl]").forEach(b => b.addEventListener("click", () => {
+    PL[b.dataset.pl] = b.dataset.v; $("todas-acoes").outerHTML = secTodasAcoes(D); ligarPlano(D);
+  }));
+}
+
+// ================= clientes (dados do CRM, no mesmo formato das outras abas)
+let CP = "12m";
+function secClientes(D) {
+  const C = D.clientes;
+  if (!C) return `<section style="padding-top:14px"><h2>Clientes</h2><p class="muted">Sem os dados do CRM. Rode <code>python crm_dashboard.py --cache --json-aberto</code>.</p></section>`;
+  const P = C.periodos[CP] || C.periodos["12m"], T = C.periodos.tudo, k = P.kpis, f = T.funil;
+  const j90 = C.janelas.find(j => j.dias === 90), j365 = C.janelas.find(j => j.dias === 365);
+  const umaSo = (C.frequencia.find(x => x[0] === "1") || [0, 0])[1];
+  const R = s => C.rfm.find(x => x.segmento === s) || { clientes: 0, receita_vida: 0 };
+  const ltvTot = C.rfm.reduce((s, x) => s + x.receita_vida, 0) || 1;
+  const vipN = R("Campeãs").clientes + R("Fiéis").clientes, vipR = (R("Campeãs").receita_vida + R("Fiéis").receita_vida) / ltvTot;
+  const parN = R("Esfriando").clientes + R("Em risco").clientes + R("Perdidas").clientes;
+  const tile = (l, v, c) => `<div class="tile"><div class="l">${l}</div><div class="v">${v}</div><div class="c muted">${c || ""}</div></div>`;
+  const card = (t, x, ns) => ({ titulo: t, texto: x, numeros: ns.map(([rotulo, valor]) => ({ rotulo, valor })) });
+  const rj = T.estados.find(e => e.uf === "RJ"), sp = T.estados.find(e => e.uf === "SP");
+  const diag = [
+    card("A maioria compra uma vez só", `De ${nf0.format(C.clientes_total)} clientes, ${nf0.format(umaSo)} compraram uma única vez. Até 90 dias depois da 1ª compra, ${pct(j90.pct)} voltam; em um ano, ${pct(j365.pct)}. Quando a volta acontece, é rápida: metade delas em até ${nf0.format(T.kpis.dias_ate_2a_compra_mediana)} dias.`,
+      [["compraram 1 vez só", pct(umaSo / C.clientes_total)], ["voltam em 90 dias", pct(j90.pct)], ["dias até a 2ª compra", nf0.format(T.kpis.dias_ate_2a_compra_mediana)]]),
+    card("Poucas clientes sustentam a receita", `As ${nf0.format(vipN)} campeãs e fiéis são ${pct(vipN / C.clientes_total)} da base e ${pct(vipR)} de tudo o que já foi vendido. Uma campeã já gastou, em média, o mesmo que ${nf0.format((R("Campeãs").receita_vida / (R("Campeãs").clientes || 1)) / ((R("Novas").receita_vida / (R("Novas").clientes || 1)) || 1))} clientes novas.`,
+      [["campeãs e fiéis", nf0.format(vipN)], ["da receita histórica", pct(vipR)], ["gasto médio por campeã", brl(R("Campeãs").receita_vida / (R("Campeãs").clientes || 1))]]),
+    card("Quem volta gasta mais", `O pedido de quem volta é de ${brl(T.kpis.aov_recompra)}, contra ${brl(T.kpis.aov_primeira)} na 1ª compra. ${nf0.format(C.clientes_multicanal)} clientes já compraram em mais de um canal.`,
+      [["ticket da 1ª compra", brl(T.kpis.aov_primeira)], ["ticket de quem volta", brl(T.kpis.aov_recompra)], ["da receita vem de quem volta", pct(T.kpis.pct_receita_recompra)]]),
+    rj && sp ? card("O Rio concentra o valor", `O RJ tem ${nf0.format(rj.clientes)} clientes e ${pct(rj.pct_receita)} da receita: cada uma gastou ${brl(rj.receita_por_cliente)} em média e ${pct(rj.pct_recorrentes)} voltaram. Em SP são ${nf0.format(sp.clientes)} clientes, ${brl(sp.receita_por_cliente)} cada, e ${pct(sp.pct_recorrentes)} voltaram.`,
+      [["gasto por cliente no RJ", brl(rj.receita_por_cliente)], ["gasto por cliente em SP", brl(sp.receita_por_cliente)], ["voltaram no RJ", pct(rj.pct_recorrentes)]]) : null,
+  ].filter(Boolean);
+  const onde = { "Campeãs": ["showroom", "Campeãs e fiéis (Showroom)"], "Fiéis": ["showroom", "Campeãs e fiéis / Na hora de voltar (Showroom)"], "Novas": ["site", "2ª compra do site"], "Promissoras": ["site", "2ª compra do site"],
+    "Em risco": ["showroom", "Na hora de voltar (Showroom) ou esfriando (Site)"], "Esfriando": ["eventos", "Convite para eventos (RJ), Showroom ou Site"], "Perdidas": ["plano/clientes", "Campanha única, no Plano de Ação"] };
+  const fazer = { "Campeãs": "Mostrar os lançamentos antes, mimo na entrega e pedir indicação. Sem desconto.", "Fiéis": "Benefício para a próxima compra e peças que combinam com o que já tem.",
+    "Novas": "Boas-vindas, look que combina e lembrete do cashback antes de vencer.", "Promissoras": "Novidades da categoria que ela comprou, com o cashback.",
+    "Em risco": "Mensagem pessoal da vendedora com peças separadas para ela.", "Esfriando": "Convite com prazo: evento, showroom ou novidade no site.", "Perdidas": "Uma última mensagem; depois, só newsletter." };
+  const segs = C.rfm.map(s => `<tr><td><b>${esc(s.segmento)}</b><div class="muted small">${esc(s.regra)}</div></td><td class="r">${nf0.format(s.clientes)}</td><td class="r">${pct(s.clientes / C.clientes_total)}</td>
+    <td class="r">${mil(s.receita_vida)}</td><td class="r">${brl(s.receita_vida / (s.clientes || 1))}</td><td class="small">${esc(fazer[s.segmento] || s.acao)}</td><td class="small">${onde[s.segmento] ? `<a class="abrir" style="margin:0" href="#/${onde[s.segmento][0]}">${esc(onde[s.segmento][1])} ›</a>` : ""}</td></tr>`).join("");
+  const et = [["Deixaram contato", f.leads], ["Compraram", f.clientes], ["Voltaram", f.recorrentes], ["3 compras ou mais", f.fieis]];
+  const fun = et.map(([n, v], i) => `<div class="etapa"><div>${n}</div><div class="barra"><span style="width:${Math.max(2, v / et[0][1] * 100)}%"></span><em>${nf0.format(v)}</em></div><div class="taxa">${i ? `<b>${pct(v / et[i - 1][1])}</b> da etapa anterior` : ""}</div></div>`).join("");
+  const ms = C.mensal.slice(-13), top = Math.max(...ms.map(m => m.clientes_ativos), 1);
+  const cols = ms.map(m => `<div class="c" title="${mesN(m.mes)}: ${m.clientes_novos} novas, ${m.clientes_recompra} que voltaram"><div class="lb" style="margin:0 0 3px">${m.clientes_ativos}</div>
+    <i class="c-vd" style="height:${(m.clientes_recompra / top * 115).toFixed(1)}px"></i><i class="c-site" style="height:${((m.clientes_ativos - m.clientes_recompra) / top * 115).toFixed(1)}px"></i><div class="lb">${mesN(m.mes)}</div></div>`).join("");
+  const jan = C.janelas.map(j => `<tr><td>em até ${j.dias} dias</td><td><span class="camp-barra" style="width:${Math.round(j.pct * 220)}px"></span> <b>${pct(j.pct)}</b></td><td class="r muted">${nf0.format(j.elegiveis)}</td></tr>`).join("");
+  const est = P.estados.slice(0, 10).map(e => `<tr><td><b>${esc(e.uf === "?" ? "Sem UF" : e.uf)}</b></td><td class="r">${nf0.format(e.clientes)}</td><td class="r">${mil(e.receita)}</td><td class="r">${pct(e.pct_receita)}</td><td class="r">${brl(e.aov)}</td><td class="r">${brl(e.receita_por_cliente)}</td><td class="r">${pct(e.pct_recorrentes)}</td></tr>`).join("");
+  const cup = P.cupons.filter(c => c.novos >= 3).slice(0, 8).map(c => `<tr><td><b>${esc(c.cupom)}</b></td><td class="r">${nf0.format(c.novos)}</td><td class="r">${mil(c.receita)}</td><td class="r">${pct(c.pct_voltaram)}</td></tr>`).join("");
+  const sd = Object.fromEntries(C.saude.itens);
+  const bt = [["30d", "30 dias"], ["90d", "90 dias"], ["12m", "12 meses"], ["ano", "Este ano"], ["tudo", "Tudo"]].filter(b => C.periodos[b[0]]);
+  return `<section style="padding-top:14px" id="s-clientes">
+      <div class="kicker">Clientes · dados de ${esc(C.gerado_em)}</div><h2 style="margin-top:0">Quem compra, quem volta e quem está sumindo</h2>
+      <p class="veredito">${pct(umaSo / C.clientes_total)} das clientes compraram uma vez só, e ${nf0.format(parN)} de ${nf0.format(C.clientes_total)} já estão esfriando ou sumidas. A receita mais barata está em fazer quem já comprou voltar.</p>
+      <div class="periodos">${bt.map(b => `<button type="button" data-cp="${b[0]}" class="${b[0] === CP ? "on" : ""}">${b[1]}</button>`).join("")}</div>
+      <div class="tiles">${tile("Clientes que compraram", nf0.format(k.clientes_ativos), `${nf0.format(k.clientes_novos)} novas no período`)}
+        ${tile("Compraram de novo", nf0.format(k.clientes_recompra), `${pct(k.clientes_recompra / (k.clientes_ativos || 1))} das que compraram`)}
+        ${tile("Receita", mil(k.receita), `${pct(k.pct_receita_recompra)} veio de quem voltou`)}
+        ${tile("Pedidos por cliente", k.pedidos_por_cliente == null ? "—" : k.pedidos_por_cliente.toLocaleString("pt-BR", { minimumFractionDigits: 2 }), `${nf0.format(k.pedidos)} pedidos`)}
+        ${tile("Ticket médio", brl(k.aov), `1ª compra ${brl(k.aov_primeira)} · volta ${brl(k.aov_recompra)}`)}</div>
+      <h3 style="margin:28px 0 8px">Diagnóstico <span class="muted small">(toda a base)</span></h3>${diagnostico(diag)}</section>
+    <section><div class="kicker">Grupos</div><h2>Em que momento cada cliente está</h2>
+      <div class="card scroll"><table><tr><th>Grupo</th><th class="r">Clientes</th><th class="r">% da base</th><th class="r">Já gastaram</th><th class="r">Por cliente</th><th>O que fazer com ela</th><th>Onde está a lista</th></tr>${segs}</table></div>
+      <p class="muted small">Uma cliente está em um grupo só aqui e em uma lista só no painel. As listas com nome e WhatsApp ficam nas abas Showroom, Eventos e Site.</p></section>
+    <section><div class="kicker">Recompra</div><h2>De contato a cliente fiel</h2><div class="grid g2">
+      <div class="card"><h3>Caminho da cliente</h3><div class="funil">${fun}</div></div>
+      <div class="card scroll"><h3>Quantas voltam depois da 1ª compra</h3><table><tr><th>Voltou</th><th>% das clientes</th><th class="r">Base da conta</th></tr>${jan}</table><p class="muted small" style="margin:8px 0 0">Só conta quem já teve esse tempo para voltar.</p></div>
+      <div class="card" style="grid-column:1/-1"><h3>Clientes que compraram em cada mês</h3><div class="cols">${cols}</div><div class="legenda"><span><i class="c-site"></i>1ª compra</span><span><i class="c-vd"></i>Voltou a comprar</span></div></div></div></section>
+    <section><div class="kicker">Onde estão · ${esc(P.label)}</div><h2>Estados e cupons</h2><div class="grid g2">
+      <div class="card scroll"><h3>Por estado</h3><table><tr><th>UF</th><th class="r">Clientes</th><th class="r">Receita</th><th class="r">%</th><th class="r">Ticket</th><th class="r">Por cliente</th><th class="r">Voltaram</th></tr>${est}</table></div>
+      <div class="card scroll"><h3>Cupom da 1ª compra</h3><table><tr><th>Cupom</th><th class="r">Clientes novas</th><th class="r">Receita</th><th class="r">Voltaram</th></tr>${cup || '<tr><td colspan="4" class="muted">Nenhum cupom com 3 ou mais clientes no período.</td></tr>'}</table>
+        <p class="muted small" style="margin:8px 0 0">Só ${pct(sd["Aceita marketing (newsletter/SMS)"])} da base aceitou receber marketing e ${pct(sd["Com data de nascimento"])} tem aniversário cadastrado.</p></div></div></section>
+    ${linkPlano(D, "clientes")}
+    <p class="muted small" style="margin-top:14px"><a class="abrir" href="#/clientes/explorar">Explorar a base com filtros (estado, canal, cupom, campanha) ›</a></p>`;
+}
+function ligarClientes(D) {
+  document.querySelectorAll("[data-cp]").forEach(b => b.addEventListener("click", () => { CP = b.dataset.cp; const y = window.scrollY; $("conteudo").innerHTML = migalha(["Clientes"]) + secClientes(D); ligarClientes(D); window.scrollTo(0, y); }));
+}
+
+// ================= benchmark dos anúncios (agente estovile-benchmark + Biblioteca de Anúncios)
+let BM_IMG = null, BF = { formato: "", marca: "" };
+const FMT = { imagem: "Imagem", video: "Vídeo", carrossel: "Carrossel", texto: "Texto" };
+const imgRef = id => `<div class="bm-img" data-img="${esc(id)}"></div>`;
+function cartaoRef(r, D) {
+  const b = (D.benchmark.anuncios || {})[r.id] || {};
+  return `<div class="bm-ref" id="ref-${esc(r.id)}"><a href="${esc(b.link || "https://www.facebook.com/ads/library/?id=" + r.id)}" target="_blank" rel="noopener" title="Ver o anúncio na Biblioteca da Meta">${imgRef(r.id)}</a>
+    <div class="bm-tx"><b>${esc(r.marca)}</b> <span class="muted small">${esc(FMT[r.formato] || r.formato)} · ${nf0.format(r.dias_no_ar)} dias no ar${r.versoes > 1 ? ` · ${r.versoes} versões` : ""}</span>
+      <p class="small">${esc(r.o_que_e)}</p><p class="small"><b>Por que chama atenção:</b> ${esc(r.por_que_funciona)}</p>
+      <div class="fator small">${esc(r.como_usar)}</div>
+      <a class="abrir" href="${esc(b.link || "https://www.facebook.com/ads/library/?id=" + r.id)}" target="_blank" rel="noopener">Ver o anúncio ↗</a></div></div>`;
+}
+function refsBench(D) {
+  const R = D.analises.benchmark.referencias || [];
+  const xs = R.filter(r => (!BF.formato || r.formato === BF.formato) && (!BF.marca || r.marca === BF.marca));
+  const fs = [...new Set(R.map(r => r.formato))], ms = [...new Set(R.map(r => r.marca))].sort((a, b) => a.localeCompare(b));
+  return `<div id="bm-refs"><div class="filtros"><span class="ag-als" style="margin:0"><button type="button" class="ag-al${BF.formato ? "" : " on"}" data-bf="">Todos</button>${fs.map(f => `<button type="button" class="ag-al${BF.formato === f ? " on" : ""}" data-bf="${f}">${FMT[f] || f}</button>`).join("")}</span>
+      <label>Marca <select class="sel-camp" id="bm-marca"><option value="">Todas</option>${ms.map(m => `<option${BF.marca === m ? " selected" : ""}>${esc(m)}</option>`).join("")}</select></label></div>
+    <div class="bm-grade">${xs.map(r => cartaoRef(r, D)).join("") || '<p class="muted">Nenhuma referência com esse filtro.</p>'}</div></div>`;
+}
+function secBenchmark(D) {
+  const a = D.analises.benchmark, B = D.benchmark;
+  if (!a || !B) return `<section style="padding-top:14px"><h2>Benchmark dos Anúncios</h2><p class="muted">O agente de benchmark ainda não rodou.</p></section>`;
+  const E = B.estovile, T = B.concorrentes;
+  const tile = (l, v, c) => `<div class="tile"><div class="l">${l}</div><div class="v">${v}</div><div class="c muted">${c || ""}</div></div>`;
+  const sit = { atras: ["estamos atrás", "st-vermelho"], igual: ["parecido", "st-amarelo"], frente: ["estamos na frente", "st-verde"] };
+  const comp = (a.comparacao || []).map(c => `<tr><td><b>${esc(c.ponto)}</b><div style="margin-top:4px">${sit[c.situacao] ? pill(...sit[c.situacao]) : ""}</div></td><td>${esc(c.nos)}</td><td>${esc(c.elas)}</td><td>${esc(c.leitura)}</td></tr>`).join("");
+  const refs = Object.fromEntries((a.referencias || []).map(r => [r.id, r]));
+  const cri = (a.criativos || []).map((c, i) => `<div class="card bm-cri"><div class="ag-top"><span class="pn">${i + 1}</span><span class="pill a-testar">${esc(FMT[c.formato] || c.formato)}</span><span class="muted small">${esc(c.quando || "")}</span></div>
+      <h3>${esc(c.titulo)}</h3><p class="small muted" style="margin:0 0 8px">${esc(c.produto)}</p>
+      <p><b>Começa com:</b> ${esc(c.gancho)}</p>
+      <ol class="small">${(c.roteiro || []).map(x => `<li>${esc(x)}</li>`).join("")}</ol>
+      ${c.texto_na_tela ? `<p class="small"><b>Texto na tela:</b> ${esc(c.texto_na_tela)}</p>` : ""}
+      ${c.legenda ? `<div class="ag-texto">${esc(c.legenda).replace(/\n/g, "<br>")}</div><div class="ag-bts"><button type="button" data-copiar-txt="${esc(c.legenda)}">Copiar legenda</button></div>` : ""}
+      <p class="small"><b>Por que testar:</b> ${esc(c.por_que)}</p><p class="small muted">Como medir: ${esc(c.como_medir)}</p>
+      ${(c.referencias_ids || []).length ? `<div class="bm-min">${c.referencias_ids.filter(x => refs[x]).map(x => `<a href="#ref-${esc(x)}" data-ref="${esc(x)}" title="Ver a referência: ${esc(refs[x].marca)}">${imgRef(x)}<span class="muted">${esc(refs[x].marca)}</span></a>`).join("")}</div>` : ""}</div>`).join("");
+  const linhaM = (m, nos) => `<tr${nos ? ' class="camp-on"' : ""}><td><b>${esc(m.marca)}</b></td><td class="r">${nf0.format(m.anuncios)}${m.ativos_na_biblioteca && m.ativos_na_biblioteca > m.anuncios * 1.3 ? `<span class="muted"> de ~${nf0.format(m.ativos_na_biblioteca)}</span>` : ""}</td><td class="r">${pct(m.formatos_pct.imagem)}</td><td class="r">${pct(m.formatos_pct.video)}</td><td class="r">${pct(m.formatos_pct.carrossel)}</td>
+    <td class="r">${nf0.format(m.dias_no_ar_mediana)}</td><td class="r">${nf0.format(m.com_60_dias_ou_mais)}</td><td class="r">${nf1.format(m.versoes_media)}</td><td class="r">${pct(m.parcerias_pct)}</td></tr>`;
+  const temas = B.temas.map(t => `<tr><td>${esc(t.tema)}</td><td><span class="camp-barra" style="width:${Math.round(t.estovile_pct * 110)}px"></span> ${pct(t.estovile_pct)}</td><td><span class="camp-barra" style="background:var(--info);width:${Math.round(t.concorrentes_pct * 110)}px"></span> ${pct(t.concorrentes_pct)}</td></tr>`).join("");
+  const Ea = E.ativos;
+  return `<section style="padding-top:14px">${cabeca("Benchmark · anúncios coletados até " + dBR(B.coletado_em), a.titulo || "Benchmark dos anúncios", a)}
+      <div class="tiles">${tile("Anúncios comparados", nf0.format(T.anuncios), `de ${B.marcas.length} marcas, contra ${nf0.format(Ea.anuncios)} da Estovile no ar`)}
+        ${tile("Anúncios em imagem", pct(Ea.formatos_pct.imagem), `nas outras marcas: ${pct(T.formatos_pct.imagem)}`)}
+        ${tile("Anúncios em vídeo", pct(Ea.formatos_pct.video), `nas outras marcas: ${pct(T.formatos_pct.video)}`)}
+        ${tile("No ar há 60 dias ou mais", pct(Ea.pct_60_dias), `nas outras marcas: ${pct(T.pct_60_dias)}`)}
+        ${tile("Versões por criativo", nf1.format(Ea.versoes_media), `nas outras marcas: ${nf1.format(T.versoes_media)}`)}</div>
+      <h3 style="margin:28px 0 8px">Diagnóstico</h3>${diagnostico(a.diagnostico)}</section>
+    <section id="bm-criativos"><div class="kicker">Sugestões de criativos</div><h2>O que gravar</h2><div class="grid g2">${cri}</div></section>
+    <section><div class="kicker">Nós e elas</div><h2>O que fazemos diferente</h2><div class="card scroll"><table><tr><th style="min-width:140px">Ponto</th><th>Estovile</th><th>Outras marcas</th><th>O que isso quer dizer</th></tr>${comp}</table></div>
+      <div class="card scroll" style="margin-top:14px"><h3>Sobre o que falam as legendas</h3><table><tr><th>Tema</th><th>Estovile</th><th>Outras marcas</th></tr>${temas}</table><p class="muted small" style="margin:8px 0 0">Por palavra-chave na legenda; um anúncio pode ter mais de um tema. Não considera o que é falado no vídeo.</p></div></section>
+    <section id="bm-referencias"><div class="kicker">Referências</div><h2>Anúncios das outras marcas para se inspirar</h2><p class="muted" style="max-width:860px">Para aprender a estrutura, não para copiar. Clique na imagem para ver o anúncio na Biblioteca da Meta.</p>${refsBench(D)}</section>
+    <section><div class="kicker">Marcas</div><h2>Marca por marca</h2><div class="card scroll"><table><tr><th>Marca</th><th class="r">Anúncios vistos</th><th class="r">Imagem</th><th class="r">Vídeo</th><th class="r">Carrossel</th><th class="r">Dias no ar (mediana)</th><th class="r">60+ dias</th><th class="r">Versões</th><th class="r">Com influenciadora</th></tr>
+      ${linhaM({ marca: "Estovile", ...Ea }, true)}${B.marcas.map(m => linhaM(m)).join("")}</table></div>
+      <div class="grid g2" style="margin-top:14px">${(a.marcas_para_olhar || []).length ? `<div class="card"><h3>Vale acompanhar</h3><ul class="small">${a.marcas_para_olhar.map(m => `<li><b>${esc(m.marca)}</b>: ${esc(m.por_que)}</li>`).join("")}</ul></div>` : ""}
+      ${(a.nao_copiar || []).length ? `<div class="card"><h3>O que não serve para a Estovile</h3><ul class="small">${a.nao_copiar.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>` : ""}</div>
+      ${(a.mudou || []).length ? `<div class="card" style="margin-top:14px"><h3>O que mudou desde a última coleta</h3><ul class="small">${a.mudou.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>` : ""}
+      <div class="nota">A Biblioteca não mostra quanto as outras marcas gastam nem vendem. Tempo no ar e número de versões são um sinal de que o anúncio funciona, não uma prova. Das marcas com muitos anúncios, entram os cerca de 100 com mais impressões.</div></section>
+    ${linkPlano(D, "benchmark")}${naoSabemos(a)}`;
+}
+async function ligarBenchmark(D) {
+  const pintar = () => document.querySelectorAll("[data-img]").forEach(x => { const s = BM_IMG && BM_IMG[x.dataset.img]; if (s) x.style.backgroundImage = `url(${s})`; else if (BM_IMG) x.classList.add("sem"); });
+  const filtros = () => {
+    const re = () => { $("bm-refs").outerHTML = refsBench(D); filtros(); pintar(); };
+    document.querySelectorAll("[data-bf]").forEach(b => b.addEventListener("click", () => { BF.formato = b.dataset.bf; re(); }));
+    if ($("bm-marca")) $("bm-marca").addEventListener("change", e => { BF.marca = e.target.value; re(); });
+  };
+  filtros();
+  document.querySelectorAll("[data-ref]").forEach(b => b.addEventListener("click", ev => { ev.preventDefault(); BF = { formato: "", marca: "" }; $("bm-refs").outerHTML = refsBench(D); filtros(); pintar();
+    const x = $("ref-" + b.dataset.ref); if (x) x.scrollIntoView({ behavior: "smooth", block: "center" }); }));
+  document.querySelectorAll(".bm-cri [data-copiar-txt]").forEach(b => b.addEventListener("click", async () => { await navigator.clipboard.writeText(b.dataset.copiarTxt); b.textContent = "Copiado ✓"; setTimeout(() => b.textContent = "Copiar legenda", 1500); }));
+  try { BM_IMG = BM_IMG || await decifrar("benchmark.enc.json"); } catch { BM_IMG = {}; }
+  pintar();
+}
+
+// ================= painel único com drill-down (#/, #/site, #/showroom, #/eventos, #/tiktok, #/estoque, #/marketing, #/benchmark, #/clientes, #/plano[/aba], #/saude, #/board, #/vendas)
 const SLUG = { "Site": "site", "Showroom/WhatsApp": "showroom", "Eventos": "eventos", "TikTok Shop": "tiktok" };
 const NOME = Object.fromEntries(Object.entries(SLUG).map(([k, v]) => [v, k]));
 const ALAVS = ["Site", "Showroom/WhatsApp", "Eventos", "TikTok Shop"];
@@ -1050,7 +1274,7 @@ function vGeral(D) {
         ${barra(M.total, meta, M.frac, "var(--accent)")}
         <div class="muted small">Mesmo mês do ano passado: ${mil(M.totalAnt)} no mês inteiro. A marca vertical é o esperado até hoje.</div></div>
       <div class="muted small" style="align-self:end">Clique numa alavanca para descer: meta, funil, campanhas, anúncios e quem atacar. No fim de cada uma, os detalhes de clientes (CRM) e de produtos e metas (Vendas).</div></div>
-      <div class="alav-g">${ALAVS.map(c => {
+      <div class="alav-g">${["Showroom/WhatsApp", "Eventos", "Site", "TikTok Shop"].map(c => {
         const mt = M.mt && M.mt.canais ? M.mt.canais[c] : null, f = M.rec(c), x = T.canais[c] || {};
         const pot = (x.publicos || []).reduce((s, p) => s + p.potencial, 0);
         return `<a class="alav" href="#/${SLUG[c]}" style="--cc:${COR_ALAV[c]}"><h3>${esc(c)}</h3>
@@ -1068,11 +1292,13 @@ function vGeral(D) {
       <div style="text-align:right"><div class="small">+${mil(p.impacto_rs)} <span class="muted">em 90 dias</span></div>${SLUG[p.alavanca] ? `<a class="abrir" href="#/${SLUG[p.alavanca]}">${esc(p.alavanca)} ›</a>` : ""}</div></div>`).join("")}
     <p style="margin-top:14px"><a class="abrir" href="#/board">Ver o board completo (causas, ações, metas, decisões) ›</a></p></section>` : "";
   const fundo = `<section><div class="kicker">Mais fundo</div><div class="fundo-g">
-    <a class="fundo" href="#/marketing"><b>Marketing: dia a dia e 3 meses</b><span class="muted small">O que postar no Instagram e mandar no WhatsApp a cada dia (texto, link, produto, meta), datas festivas e produtos a girar.</span></a>
-    <a class="fundo" href="#/plano"><b>Plano de 90 dias</b><span class="muted small">Apostas por alavanca, calendário semana a semana e a saúde da empresa.</span></a>
-    <a class="fundo" href="#/estoque"><b>Estoque e remarcação</b><span class="muted small">O que está parado, quanto descontar e por qual canal escoar.</span></a>
-    <a class="fundo" href="#/clientes"><b>Clientes (CRM)</b><span class="muted small">Base, recompra, retenção, estados, plano de ação com listas.</span></a>
-    <a class="fundo" href="#/vendas"><b>Vendas e metas</b><span class="muted small">Meta dia a dia, canais, produtos, linhas e ranking de anúncios.</span></a>
+    <a class="fundo" href="#/estoque"><b>Estoque</b><span class="muted small">O que está parado e por qual canal escoar.</span></a>
+    <a class="fundo" href="#/marketing"><b>Marketing</b><span class="muted small">O que postar e mandar em cada dia, datas dos próximos 3 meses e produtos a girar.</span></a>
+    <a class="fundo" href="#/benchmark"><b>Benchmark dos Anúncios</b><span class="muted small">O que as outras marcas estão anunciando e o que gravar por causa disso.</span></a>
+    <a class="fundo" href="#/clientes"><b>Clientes</b><span class="muted small">Quem compra, quem volta e quem está sumindo.</span></a>
+    <a class="fundo" href="#/plano"><b>Plano de Ação</b><span class="muted small">As apostas, o calendário e as ações de todas as abas.</span></a>
+    <a class="fundo" href="#/saude"><b>Saúde da empresa</b><span class="muted small">Receita por mês e o que subiu ou caiu em cada canal.</span></a>
+    <a class="fundo" href="#/vendas"><b>Vendas e metas</b><span class="muted small">Meta dia a dia, canais, produtos e linhas.</span></a>
   </div></section>`;
   return topo + probs + fundo;
 }
@@ -1092,13 +1318,13 @@ function vAlavanca(D, slug) {
       ${barra(f, mt, M.frac, COR_ALAV[c])}${ritmo(f, mt, M.frac)}</div><div></div></div>` : ""}
     <div style="margin-top:18px;display:grid;grid-template-columns:minmax(0,1fr);gap:14px">${A.card.replace('class="td-c"', 'class="td-c so"')}</div></section>`;
   if (slug === "site") html += secQuemChamar(D, c) + secFunil(D) + secSite(D);
-  if (slug === "showroom") html += secQuemChamar(D, c) + secFisico(D);
-  if (slug === "eventos") html += secEventos(D) + secFisico(D);
+  if (slug === "showroom") html += secQuemChamar(D, c) + secFisico(D, slug);
+  if (slug === "eventos") html += secEventos(D) + secFisico(D, slug);
   html += `<section><div class="kicker">Mais fundo · ${esc(c)}</div><div class="fundo-g">
     <a class="fundo" href="#/vendas/${slug}"><b>Vendas de ${esc(c)}</b><span class="muted small">Meta dia a dia, produtos e linhas deste canal${slug === "site" ? ", ranking de anúncios" : ""}.</span></a>
-    <a class="fundo" href="#/clientes"><b>Clientes</b><span class="muted small">No CRM, filtre pelo canal ${esc(c)} para ver base, recompra e listas.</span></a>
+    <a class="fundo" href="#/clientes"><b>Clientes</b><span class="muted small">Quem volta, quem está sumindo e em que grupo cada uma está.</span></a>
     <a class="fundo" href="#/estoque"><b>Estoque</b><span class="muted small">Peças paradas para usar como oferta${slug === "eventos" ? " na arara do evento" : ""}.</span></a>
-    <a class="fundo" href="#/plano"><b>Plano</b><span class="muted small">Onde ${esc(c)} entra no plano de 90 dias.</span></a></div></section>`;
+    <a class="fundo" href="#/plano"><b>Plano de Ação</b><span class="muted small">Onde ${esc(c)} entra no plano de 90 dias.</span></a></div></section>`;
   return html;
 }
 
@@ -1110,27 +1336,40 @@ function vFrame(src, titulo) {
 function rota() {
   const D = DD, h = (location.hash || "#/").replace(/^#\/?/, ""), [a, b] = h.split("/");
   let html;
+  if (a === "plano") PL = { aba: ABAS_PLANO.some(x => x[0] === b) ? b : "", prazo: "" };
   if (!a) html = vGeral(D);
   else if (NOME[a]) html = vAlavanca(D, a);
   else if (a === "board") html = migalha(["Board completo"]) + secBoard(D) + secAlavancas(D);
-  else if (a === "plano") html = migalha(["Plano de 90 dias"]) + secPlano(D) + secSemanas(D) + secSaude(D);
-  else if (a === "estoque") html = migalha(["Estoque e remarcação"]) + secEstoque(D);
+  else if (a === "plano") html = migalha(["Plano de Ação"]) + secPlano(D) + secTodasAcoes(D) + secSemanas(D);
+  else if (a === "saude") html = migalha(["Saúde da empresa"]) + secSaude(D);
+  else if (a === "benchmark") html = migalha(["Benchmark dos Anúncios"]) + secBenchmark(D);
+  else if (a === "estoque") html = migalha(["Estoque"]) + secEstoque(D);
   else if (a === "marketing") html = migalha(["Marketing"]) + secAgenda(D) + secMarketing(D);
-  else if (a === "clientes") html = vFrame("crm/?embed=1", "Clientes (CRM)");
+  else if (a === "clientes" && b === "explorar") html = vFrame("crm/?embed=1", "Explorar a base de clientes");
+  else if (a === "clientes") html = migalha(["Clientes"]) + secClientes(D);
   else if (a === "vendas") html = vFrame("vendas/?embed=1" + (NOME[b] ? "&canal=" + encodeURIComponent(NOME[b]) : ""), NOME[b] ? "Vendas de " + NOME[b] : "Vendas e metas");
   else html = vGeral(D);
   $("conteudo").innerHTML = html;
   document.querySelectorAll("nav a[href^='#/']").forEach(x => x.classList.toggle("on", x.getAttribute("href") === "#/" + (a || "")));
   if (a === "site") ligarFunil();
   if (a === "marketing") ligarAgenda(D);
+  if (a === "plano") ligarPlano(D);
+  if (a === "benchmark") ligarBenchmark(D);
+  if (a === "clientes" && b !== "explorar") ligarClientes(D);
+  const fr = document.querySelector("iframe.frame");   // no painel o plano de ação é um só: esconde o do CRM
+  if (fr && a === "clientes") fr.addEventListener("load", () => { try { const s = fr.contentDocument.createElement("style");
+    s.textContent = '#s-plano, #teaser, a[href="#s-plano"], #abas { display: none !important; }'; fr.contentDocument.head.append(s); } catch { } });
   ligarListas();
+  const ativo = document.querySelector("nav a.on"); if (ativo && ativo.scrollIntoView) ativo.scrollIntoView({ block: "nearest", inline: "center" });
   window.scrollTo(0, 0);
+  if (a === "plano" && PL.aba) $("todas-acoes").scrollIntoView();
 }
 
 function iniciar(D) {
   DD = D;
   $("lock").style.display = "none"; $("app").style.display = "block";
   $("gerado").textContent = "Painel de receita · dados de " + D.gerado_em;
+  new MutationObserver(nomearTela).observe($("conteudo"), { childList: true, subtree: true });
   window.addEventListener("hashchange", rota);
   rota();
 }</script>
