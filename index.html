@@ -162,6 +162,14 @@ tr.semjulg td { color: var(--ink2); }
 tr.semjulg td:first-child { opacity: .8; }
 .rec { font-weight: 650; font-size: 12.5px; white-space: nowrap; }
 .rec.pausar { color: var(--bad); } .rec.observar { color: var(--warn); } .rec.manter { color: var(--good); } .rec.neutro { color: var(--ink2); font-weight: 500; }
+.sel-camp { font: inherit; font-size: 13px; padding: 5px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); max-width: 360px; margin-left: 6px; }
+.camp-res { border: 1px solid var(--accent); border-radius: 14px; padding: 16px; margin: 6px 0 14px; background: var(--surface); }
+.camp-res-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
+.camp-res-g { display: grid; grid-template-columns: 1.3fr 1fr; gap: 14px; margin-top: 12px; }
+@media (max-width: 900px) { .camp-res-g { grid-template-columns: 1fr; } }
+.camp-barra { display: inline-block; height: 8px; background: var(--accent); opacity: .55; border-radius: 4px; vertical-align: middle; }
+.camp-link { color: inherit; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; }
+tr.camp-on td { background: var(--soft); }
 .filtros { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; margin: 4px 0 10px; font-size: 13px; color: var(--ink2); }
 @media (max-width: 820px) { .fn { grid-template-columns: 1fr; } .fn-info { margin-bottom: 14px; } }
 /* alavancas top-down */
@@ -555,7 +563,7 @@ function secBoard(D) {
 }
 
 // ================= funil do site, campanhas e anúncios (dados diários; inclui pausados e excluídos)
-let FP = { dias: 30 }, FS = null;
+let FP = { dias: 30, camp: "" }, FS = null;
 const iso = d => d.toISOString().slice(0, 10);
 const addD = (s, n) => { const d = new Date(s + "T12:00:00"); d.setDate(d.getDate() + n); return iso(d); };
 function janelaF(S) {
@@ -610,6 +618,58 @@ function porCampanha(S, ini, fim, ads) {
 }
 const statusPill = s => s === "Ativo" ? '<span class="pill st-verde">ativo</span>' : s === "Pausado" ? '<span class="pill" style="color:var(--ink2)">pausado</span>' : `<span class="pill" style="color:var(--ink2)">${esc((s || "?").toLowerCase())}</span>`;
 
+function resumoCampanha(S, J, nome, camps, campsAnt, ads) {
+  const c = camps.find(x => x.nome === nome);
+  if (!c) return `<div class="nota">A campanha "${esc(nome)}" não gastou nesse período. Troque o período lá em cima ou escolha outra.</div>`;
+  const b = campsAnt.find(x => x.nome === nome);
+  const ci = S.camp.indexOf(nome);
+  const dias = {};
+  for (const x of S.dia) if (x[1] === ci && x[0] >= J.ini && x[0] <= J.fim) {
+    const d = dias[x[0]] = dias[x[0]] || { gasto: 0, cliques: 0, carrinho: 0, compras: 0, valor: 0, rec: 0, ped: 0 };
+    d.gasto += x[2]; d.cliques += x[4]; d.carrinho += x[6]; d.compras += x[8]; d.valor += x[9];
+  }
+  for (const o of S.pedidos) if (o[4] === ci && o[0] >= J.ini && o[0] <= J.fim) {
+    const d = dias[o[0]] = dias[o[0]] || { gasto: 0, cliques: 0, carrinho: 0, compras: 0, valor: 0, rec: 0, ped: 0 };
+    d.rec += o[1]; d.ped++;
+  }
+  const meus = ads.filter(a => a.camp === nome);
+  const comp = Math.max(c.compras, c.ped), compB = b ? Math.max(b.compras, b.ped) : null;
+  const roasMeta = rz(c.valor, c.gasto), roasUtm = rz(c.rec, c.gasto);
+  const veredito = c.gasto < 20 ? ["neutro", "Gastou menos de R$ 20: ainda não dá para julgar."] :
+    c.roas >= 2 ? ["manter", "Está pagando bem: ROAS de 2 ou mais."] :
+    c.roas >= 1 ? ["observar", "Volta o que gasta, mas com pouca sobra: ROAS entre 1 e 2."] :
+    ["pausar", "Está gastando mais do que traz: ROAS abaixo de 1."];
+  const piores = meus.filter(a => a.status === "Ativo" && a.gasto >= 20 && a.roas < 1).sort((x, y) => x.roas - y.roas);
+  const melhor = meus.filter(a => a.gasto >= 20).sort((x, y) => y.roas - x.roas)[0];
+  const tile = (l, v, cc) => `<div class="tile"><div class="l">${l}</div><div class="v">${v}</div><div class="c">${cc || ""}</div></div>`;
+  const dd = Object.entries(dias).sort((x, y) => y[0].localeCompare(x[0]));
+  const maxG = Math.max(...dd.map(([, d]) => d.gasto), 1);
+  return `<div class="camp-res">
+    <div class="camp-res-top"><div><div class="kicker">Só esta campanha</div><h3 style="margin:2px 0 0;font-family:var(--serif);font-weight:500;font-size:22px">${esc(nome)}</h3></div>
+      <span class="rec ${veredito[0]}" style="font-size:14px">${veredito[1]}</span></div>
+    <div class="tiles">
+      ${tile("Investimento", brl(c.gasto), b ? `<span class="muted">antes ${brl(b.gasto)}</span>` : '<span class="muted">não rodava antes</span>')}
+      ${tile("Retorno", brl(c.retorno), b ? ch(rz(c.retorno, b.retorno) - 1) : "")}
+      ${tile("ROAS", `<span style="color:${c.roas >= 2 ? "var(--good)" : c.roas < 1 ? "var(--bad)" : "var(--warn)"}">${nf1.format(c.roas)}</span>`, `<span class="muted">Meta ${roasMeta == null ? "—" : nf1.format(roasMeta)} · UTM ${roasUtm == null ? "—" : nf1.format(roasUtm)}${b ? " · antes " + nf1.format(b.roas) : ""}</span>`)}
+      ${tile("Compras", nf0.format(comp), `<span class="muted">${comp ? brl(c.gasto / comp) + " por compra" : "nenhuma ainda"}${compB != null ? " · antes " + compB : ""}</span>`)}
+      ${tile("Carrinhos", nf0.format(c.carrinho), `<span class="muted">${c.carrinho ? brl(c.gasto / c.carrinho) + " por carrinho" : ""} · ${nf0.format(c.cliques)} cliques</span>`)}
+      ${tile("Anúncios", `${c.ativos} ativos`, `<span class="muted">de ${c.anuncios} com gasto · CTR ${pct(rz(c.cliques, c.impr))}</span>`)}
+    </div>
+    <div class="camp-res-g">
+      <div class="card scroll"><div class="kicker">Dia a dia</div><table>
+        <tr><th>Dia</th><th>Gasto</th><th class="r">Cliques</th><th class="r">Carrinhos</th><th class="r">Compras</th><th class="r">Retorno</th></tr>
+        ${dd.map(([d, x]) => `<tr><td>${d.slice(8, 10)}/${d.slice(5, 7)}</td><td><span class="camp-barra" style="width:${Math.round(x.gasto / maxG * 90)}px"></span> ${brl(x.gasto)}</td>
+          <td class="r">${nf0.format(x.cliques)}</td><td class="r">${nf0.format(x.carrinho)}</td><td class="r">${nf0.format(Math.max(x.compras, x.ped))}</td><td class="r">${brl(Math.max(x.valor, x.rec))}</td></tr>`).join("")}
+      </table></div>
+      <div class="card"><div class="kicker">Leitura</div><ul class="small" style="margin:6px 0 0;padding-left:18px">
+        ${melhor ? `<li>Melhor anúncio: <b>${esc(melhor.nome)}</b> (ROAS ${nf1.format(melhor.roas)}, ${brl(melhor.gasto)}).</li>` : ""}
+        ${piores.length ? `<li>${piores.length} anúncio(s) ativo(s) com ROAS abaixo de 1: ${piores.slice(0, 4).map(a => esc(a.nome)).join(", ")}${piores.length > 4 ? "…" : ""}. Juntos gastaram ${brl(piores.reduce((s, a) => s + a.gasto, 0))}.</li>` : "<li>Nenhum anúncio ativo com ROAS abaixo de 1 (com R$ 20+).</li>"}
+        <li>${c.carrinho && !comp ? "Tem carrinho mas não tem compra: a trava é depois do carrinho (frete, prazo, pagamento)." : c.cliques && !c.carrinho ? "Tem clique mas não tem carrinho: a página ou o produto não convencem quem chega." : `De cada 100 cliques, ${nf1.format(rz(c.carrinho, c.cliques) * 100 || 0)} viram carrinho e ${nf1.format(rz(comp, c.cliques) * 100 || 0)} viram compra.`}</li>
+        <li>Dados da Meta e da Shopify; o painel atualiza todo dia às 7h. Nada é alterado na conta por aqui.</li>
+      </ul></div>
+    </div>
+  </div>`;
+}
 function renderFunil() {
   const S = FS, J = janelaF(S), a = somaF(S, J.ini, J.fim), b = somaF(S, J.aIni, J.aFim);
   const dt = s => s.slice(8, 10) + "/" + s.slice(5, 7);
@@ -662,16 +722,24 @@ function renderFunil() {
   const totG = camps.reduce((s, c) => s + c.gasto, 0);
   $("camp-corpo").innerHTML = `<div class="card scroll"><table>
     <tr><th>#</th><th>Campanha</th><th class="r">Investimento</th><th class="r">% da verba</th><th class="r">Retorno</th><th class="r">ROAS</th><th class="r">Compras</th><th class="r">Carrinhos</th><th class="r">Custo/compra</th><th class="r">CTR</th><th class="r">Anúncios ativos</th></tr>
-    ${camps.map((c, i) => `<tr class="${c.gasto < 20 ? "semjulg" : ""}"><td>${i + 1}</td><td>${esc(c.nome)}</td><td class="r">${brl(c.gasto)}</td><td class="r">${pct(c.gasto / totG)}</td>
+    ${camps.map((c, i) => `<tr class="${c.gasto < 20 ? "semjulg" : ""}${c.nome === FP.camp ? " camp-on" : ""}"><td>${i + 1}</td><td><a href="#s-anuncios" class="camp-link" data-camp="${esc(c.nome)}">${esc(c.nome)}</a></td><td class="r">${brl(c.gasto)}</td><td class="r">${pct(c.gasto / totG)}</td>
       <td class="r">${brl(c.retorno)}</td><td class="r"><b style="color:${c.gasto < 20 ? "inherit" : c.roas >= 2 ? "var(--good)" : c.roas < 1 ? "var(--bad)" : "var(--warn)"}">${nf1.format(c.roas)}</b></td>
       <td class="r">${nf0.format(Math.max(c.compras, c.ped))}</td><td class="r">${nf0.format(c.carrinho)}</td><td class="r">${Math.max(c.compras, c.ped) ? brl(c.gasto / Math.max(c.compras, c.ped)) : "—"}</td>
       <td class="r">${pct(rz(c.cliques, c.impr))}</td><td class="r">${c.ativos} de ${c.anuncios}</td></tr>`).join("")}
     </table></div>
-    <p class="muted small">Retorno = o maior valor entre a receita dos pedidos com a UTM da campanha (Shopify) e o valor de compra que a Meta atribui. Inclui campanhas já pausadas. Campanhas com menos de R$ 20 ficam em cinza.</p>`;
+    <p class="muted small">Clique no nome da campanha para ver o resumo só dela. Retorno = o maior valor entre a receita dos pedidos com a UTM da campanha (Shopify) e o valor de compra que a Meta atribui. Inclui campanhas já pausadas. Campanhas com menos de R$ 20 ficam em cinza.</p>`;
 
   // anúncios: pior -> melhor; < R$ 20 no fim, sem julgamento
   const so = $("so-ativos") && $("so-ativos").checked;
-  const lista = ads.filter(x => !so || x.status === "Ativo");
+  const selC = $("sel-camp");
+  if (selC) {
+    const nomes = [...camps].sort((x, y) => y.gasto - x.gasto);
+    if (FP.camp && !nomes.some(c => c.nome === FP.camp)) nomes.push({ nome: FP.camp, gasto: 0 });
+    selC.innerHTML = `<option value="">Todas as campanhas</option>` + nomes.map(c => `<option value="${esc(c.nome)}"${c.nome === FP.camp ? " selected" : ""}>${esc(c.nome)} (${brl(c.gasto)})</option>`).join("");
+  }
+  const campsAnt = porCampanha(S, J.aIni, J.aFim, porAnuncio(S, J.aIni, J.aFim));
+  const resumo = FP.camp ? resumoCampanha(S, J, FP.camp, camps, campsAnt, ads) : "";
+  const lista = ads.filter(x => (!so || x.status === "Ativo") && (!FP.camp || x.camp === FP.camp));
   const julg = lista.filter(x => x.gasto >= 20).sort((x, y) => x.roas - y.roas || y.gasto - x.gasto);
   const sem = lista.filter(x => x.gasto < 20).sort((x, y) => y.gasto - x.gasto);
   const rec = x => x.gasto < 20 ? ['neutro', "pouco gasto: não julgar"] :
@@ -683,11 +751,12 @@ function renderFunil() {
     <td class="r">${brl(x.gasto)}</td><td class="r">${brl(x.retorno)}</td><td class="r"><b style="color:${x.gasto < 20 ? "inherit" : x.roas >= 2 ? "var(--good)" : x.roas < 1 ? "var(--bad)" : "var(--warn)"}">${nf1.format(x.roas)}</b></td>
     <td class="r">${nf0.format(Math.max(x.compras, x.ped))}</td><td class="r">${nf0.format(x.carrinho)}</td><td class="r">${x.carrinho ? brl(x.gasto / x.carrinho) : "—"}</td><td class="r">${pct(rz(x.cliques, x.impr))}</td>
     <td><span class="rec ${r[0]}">${r[1]}</span></td></tr>`; };
-  $("ads-corpo").innerHTML = `
+  $("ads-corpo").innerHTML = resumo + `
+    ${FP.camp ? `<h3 style="margin:18px 0 8px">Anúncios desta campanha, do pior para o melhor</h3>` : ""}
     <div class="tiles">
       <div class="tile"><div class="l">Ativos com ROAS abaixo de 1 (R$ 20+)</div><div class="v" style="color:var(--bad)">${nPausar.length}</div><div class="c muted">gastaram ${brl(nPausar.reduce((s, x) => s + x.gasto, 0))} no período</div></div>
       <div class="tile"><div class="l">Dinheiro que não voltou nesses anúncios</div><div class="v">${brl(desperd)}</div><div class="c muted">gasto menos retorno</div></div>
-      <div class="tile"><div class="l">Anúncios com gasto no período</div><div class="v">${nf0.format(ads.length)}</div><div class="c muted">${ads.filter(x => x.status === "Ativo").length} ativos hoje · ${sem.length} com menos de R$ 20</div></div>
+      <div class="tile"><div class="l">Anúncios com gasto no período</div><div class="v">${nf0.format(ads.filter(x => !FP.camp || x.camp === FP.camp).length)}</div><div class="c muted">${ads.filter(x => x.status === "Ativo" && (!FP.camp || x.camp === FP.camp)).length} ativos hoje · ${sem.length} com menos de R$ 20</div></div>
     </div>
     <div class="card scroll"><table>
     <tr><th>#</th><th>Anúncio</th><th>Hoje</th><th class="r">Gasto</th><th class="r">Retorno</th><th class="r">ROAS</th><th class="r">Compras</th><th class="r">Carrinhos</th><th class="r">Custo/carrinho</th><th class="r">CTR</th><th>O que fazer</th></tr>
@@ -707,7 +776,7 @@ function secFunil(D) {
   </section>
   <section id="s-campanhas"><div class="kicker">Site</div><h2>Campanhas, da melhor para a pior</h2><div id="camp-corpo"></div></section>
   <section id="s-anuncios"><div class="kicker">Site</div><h2>Anúncios, do pior para o melhor</h2>
-    <div class="filtros"><label><input type="checkbox" id="so-ativos"> mostrar só os ativos hoje</label><span>Por padrão aparecem todos, inclusive os já pausados.</span></div>
+    <div class="filtros"><label>Campanha <select id="sel-camp" class="sel-camp"></select></label><label><input type="checkbox" id="so-ativos"> mostrar só os ativos hoje</label><span>Por padrão aparecem todos, inclusive os já pausados.</span></div>
     <div id="ads-corpo"></div></section>`;
 }
 function ligarFunil() {
@@ -716,6 +785,9 @@ function ligarFunil() {
     FP.dias = isNaN(+b.dataset.d) ? b.dataset.d : +b.dataset.d;
     [...$("fn-per").children].forEach(x => x.classList.toggle("on", x === b)); renderFunil(); });
   $("so-ativos").addEventListener("change", renderFunil);
+  $("sel-camp").addEventListener("change", e => { FP.camp = e.target.value; renderFunil(); });
+  $("camp-corpo").addEventListener("click", e => { const a = e.target.closest("[data-camp]"); if (!a) return; e.preventDefault();
+    FP.camp = a.dataset.camp; renderFunil(); $("s-anuncios").scrollIntoView({ behavior: "smooth" }); });
   renderFunil();
 }
 const brl2 = v => v == null || !isFinite(v) ? "—" : "R$ " + v.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
