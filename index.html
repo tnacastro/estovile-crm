@@ -1414,6 +1414,8 @@ function secFunilLeads(D, P) {
 
 // ================= Natal no Rio (natal_rj.py): produtos por público, texto pronto, entrega em até 1 dia
 let NT = { pub: "" };
+const vendNome = () => { try { return localStorage.getItem("nt_vend") || ""; } catch { return ""; } };
+const comVend = s => String(s || "").split("{vendedora}").join(vendNome() || "{vendedora}").split(encodeURIComponent("{vendedora}")).join(encodeURIComponent(vendNome() || "{vendedora}"));
 function secNatal() {
   return `<section id="s-natal" style="padding-top:14px"><div class="kicker" style="color:var(--accent)">Showroom · Natal no Rio</div>
     <h2 style="margin-top:0">Quem chamar para fechar pelo WhatsApp antes do Natal</h2>
@@ -1431,16 +1433,17 @@ function natalHTML(N) {
   const linhas = xs.map(l => `<tr><td class="muted">${l.rank}</td><td><b>${esc(l.nome)}</b><div class="muted small">${esc(l.onde || "")}</div><div class="muted small">${esc(l.por_que)}</div></td>
       <td class="small">${l.tamanho ? `<b>${esc(l.tamanho)}</b>` : '<span class="muted">perguntar</span>'}</td>
       <td class="small">${l.sugestoes.map((s, k) => `<div style="margin-bottom:4px">${k + 1}. <a href="${esc(s.link)}" target="_blank" rel="noopener">${esc(s.nome)}</a> · ${brl(s.preco)}<div class="muted">${esc(s.por)}</div></div>`).join("")}</td>
-      <td class="small nt-txt">${esc(l.texto).replace(/\n/g, "<br>")}</td>
-      <td style="white-space:nowrap"><a class="abrir" style="margin:0" href="${esc(l.whatsapp)}" target="_blank" rel="noopener">WhatsApp ›</a><br><button type="button" class="nt-cp" data-i="${N.linhas.indexOf(l)}">Copiar texto</button></td></tr>`).join("");
+      <td class="small nt-txt">${esc(comVend(l.texto)).replace(/\n/g, "<br>")}</td>
+      <td style="white-space:nowrap"><a class="abrir" style="margin:0" href="${esc(comVend(l.whatsapp))}" target="_blank" rel="noopener">WhatsApp ›</a><br><button type="button" class="nt-cp" data-i="${N.linhas.indexOf(l)}">Copiar texto</button></td></tr>`).join("");
   const f = N.fora || {}, R = N.regras || {};
-  return `<p class="veredito">As ${nf0.format(N.linhas.length)} clientes do Rio com mais chance de comprar agora. Cada uma recebe 3 peças no tamanho dela (2 lançamentos de Natal + 1 que combina com o que ela já levou), só de modelos com a grade quase completa, e fecha pelo WhatsApp: fala o que quer (ou pede para montarmos o carrinho), paga no PIX com 5% de desconto ou no cartão, e recebe em até 1 dia. Pedindo até ${esc(N.prazo)}, chega antes do Natal.</p>
+  return `<p class="veredito">As ${nf0.format(N.linhas.length)} clientes do Rio com mais chance de comprar agora. Cada uma recebe as 3 peças da nova coleção (Blusa Roma, T-shirt Milazzo e Vestido Taormina) na cor que ainda não tem e com estoque no tamanho dela, a confirmação do tamanho, embalagem para presente, troca na Barra e até 10% no PIX. Entrega no mesmo dia no Rio.</p>
     <div class="grid g2"><div class="card"><h3>Quem ficou de fora</h3><ul class="small">${Object.entries(f).map(([k, v]) => `<li>${nf0.format(v)} ${esc(k)}</li>`).join("")}</ul>
       <p class="small muted" style="margin:6px 0 0">Nunca entram em nenhuma lista: ${esc((R.excluidas_sempre || []).join(", "))} (<code>excluir_clientes.json</code>). Eventos: ${esc((R.eventos_fora || []).join(" e "))}.</p></div>
       <div class="card"><h3>Como foi feita a ordem</h3><p class="small">Mais compras e mais gasto, última compra entre 1 e 6 meses (o ciclo de volta), campeãs e fiéis na frente, tamanho conhecido e perto da Barra. Só quem já comprou e mora no Rio ou em Niterói.</p>
-      <p class="small muted" style="margin:0">Peça complementar: se ela levou uma peça de até R$ 500, o mesmo modelo em outra cor (levou o body branco, recebe o azul). Se levou uma peça cara (blazer, colete, alfaiataria), uma peça de outra categoria que combina com ela: blazer não recebe outro blazer.</p></div></div>
+      <p class="small muted" style="margin:0">As cores revezam entre as clientes para não oferecer a mesma peça a todas; quem já comprou uma cor recebe outra. Sem estoque no tamanho dela, a peça sai do texto.</p></div></div>
     <h3 style="margin:22px 0 8px">Quem chamar, com o texto pronto</h3>
-    <div class="filtros">${chips}</div>
+    <div class="filtros">${chips}<label style="margin-left:auto">Seu nome (entra no "aqui é ...") <input id="nt-vend" class="sel-camp" value="${esc(vendNome())}" placeholder="ex.: Nina" style="width:140px"></label></div>
+    ${vendNome() ? "" : '<p class="small" style="color:var(--bad);margin:0 0 8px">Digite o seu nome acima antes de enviar: sem ele o texto sai com {vendedora}.</p>'}
     <div class="card scroll"><table class="nt-tab"><tr><th>#</th><th>Cliente</th><th>Tam.</th><th>Peças</th><th>Texto</th><th></th></tr>${linhas}</table></div>
     <p class="muted small">"WhatsApp ›" abre a conversa com o texto já escrito; a vendedora revisa, manda as fotos se ela pedir e envia o PIX ou o link do cartão. Confira o estoque antes de confirmar: a mesma peça vai para várias clientes.
       No PC: <code>03_Reports\\estrategia\\listas\\natal_rj_${esc(N.gerado_em)}.xlsx</code> · refazer: <code>python natal_rj.py</code></p>
@@ -1454,7 +1457,8 @@ async function ligarNatal() {
   const pintar = () => {
     c.innerHTML = natalHTML(N);
     c.querySelectorAll("[data-nt]").forEach(b => b.addEventListener("click", () => { NT.pub = b.dataset.nt; pintar(); }));
-    c.querySelectorAll(".nt-cp").forEach(b => b.addEventListener("click", async () => { await navigator.clipboard.writeText(N.linhas[+b.dataset.i].texto); b.textContent = "Copiado ✓"; setTimeout(() => b.textContent = "Copiar texto", 1500); }));
+    const iv = $("nt-vend"); if (iv) iv.addEventListener("change", () => { try { localStorage.setItem("nt_vend", iv.value.trim()); } catch { } const y = window.scrollY; pintar(); window.scrollTo(0, y); });
+    c.querySelectorAll(".nt-cp").forEach(b => b.addEventListener("click", async () => { await navigator.clipboard.writeText(comVend(N.linhas[+b.dataset.i].texto)); b.textContent = "Copiado ✓"; setTimeout(() => b.textContent = "Copiar texto", 1500); }));
   };
   pintar();
 }
