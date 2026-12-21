@@ -288,6 +288,13 @@ a.abrir { display: inline-block; margin: 2px 0 6px; font-size: 13px; color: var(
   nav { flex-wrap: nowrap; overflow-x: auto; } nav a { white-space: nowrap; }
 }
 @media print { header.top { position: static; } #lock { display: none; } #app { display: block !important; } }
+
+.sk-card { padding: 14px 10px; overflow-x: auto; }
+svg.sankey { width: 100%; min-width: 720px; height: auto; display: block; }
+svg.sankey text { paint-order: stroke; stroke: var(--surface); stroke-width: 4px; stroke-linejoin: round; }
+svg.sankey .sk-t { font-size: 12.5px; fill: var(--ink, currentColor); }
+svg.sankey .sk-n { font-size: 11px; fill: var(--muted, #888); }
+svg.sankey path:hover { fill-opacity: .5; }
 </style>
 </head>
 <body>
@@ -1152,6 +1159,7 @@ function secClientes(D) {
     <section><div class="kicker">Grupos</div><h2>Em que momento cada cliente está</h2>
       <div class="card scroll"><table><tr><th>Grupo</th><th class="r">Clientes</th><th class="r">% da base</th><th class="r">Já gastaram</th><th class="r">Por cliente</th><th>O que fazer com ela</th><th>Onde está a lista</th></tr>${segs}</table></div>
       <p class="muted small">Uma cliente está em um grupo só aqui e em uma lista só no painel. As listas com nome e WhatsApp ficam nas abas Showroom, Eventos e Site.</p></section>
+    ${secFunilLeads(D, P)}
     <section><div class="kicker">Recompra</div><h2>De contato a cliente fiel</h2><div class="grid g2">
       <div class="card"><h3>Caminho da cliente</h3><div class="funil">${fun}</div></div>
       <div class="card scroll"><h3>Quantas voltam depois da 1ª compra</h3><table><tr><th>Voltou</th><th>% das clientes</th><th class="r">Base da conta</th></tr>${jan}</table><p class="muted small" style="margin:8px 0 0">Só conta quem já teve esse tempo para voltar.</p></div>
@@ -1241,6 +1249,165 @@ async function ligarBenchmark(D) {
   pintar();
 }
 
+// ================= Sankey (desenho próprio, sem biblioteca)
+// nodes: [{id, label, col, cor, nota?}], links: [{s, t, v}]. Valor do nó = maior entre o que entra e o que sai.
+function sankey(nodes, links, opt = {}) {
+  links = links.filter(l => l.v > 0);
+  const W = opt.w || 1000, nodeW = 14, gap = opt.gap || 16, padT = 8, labelW = opt.labelW || 190;
+  const byId = Object.fromEntries(nodes.map(n => [n.id, { ...n, entra: 0, sai: 0 }]));
+  links.forEach(l => { byId[l.s].sai += l.v; byId[l.t].entra += l.v; });
+  const ns = Object.values(byId).filter(n => n.entra || n.sai);
+  ns.forEach(n => n.v = Math.max(n.entra, n.sai));
+  const ncol = Math.max(...ns.map(n => n.col)) + 1;
+  const cols = [...Array(ncol)].map((_, c) => ns.filter(n => n.col === c));
+  const H = opt.h || 420;
+  const k = Math.min(...cols.map(cs => (H - padT * 2 - gap * (cs.length - 1)) / (cs.reduce((s, n) => s + n.v, 0) || 1)));
+  const x0 = 4, x1 = W - labelW - nodeW;
+  cols.forEach((cs, c) => {
+    const tot = cs.reduce((s, n) => s + Math.max(n.v * k, 3), 0) + gap * (cs.length - 1);
+    let y = padT + Math.max(0, (H - padT * 2 - tot) / 2) * (c ? 1 : 0);
+    cs.forEach(n => { n.x = x0 + (x1 - x0) * (ncol > 1 ? c / (ncol - 1) : 0); n.y = y; n.h = Math.max(n.v * k, 3); n.oy = 0; n.iy = 0; y += n.h + gap; });
+  });
+  const ord = [...links].sort((a, b) => byId[a.t].y - byId[b.t].y);
+  const paths = ord.map(l => {
+    const a = byId[l.s], b = byId[l.t], h = Math.max(l.v * k, 1);
+    const sy = a.y + a.oy; a.oy += h;
+    return { l, a, b, h, sy };
+  });
+  [...paths].sort((p, q) => p.a.y - q.a.y).forEach(p => { p.ty = p.b.y + p.b.iy; p.b.iy += p.h; });
+  const fmt = opt.fmt || (v => nf0.format(v));
+  const svgL = paths.map(p => {
+    const xa = p.a.x + nodeW, xb = p.b.x, m = (xa + xb) / 2;
+    const d = `M${xa},${p.sy} C${m},${p.sy} ${m},${p.ty} ${xb},${p.ty} L${xb},${p.ty + p.h} C${m},${p.ty + p.h} ${m},${p.sy + p.h} ${xa},${p.sy + p.h} Z`;
+    return `<path d="${d}" fill="${p.b.cor || p.a.cor || "#999"}" fill-opacity=".28"><title>${esc(p.a.label)} → ${esc(p.b.label)}: ${fmt(p.l.v)}</title></path>`;
+  }).join("");
+  const svgN = ns.map(n => {
+    const ult = n.col === ncol - 1, tx = n.x + nodeW + 6;
+    return `<rect x="${n.x}" y="${n.y}" width="${nodeW}" height="${n.h}" rx="2" fill="${n.cor || "#888"}"><title>${esc(n.label)}: ${fmt(n.v)}</title></rect>
+      <text x="${tx}" y="${n.y + n.h / 2 - (n.nota ? 6 : 0)}" dominant-baseline="middle" class="sk-t"><tspan font-weight="650">${fmt(n.v)}</tspan> ${esc(n.label)}</text>
+      ${n.nota ? `<text x="${tx}" y="${n.y + n.h / 2 + 9}" dominant-baseline="middle" class="sk-n">${esc(n.nota)}</text>` : ""}`;
+  }).join("");
+  return `<svg class="sankey" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMinYMin meet" role="img" aria-label="${esc(opt.titulo || "Funil")}">${svgL}${svgN}</svg>`;
+}
+
+// ---------- funil do checkout do site (Meta x Yampi x Shopify) — Visão Geral
+let SKP = 30;
+function dadosCheckout(D) {
+  const K = D.checkout, S = D.site;
+  if (!K || !S) return null;
+  const fim = S.hoje, ini = addD(fim, -(SKP - 1));
+  const em = d => d >= ini && d <= fim;
+  const m = { carrinho: 0, checkout: 0, compras: 0, cliques: 0, gasto: 0 };
+  for (const x of S.dia) if (em(x[0])) { m.cliques += x[4]; m.carrinho += x[6]; m.checkout += x[7]; m.compras += x[8]; m.gasto += x[2]; }
+  const cs = K.carrinhos_yampi.filter(c => em(c[0])), ps = K.pedidos.filter(p => em(p[0])), ck = K.checkouts_shopify.filter(c => em(c[0]));
+  const cnt = (xs, f) => xs.filter(f).length, soma = (xs, f) => xs.filter(f).reduce((s, x) => s + x[3], 0);
+  const r = {
+    ini, fim, m, ck: ck.length, ckValor: ck.reduce((s, c) => s + c[1], 0),
+    yc: cs.length, ycMeta: cnt(cs, c => c[2]), ycValor: cs.reduce((s, c) => s + c[3], 0),
+    etapas: { personal_info: cnt(cs, c => c[1] === "personal_info"), shippment: cnt(cs, c => c[1] === "shippment"), payment: cnt(cs, c => c[1] === "payment") },
+    ped: ps.length, pedMeta: cnt(ps, p => p[2]),
+    pago: cnt(ps, p => p[1] === "pago"), pagoValor: soma(ps, p => p[1] === "pago"), pagoMeta: cnt(ps, p => p[1] === "pago" && p[2]),
+    naoPago: cnt(ps, p => p[1] === "nao_pago"), naoPagoValor: soma(ps, p => p[1] === "nao_pago"),
+    reemb: cnt(ps, p => p[1] === "reembolsado"),
+  };
+  r.etapas.outra = r.yc - r.etapas.personal_info - r.etapas.shippment - r.etapas.payment;
+  r.ident = r.yc + r.ped; r.identMeta = r.ycMeta + r.pedMeta; r.identOutros = r.ident - r.identMeta;
+  return r;
+}
+function sankeyCheckout(r) {
+  const C = { meta: "#4267b2", org: "#8a7f71", ok: "var(--good)", mal: "var(--bad)", meio: "#b8860b", aviso: "#c97a3a" };
+  const nodes = [
+    { id: "mc", col: 0, label: "Carrinhos dos anúncios", nota: "pixel da Meta", cor: C.meta },
+    { id: "mk", col: 1, label: "Foi para o checkout", nota: "pixel da Meta", cor: C.meta },
+    { id: "mf", col: 1, label: "Ficou no carrinho", cor: C.mal },
+    { id: "or", col: 1, label: "Outras origens", nota: "Instagram, direto, WhatsApp, e-mail", cor: C.org },
+    { id: "sx", col: 2, label: "Saiu sem deixar e-mail", nota: "ninguém registra", cor: C.mal },
+    { id: "id", col: 2, label: "Entrou no checkout Yampi", nota: "deixou e-mail", cor: C.meio },
+    { id: "e1", col: 3, label: "Parou nos dados pessoais", cor: C.mal },
+    { id: "e2", col: 3, label: "Parou na entrega (frete/prazo)", cor: C.mal },
+    { id: "e3", col: 3, label: "Parou no pagamento", cor: C.mal },
+    { id: "e4", col: 3, label: "Parou em outra etapa", cor: C.mal },
+    { id: "pd", col: 3, label: "Gerou pedido", cor: C.meio },
+    { id: "pg", col: 4, label: "Pago", nota: brl(r.pagoValor), cor: C.ok },
+    { id: "np", col: 4, label: "PIX vencido / cartão recusado", nota: brl(r.naoPagoValor), cor: C.aviso },
+    { id: "rb", col: 4, label: "Reembolsado", cor: C.org },
+  ];
+  const links = [
+    { s: "mc", t: "mk", v: Math.min(r.m.checkout, r.m.carrinho) }, { s: "mc", t: "mf", v: Math.max(0, r.m.carrinho - r.m.checkout) },
+    { s: "mk", t: "sx", v: Math.max(0, r.m.checkout - r.identMeta) }, { s: "mk", t: "id", v: r.identMeta }, { s: "or", t: "id", v: r.identOutros },
+    { s: "id", t: "e1", v: r.etapas.personal_info }, { s: "id", t: "e2", v: r.etapas.shippment }, { s: "id", t: "e3", v: r.etapas.payment }, { s: "id", t: "e4", v: r.etapas.outra },
+    { s: "id", t: "pd", v: r.ped }, { s: "pd", t: "pg", v: r.pago }, { s: "pd", t: "np", v: r.naoPago }, { s: "pd", t: "rb", v: r.reemb },
+  ];
+  return sankey(nodes, links, { h: 430, titulo: "Funil do checkout do site" });
+}
+function secFunilCheckout(D) {
+  const r = dadosCheckout(D);
+  if (!r) return "";
+  const dt = s => s.slice(8, 10) + "/" + s.slice(5, 7);
+  const ops = [[7, "7 dias"], [14, "14 dias"], [30, "30 dias"], [60, "60 dias"]];
+  const semY = D.checkout.carrinhos_desde && D.checkout.carrinhos_desde > r.ini;
+  const ln = (etapa, meta, yampi, shop, obs) => `<tr><td><b>${etapa}</b></td><td class="r">${meta}</td><td class="r">${yampi}</td><td class="r">${shop}</td><td class="small muted">${obs}</td></tr>`;
+  const taxaPg = r.ped ? r.pago / r.ped : null;
+  const ultPed = D.checkout.pedidos.reduce((m, p) => p[0] > m ? p[0] : m, ""), ultCar = D.checkout.carrinhos_yampi.reduce((m, c) => c[0] > m ? c[0] : m, "");
+  const diasSem = ultPed ? Math.round((new Date(D.site.hoje + "T12:00:00") - new Date(ultPed + "T12:00:00")) / 864e5) : 0;
+  const alerta = diasSem >= 3 ? `<div class="nota" style="border-left:4px solid var(--bad);margin-bottom:12px"><b>Atenção: ${diasSem} dias sem nenhum pedido no site</b> (nem pago, nem PIX pendente). O último foi em ${dBR(ultPed)}, e o último carrinho na Yampi em ${dBR(ultCar)}. O normal é cerca de ${nf1.format(r.ped / SKP)} por dia. Faça uma compra de teste até o fim (PIX) para ver se o checkout está fechando o pedido.</div>` : "";
+  return `<section id="s-checkout"><div class="kicker">Site · do carrinho ao pagamento</div><h2>Onde a venda do site se perde</h2>
+    <p class="muted" style="max-width:900px">O checkout é da Yampi, então cada sistema enxerga um pedaço: a <b>Meta</b> vê só quem veio dos anúncios (pixel), a <b>Yampi</b> só registra a cliente depois que ela digita o e-mail, e a <b>Shopify</b> recebe o pedido da Yampi, pago ou não. O desenho junta as três.</p>
+    <div class="periodos" id="sk-per">${ops.map(o => `<button type="button" data-skd="${o[0]}" class="${o[0] === SKP ? "on" : ""}">${o[1]}</button>`).join("")}</div>
+    <p class="muted small" style="margin:0 0 8px">${dt(r.ini)} a ${dt(r.fim)}${semY ? ` · a Yampi só guarda carrinhos desde ${dBR(D.checkout.carrinhos_desde)}` : ""}</p>
+    ${alerta}<div class="card sk-card">${sankeyCheckout(r)}</div>
+    <div class="tiles" style="margin-top:14px">
+      <div class="tile"><div class="l">Pedidos gerados que foram pagos</div><div class="v">${taxaPg == null ? "—" : pct(taxaPg)}</div><div class="c muted">${r.pago} de ${r.ped} pedidos</div></div>
+      <div class="tile"><div class="l">Ficou sem pagar (PIX vencido / cartão)</div><div class="v" style="color:var(--bad)">${brl(r.naoPagoValor)}</div><div class="c muted">${r.naoPago} pedidos · listas: PIX ou cartão não pago (Site e Showroom)</div></div>
+      <div class="tile"><div class="l">Abandonou com e-mail (Yampi)</div><div class="v">${brl(r.ycValor)}</div><div class="c muted">${r.yc} carrinhos · ${r.etapas.shippment} pararam no frete</div></div>
+      <div class="tile"><div class="l">Saiu antes de se identificar</div><div class="v">${nf0.format(Math.max(0, r.m.checkout - r.identMeta))}</div><div class="c muted">só dos anúncios; ninguém tem o contato</div></div>
+    </div>
+    <div class="card scroll" style="margin-top:14px"><h3>Por que os números não batem</h3><table>
+      <tr><th>Etapa</th><th class="r">Meta (pixel)</th><th class="r">Yampi</th><th class="r">Shopify</th><th>O que cada um enxerga</th></tr>
+      ${ln("Pôs produto no carrinho", nf0.format(r.m.carrinho), "—", "—", "Só a Meta conta, e só de quem veio de anúncio. A Yampi ainda não existe nessa etapa; o carrinho da Shopify não sai pela API.")}
+      ${ln("Começou o checkout", nf0.format(r.m.checkout), nf0.format(r.ident) + ' <span class="muted">com e-mail</span>', nf0.format(r.ck) + ' <span class="muted">checkout próprio</span>', "Meta: clicou em finalizar (só anúncios). Yampi: deixou e-mail (todas as origens). Shopify: poucos checkouts que não passaram pela Yampi.")}
+      ${ln("Abandonou o checkout", "—", nf0.format(r.yc), nf0.format(r.ck), "Yampi: carrinho abandonado com contato (dá para recuperar). Quem sai antes do e-mail não aparece em lugar nenhum.")}
+      ${ln("Gerou pedido", "—", nf0.format(r.ped), nf0.format(r.ped), "A Yampi manda todo pedido para a Shopify, pago ou não.")}
+      ${ln("Pagou", nf0.format(r.m.compras), nf0.format(r.pago), nf0.format(r.pago), `Meta: compras que ela atribui aos anúncios (inclui quem só viu). Pelas UTMs, ${r.pagoMeta} dos ${r.pago} pedidos pagos vieram da Meta.`)}
+      ${ln("Não pagou", "—", nf0.format(r.naoPago), nf0.format(r.naoPago) + ' <span class="muted">anulado</span>', "PIX que venceu ou cartão recusado: na Yampi fica \"Cancelado\", na Shopify \"Anulado\". Não chega ao Bling, porque o pedido só sai quando paga.")}
+    </table></div></section>`;
+}
+function ligarFunilCheckout(D) {
+  const p = $("sk-per"); if (!p) return;
+  p.addEventListener("click", e => { const b = e.target.closest("[data-skd]"); if (!b) return; SKP = +b.dataset.skd;
+    const y = window.scrollY; $("s-checkout").outerHTML = secFunilCheckout(D); ligarFunilCheckout(D); window.scrollTo(0, y); });
+}
+
+// ---------- funil de leads até cliente (Clientes)
+function sankeyLeads(F) {
+  const S = F.sankey || [];
+  if (!S.length) return '<p class="muted">Sem dados de origem neste período.</p>';
+  const cores = { "Site": "var(--accent)", "Bling (showroom, eventos, WhatsApp)": "#2e8b57", "Site antigo (Nuvemshop)": "#8a7f71", "Outros (TikTok)": "var(--warn)", "Outros": "var(--warn)" };
+  const fontes = [...new Set(S.map(x => x[0]))];
+  const semCompra = ["Cadastro sem compra", "Newsletter sem compra", "Carrinho abandonado", "Contato de outros canais"];
+  const nodes = fontes.map(f => ({ id: "f:" + f, col: 0, label: f, cor: cores[f] || "#888" }))
+    .concat([{ id: "nc", col: 1, label: "Ainda não comprou", cor: "#b9ab98" }, { id: "cl", col: 1, label: "Virou cliente", cor: "var(--good)" }])
+    .concat(semCompra.map(s => ({ id: "s:" + s, col: 2, label: s.replace(" sem compra", ""), nota: s === "Carrinho abandonado" ? "lista em Site/Showroom" : "", cor: "#b9ab98" })))
+    .concat([{ id: "c1", col: 2, label: "Comprou 1 vez", cor: "#7fb08a" }, { id: "cv", col: 2, label: "Voltou a comprar", cor: "var(--good)" },
+      { id: "c2", col: 3, label: "2 compras", cor: "#5d9b6c" }, { id: "c3", col: 3, label: "3 compras ou mais", nota: "fiéis", cor: "#2f7a45" }]);
+  const ag = {}, add = (s, t, v) => { const k = s + ">" + t; ag[k] = (ag[k] || 0) + v; };
+  S.forEach(([f, r, n]) => {
+    if (semCompra.includes(r)) { add("f:" + f, "nc", n); add("nc", "s:" + r, n); }
+    else { add("f:" + f, "cl", n); if (r === "1 compra") add("cl", "c1", n); else { add("cl", "cv", n); add("cv", r === "2 compras" ? "c2" : "c3", n); } }
+  });
+  return sankey(nodes, Object.entries(ag).map(([k, v]) => { const [s, t] = k.split(">"); return { s, t, v }; }), { h: 440, titulo: "De lead a cliente" });
+}
+function secFunilLeads(D, P) {
+  const F = P.funil, S = F.sankey || [];
+  const porF = {}; S.forEach(([f, r, n]) => { const x = porF[f] = porF[f] || { tot: 0, cli: 0, volta: 0 }; x.tot += n; if (/compra/.test(r) && !/sem compra/.test(r)) { x.cli += n; if (r !== "1 compra") x.volta += n; } });
+  const linhas = Object.entries(porF).sort((a, b) => b[1].tot - a[1].tot).map(([f, x]) => `<tr><td><b>${esc(f)}</b></td><td class="r">${nf0.format(x.tot)}</td><td class="r">${nf0.format(x.cli)}</td><td class="r">${pct(x.cli / (x.tot || 1))}</td><td class="r">${pct(x.volta / (x.cli || 1))}</td></tr>`).join("");
+  return `<section id="s-leads"><div class="kicker">Leads · ${esc(P.label)}</div><h2>De onde vem o lead e até onde ele chega</h2>
+    <p class="muted" style="max-width:900px">Cada pessoa que deixou contato (cadastro no site, newsletter, carrinho no checkout, contato no Bling ou já comprando) entra pela origem do 1º contato e segue até onde chegou. Conta quem teve o 1º contato no período escolhido.</p>
+    <div class="card sk-card">${sankeyLeads(F)}</div>
+    <div class="card scroll" style="margin-top:14px"><table><tr><th>Origem do lead</th><th class="r">Leads</th><th class="r">Viraram clientes</th><th class="r">Conversão</th><th class="r">Das clientes, voltaram</th></tr>${linhas}</table>
+      <p class="muted small" style="margin:8px 0 0">Bling = contatos e vendas do showroom, WhatsApp e eventos. Site antigo = clientes da Nuvemshop, que já foi desligada.</p></div></section>`;
+}
+
 // ================= painel único com drill-down (#/, #/site, #/showroom, #/eventos, #/tiktok, #/estoque, #/marketing, #/benchmark, #/clientes, #/plano[/aba], #/saude, #/board, #/vendas)
 const SLUG = { "Site": "site", "Showroom/WhatsApp": "showroom", "Eventos": "eventos", "TikTok Shop": "tiktok" };
 const NOME = Object.fromEntries(Object.entries(SLUG).map(([k, v]) => [v, k]));
@@ -1300,7 +1467,7 @@ function vGeral(D) {
     <a class="fundo" href="#/saude"><b>Saúde da empresa</b><span class="muted small">Receita por mês e o que subiu ou caiu em cada canal.</span></a>
     <a class="fundo" href="#/vendas"><b>Vendas e metas</b><span class="muted small">Meta dia a dia, canais, produtos e linhas.</span></a>
   </div></section>`;
-  return topo + probs + fundo;
+  return topo + secFunilCheckout(D) + probs + fundo;
 }
 
 function cartaoAlav(D, c) {   // reaproveita o cartão da seção top-down (meta 12 meses + quem atacar)
@@ -1352,6 +1519,7 @@ function rota() {
   $("conteudo").innerHTML = html;
   document.querySelectorAll("nav a[href^='#/']").forEach(x => x.classList.toggle("on", x.getAttribute("href") === "#/" + (a || "")));
   if (a === "site") ligarFunil();
+  if (!a || !NOME[a] && !['board','plano','saude','benchmark','estoque','marketing','clientes','vendas'].includes(a)) ligarFunilCheckout(D);
   if (a === "marketing") ligarAgenda(D);
   if (a === "plano") ligarPlano(D);
   if (a === "benchmark") ligarBenchmark(D);
