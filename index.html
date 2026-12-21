@@ -1416,36 +1416,36 @@ function secFunilLeads(D, P) {
 let NT = { pub: "" };
 function secNatal() {
   return `<section id="s-natal" style="padding-top:14px"><div class="kicker" style="color:var(--accent)">Showroom · Natal no Rio</div>
-    <h2 style="margin-top:0">Entrega em até 1 dia: o que oferecer, para quem e o que escrever</h2>
+    <h2 style="margin-top:0">Quem chamar para fechar pelo WhatsApp antes do Natal</h2>
     <div id="natal-c"><p class="muted small">Carregando a lista de Natal…</p></div></section>`;
 }
 function natalHTML(N) {
   if (!N) return '<p class="muted">Rode <code>python natal_rj.py</code> e republique o painel para ver a lista de Natal.</p>';
+  if (!N.linhas.length || !N.linhas[0].sugestoes) return '<p class="muted">Lista de Natal em formato antigo: rode <code>python natal_rj.py</code> e republique.</p>';
   const tams = t => Object.entries(t).map(([k, v]) => `<span class="${v <= 2 ? "muted" : ""}">${esc(k)}·${v}</span>`).join(" ");
-  const prods = N.produtos.map(p => `<tr><td><a href="${esc(p.link)}" target="_blank" rel="noopener"><b>${esc(p.nome)}</b></a>${p.festas ? ' <span class="pill a-testar">Festas</span>' : ""}</td>
-    <td class="r">${brl(p.preco)}</td><td class="r">${nf0.format(p.estoque)}</td><td class="small">${tams(p.tamanhos)}</td><td class="small muted">${esc(p.por_que)}</td></tr>`).join("");
-  const por = Object.fromEntries(N.resumo.map(r => [r.id, r]));
+  const prods = N.produtos.map(p => `<tr><td><a href="${esc(p.link)}" target="_blank" rel="noopener"><b>${esc(p.nome)}</b></a></td>
+    <td>${p.festas ? '<span class="pill a-testar">Lançamento</span>' : '<span class="muted small">Complementar</span>'}</td>
+    <td class="r">${brl(p.preco)}</td><td class="r">${nf0.format(p.estoque)}</td><td class="small">${tams(p.tamanhos)}</td><td class="r">${nf0.format(p.oferecido)}</td></tr>`).join("");
   const xs = N.linhas.filter(l => !NT.pub || l.publico_id === NT.pub);
-  const chips = `<span class="ag-als" style="margin:0"><button type="button" class="ag-al${NT.pub ? "" : " on"}" data-nt="">Todos (${N.linhas.length})</button>${N.resumo.filter(r => r.n).map(r => `<button type="button" class="ag-al${NT.pub === r.id ? " on" : ""}" data-nt="${r.id}">${esc(r.nome)} (${r.n})</button>`).join("")}</span>`;
-  const comoFalar = { carrinho: "Retomar o carrinho: as peças que ela escolheu + entrega em 1 dia.", vip: "Sem desconto: 'separei para você' no tamanho dela, foto no corpo.",
-    voltar: "Pela última compra: peça que combina com o que ela já tem.", compradoras: "Natal para ela ou para presentear, no tamanho dela.", leads: "Os mais vendidos do mês + tabela de medidas (não sabemos o tamanho)." };
-  const linhas = xs.map((l, i) => `<tr><td class="muted">${i + 1}</td><td><b>${esc(l.nome)}</b><div class="muted small">${esc(l.publico)} · ${esc(l.onde || "")}</div></td>
-      <td class="small">${l.tamanho ? `<b>${esc(l.tamanho)}</b>` : '<span class="muted">?</span>'}<div class="muted">${esc(l.costuma_comprar || "")}</div></td>
-      <td class="small">${l.no_carrinho ? `<div><span class="muted">no carrinho:</span> ${esc(l.no_carrinho)}</div>` : ""}${[[l.sugestao_1, l.link_1], [l.sugestao_2, l.link_2]].filter(s => s[0]).map(s => `<div><a href="${esc(s[1])}" target="_blank" rel="noopener">${esc(s[0])}</a></div>`).join("")}</td>
-      <td class="small nt-txt">${esc(l.texto)}</td>
+  const chips = `<span class="ag-als" style="margin:0"><button type="button" class="ag-al${NT.pub ? "" : " on"}" data-nt="">Todas (${N.linhas.length})</button>${N.resumo.filter(r => r.n).map(r => `<button type="button" class="ag-al${NT.pub === r.id ? " on" : ""}" data-nt="${r.id}">${esc(r.nome)} (${r.n})</button>`).join("")}</span>`;
+  const linhas = xs.map(l => `<tr><td class="muted">${l.rank}</td><td><b>${esc(l.nome)}</b><div class="muted small">${esc(l.onde || "")}</div><div class="muted small">${esc(l.por_que)}</div></td>
+      <td class="small">${l.tamanho ? `<b>${esc(l.tamanho)}</b>` : '<span class="muted">perguntar</span>'}</td>
+      <td class="small">${l.sugestoes.map((s, k) => `<div style="margin-bottom:4px">${k + 1}. <a href="${esc(s.link)}" target="_blank" rel="noopener">${esc(s.nome)}</a> · ${brl(s.preco)}<div class="muted">${esc(s.por)}</div></div>`).join("")}</td>
+      <td class="small nt-txt">${esc(l.texto).replace(/\n/g, "<br>")}</td>
       <td style="white-space:nowrap"><a class="abrir" style="margin:0" href="${esc(l.whatsapp)}" target="_blank" rel="noopener">WhatsApp ›</a><br><button type="button" class="nt-cp" data-i="${N.linhas.indexOf(l)}">Copiar texto</button></td></tr>`).join("");
-  const f = N.fora || {}, nf = Object.values(f).reduce((s, v) => s + v, 0);
-  return `<p class="veredito">${nf0.format(N.linhas.length)} clientes e leads do Rio para chamar até ${esc(N.prazo)}: pedindo até lá, com entrega em até 1 dia, chega antes do Natal.</p>
-    <div class="card scroll"><h3>Produtos em foco <span class="muted small">(estoque com grade, coleção Festas, cores de réveillon e o que precisa girar)</span></h3>
-      <table><tr><th>Produto</th><th class="r">Preço</th><th class="r">Estoque</th><th>Tamanhos</th><th>Por que</th></tr>${prods}</table>
-      <p class="muted small" style="margin:8px 0 0">Preço de tabela, sem desconto. Cada cliente recebe 2 destas peças com estoque no tamanho dela, de categorias diferentes, puxando pela categoria que ela mais compra.</p></div>
-    <div class="grid g2" style="margin-top:14px">${N.resumo.filter(r => r.n).map(r => `<div class="card"><h3>${esc(r.nome)} <span class="muted small">${r.n} pessoas</span></h3>
-      <p class="small">${esc(comoFalar[r.id] || "")}</p><p class="small muted">Mais oferecidos: ${r.produtos.map(p => esc(p[0])).join(", ")}</p></div>`).join("")}</div>
+  const f = N.fora || {}, R = N.regras || {};
+  return `<p class="veredito">As ${nf0.format(N.linhas.length)} clientes do Rio com mais chance de comprar agora. Cada uma recebe 3 peças no tamanho dela (1 que combina com o que ela já levou + 2 do lançamento de Natal) e fecha pelo WhatsApp: responde com o número e recebe o PIX. Pedindo até ${esc(N.prazo)}, chega antes do Natal.</p>
+    <div class="grid g2"><div class="card"><h3>Quem ficou de fora</h3><ul class="small">${Object.entries(f).map(([k, v]) => `<li>${nf0.format(v)} ${esc(k)}</li>`).join("")}</ul>
+      <p class="small muted" style="margin:6px 0 0">Nunca entram em nenhuma lista: ${esc((R.excluidas_sempre || []).join(", "))} (<code>excluir_clientes.json</code>). Eventos: ${esc((R.eventos_fora || []).join(" e "))}.</p></div>
+      <div class="card"><h3>Como foi feita a ordem</h3><p class="small">Mais compras e mais gasto, última compra entre 1 e 6 meses (o ciclo de volta), campeãs e fiéis na frente, tamanho conhecido e perto da Barra. Só quem já comprou e mora no Rio ou em Niterói.</p>
+      <p class="small muted" style="margin:0">Peça complementar = o mesmo modelo que ela levou em outra cor (levou o body branco, recebe o azul). Sem o modelo em estoque no tamanho dela, outra peça da categoria que ela mais compra.</p></div></div>
     <h3 style="margin:22px 0 8px">Quem chamar, com o texto pronto</h3>
     <div class="filtros">${chips}</div>
-    <div class="card scroll"><table class="nt-tab"><tr><th>#</th><th>Cliente</th><th>Tamanho</th><th>Oferecer</th><th>Texto</th><th></th></tr>${linhas}</table></div>
-    <p class="muted small">"WhatsApp ›" abre a conversa com o texto já escrito; a vendedora revisa e envia. Ordem: carrinho, campeãs, hora de voltar, compradoras, leads. Ficaram de fora ${nf0.format(nf)} (${Object.entries(f).map(([k, v]) => `${v} ${esc(k)}`).join(", ")}).
-      No PC: <code>03_Reports\\estrategia\\listas\\natal_rj_${esc(N.gerado_em)}.xlsx</code> · refazer: <code>python natal_rj.py</code></p>`;
+    <div class="card scroll"><table class="nt-tab"><tr><th>#</th><th>Cliente</th><th>Tam.</th><th>Peças</th><th>Texto</th><th></th></tr>${linhas}</table></div>
+    <p class="muted small">"WhatsApp ›" abre a conversa com o texto já escrito; a vendedora revisa, manda as fotos se ela pedir e envia o PIX. Confira o estoque antes de confirmar: a mesma peça vai para várias clientes.
+      No PC: <code>03_Reports\\estrategia\\listas\\natal_rj_${esc(N.gerado_em)}.xlsx</code> · refazer: <code>python natal_rj.py</code></p>
+    <div class="card scroll" style="margin-top:14px"><h3>Peças oferecidas <span class="muted small">(quantas clientes vão receber cada uma × estoque)</span></h3>
+      <table><tr><th>Produto</th><th>Tipo</th><th class="r">Preço</th><th class="r">Estoque</th><th>Tamanhos</th><th class="r">Oferecida para</th></tr>${prods}</table></div>`;
 }
 async function ligarNatal() {
   const c = $("natal-c"); if (!c) return;
