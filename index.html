@@ -1434,11 +1434,11 @@ function natalHTML(N) {
       <td class="small nt-txt">${esc(l.texto).replace(/\n/g, "<br>")}</td>
       <td style="white-space:nowrap"><a class="abrir" style="margin:0" href="${esc(l.whatsapp)}" target="_blank" rel="noopener">WhatsApp ›</a><br><button type="button" class="nt-cp" data-i="${N.linhas.indexOf(l)}">Copiar texto</button></td></tr>`).join("");
   const f = N.fora || {}, R = N.regras || {};
-  return `<p class="veredito">As ${nf0.format(N.linhas.length)} clientes do Rio com mais chance de comprar agora. Cada uma recebe 3 peças no tamanho dela (1 que combina com o que ela já levou + 2 do lançamento de Natal) e fecha pelo WhatsApp: responde com o número e recebe o PIX ou o link do cartão. Pedindo até ${esc(N.prazo)}, chega antes do Natal.</p>
+  return `<p class="veredito">As ${nf0.format(N.linhas.length)} clientes do Rio com mais chance de comprar agora. Cada uma recebe 3 peças no tamanho dela (2 lançamentos de Natal + 1 que combina com o que ela já levou), só de modelos com a grade quase completa, e fecha pelo WhatsApp: fala o que quer (ou pede para montarmos o carrinho), paga no PIX com 5% de desconto ou no cartão, e recebe em até 1 dia. Pedindo até ${esc(N.prazo)}, chega antes do Natal.</p>
     <div class="grid g2"><div class="card"><h3>Quem ficou de fora</h3><ul class="small">${Object.entries(f).map(([k, v]) => `<li>${nf0.format(v)} ${esc(k)}</li>`).join("")}</ul>
       <p class="small muted" style="margin:6px 0 0">Nunca entram em nenhuma lista: ${esc((R.excluidas_sempre || []).join(", "))} (<code>excluir_clientes.json</code>). Eventos: ${esc((R.eventos_fora || []).join(" e "))}.</p></div>
       <div class="card"><h3>Como foi feita a ordem</h3><p class="small">Mais compras e mais gasto, última compra entre 1 e 6 meses (o ciclo de volta), campeãs e fiéis na frente, tamanho conhecido e perto da Barra. Só quem já comprou e mora no Rio ou em Niterói.</p>
-      <p class="small muted" style="margin:0">Peça complementar = o mesmo modelo que ela levou em outra cor (levou o body branco, recebe o azul). Sem o modelo em estoque no tamanho dela, outra peça da categoria que ela mais compra.</p></div></div>
+      <p class="small muted" style="margin:0">Peça complementar: se ela levou uma peça de até R$ 500, o mesmo modelo em outra cor (levou o body branco, recebe o azul). Se levou uma peça cara (blazer, colete, alfaiataria), uma peça de outra categoria que combina com ela: blazer não recebe outro blazer.</p></div></div>
     <h3 style="margin:22px 0 8px">Quem chamar, com o texto pronto</h3>
     <div class="filtros">${chips}</div>
     <div class="card scroll"><table class="nt-tab"><tr><th>#</th><th>Cliente</th><th>Tam.</th><th>Peças</th><th>Texto</th><th></th></tr>${linhas}</table></div>
