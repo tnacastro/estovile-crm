@@ -295,6 +295,10 @@ svg.sankey text { paint-order: stroke; stroke: var(--surface); stroke-width: 4px
 svg.sankey .sk-t { font-size: 12.5px; fill: var(--ink, currentColor); }
 svg.sankey .sk-n { font-size: 11px; fill: var(--muted, #888); }
 svg.sankey path:hover { fill-opacity: .5; }
+
+.nt-tab td { vertical-align: top; }
+.nt-tab .nt-txt { min-width: 280px; max-width: 420px; line-height: 1.4; }
+.nt-cp { margin-top: 6px; font-size: 12px; }
 </style>
 </head>
 <body>
@@ -1408,6 +1412,53 @@ function secFunilLeads(D, P) {
       <p class="muted small" style="margin:8px 0 0">Bling = contatos e vendas do showroom, WhatsApp e eventos. Site antigo = clientes da Nuvemshop, que já foi desligada.</p></div></section>`;
 }
 
+// ================= Natal no Rio (natal_rj.py): produtos por público, texto pronto, entrega em até 1 dia
+let NT = { pub: "" };
+function secNatal() {
+  return `<section id="s-natal" style="padding-top:14px"><div class="kicker" style="color:var(--accent)">Showroom · Natal no Rio</div>
+    <h2 style="margin-top:0">Entrega em até 1 dia: o que oferecer, para quem e o que escrever</h2>
+    <div id="natal-c"><p class="muted small">Carregando a lista de Natal…</p></div></section>`;
+}
+function natalHTML(N) {
+  if (!N) return '<p class="muted">Rode <code>python natal_rj.py</code> e republique o painel para ver a lista de Natal.</p>';
+  const tams = t => Object.entries(t).map(([k, v]) => `<span class="${v <= 2 ? "muted" : ""}">${esc(k)}·${v}</span>`).join(" ");
+  const prods = N.produtos.map(p => `<tr><td><a href="${esc(p.link)}" target="_blank" rel="noopener"><b>${esc(p.nome)}</b></a>${p.festas ? ' <span class="pill a-testar">Festas</span>' : ""}</td>
+    <td class="r">${brl(p.preco)}</td><td class="r">${nf0.format(p.estoque)}</td><td class="small">${tams(p.tamanhos)}</td><td class="small muted">${esc(p.por_que)}</td></tr>`).join("");
+  const por = Object.fromEntries(N.resumo.map(r => [r.id, r]));
+  const xs = N.linhas.filter(l => !NT.pub || l.publico_id === NT.pub);
+  const chips = `<span class="ag-als" style="margin:0"><button type="button" class="ag-al${NT.pub ? "" : " on"}" data-nt="">Todos (${N.linhas.length})</button>${N.resumo.filter(r => r.n).map(r => `<button type="button" class="ag-al${NT.pub === r.id ? " on" : ""}" data-nt="${r.id}">${esc(r.nome)} (${r.n})</button>`).join("")}</span>`;
+  const comoFalar = { carrinho: "Retomar o carrinho: as peças que ela escolheu + entrega em 1 dia.", vip: "Sem desconto: 'separei para você' no tamanho dela, foto no corpo.",
+    voltar: "Pela última compra: peça que combina com o que ela já tem.", compradoras: "Natal para ela ou para presentear, no tamanho dela.", leads: "Os mais vendidos do mês + tabela de medidas (não sabemos o tamanho)." };
+  const linhas = xs.map((l, i) => `<tr><td class="muted">${i + 1}</td><td><b>${esc(l.nome)}</b><div class="muted small">${esc(l.publico)} · ${esc(l.onde || "")}</div></td>
+      <td class="small">${l.tamanho ? `<b>${esc(l.tamanho)}</b>` : '<span class="muted">?</span>'}<div class="muted">${esc(l.costuma_comprar || "")}</div></td>
+      <td class="small">${l.no_carrinho ? `<div><span class="muted">no carrinho:</span> ${esc(l.no_carrinho)}</div>` : ""}${[[l.sugestao_1, l.link_1], [l.sugestao_2, l.link_2]].filter(s => s[0]).map(s => `<div><a href="${esc(s[1])}" target="_blank" rel="noopener">${esc(s[0])}</a></div>`).join("")}</td>
+      <td class="small nt-txt">${esc(l.texto)}</td>
+      <td style="white-space:nowrap"><a class="abrir" style="margin:0" href="${esc(l.whatsapp)}" target="_blank" rel="noopener">WhatsApp ›</a><br><button type="button" class="nt-cp" data-i="${N.linhas.indexOf(l)}">Copiar texto</button></td></tr>`).join("");
+  const f = N.fora || {}, nf = Object.values(f).reduce((s, v) => s + v, 0);
+  return `<p class="veredito">${nf0.format(N.linhas.length)} clientes e leads do Rio para chamar até ${esc(N.prazo)}: pedindo até lá, com entrega em até 1 dia, chega antes do Natal.</p>
+    <div class="card scroll"><h3>Produtos em foco <span class="muted small">(estoque com grade, coleção Festas, cores de réveillon e o que precisa girar)</span></h3>
+      <table><tr><th>Produto</th><th class="r">Preço</th><th class="r">Estoque</th><th>Tamanhos</th><th>Por que</th></tr>${prods}</table>
+      <p class="muted small" style="margin:8px 0 0">Preço de tabela, sem desconto. Cada cliente recebe 2 destas peças com estoque no tamanho dela, de categorias diferentes, puxando pela categoria que ela mais compra.</p></div>
+    <div class="grid g2" style="margin-top:14px">${N.resumo.filter(r => r.n).map(r => `<div class="card"><h3>${esc(r.nome)} <span class="muted small">${r.n} pessoas</span></h3>
+      <p class="small">${esc(comoFalar[r.id] || "")}</p><p class="small muted">Mais oferecidos: ${r.produtos.map(p => esc(p[0])).join(", ")}</p></div>`).join("")}</div>
+    <h3 style="margin:22px 0 8px">Quem chamar, com o texto pronto</h3>
+    <div class="filtros">${chips}</div>
+    <div class="card scroll"><table class="nt-tab"><tr><th>#</th><th>Cliente</th><th>Tamanho</th><th>Oferecer</th><th>Texto</th><th></th></tr>${linhas}</table></div>
+    <p class="muted small">"WhatsApp ›" abre a conversa com o texto já escrito; a vendedora revisa e envia. Ordem: carrinho, campeãs, hora de voltar, compradoras, leads. Ficaram de fora ${nf0.format(nf)} (${Object.entries(f).map(([k, v]) => `${v} ${esc(k)}`).join(", ")}).
+      No PC: <code>03_Reports\\estrategia\\listas\\natal_rj_${esc(N.gerado_em)}.xlsx</code> · refazer: <code>python natal_rj.py</code></p>`;
+}
+async function ligarNatal() {
+  const c = $("natal-c"); if (!c) return;
+  let N;
+  try { N = (await carregarListas()).natal; } catch (x) { c.innerHTML = `<p class="muted">Não consegui abrir a lista (${esc(x.message || "erro")}). Use o Excel no PC.</p>`; return; }
+  const pintar = () => {
+    c.innerHTML = natalHTML(N);
+    c.querySelectorAll("[data-nt]").forEach(b => b.addEventListener("click", () => { NT.pub = b.dataset.nt; pintar(); }));
+    c.querySelectorAll(".nt-cp").forEach(b => b.addEventListener("click", async () => { await navigator.clipboard.writeText(N.linhas[+b.dataset.i].texto); b.textContent = "Copiado ✓"; setTimeout(() => b.textContent = "Copiar texto", 1500); }));
+  };
+  pintar();
+}
+
 // ================= painel único com drill-down (#/, #/site, #/showroom, #/eventos, #/tiktok, #/estoque, #/marketing, #/benchmark, #/clientes, #/plano[/aba], #/saude, #/board, #/vendas)
 const SLUG = { "Site": "site", "Showroom/WhatsApp": "showroom", "Eventos": "eventos", "TikTok Shop": "tiktok" };
 const NOME = Object.fromEntries(Object.entries(SLUG).map(([k, v]) => [v, k]));
@@ -1485,7 +1536,7 @@ function vAlavanca(D, slug) {
       ${barra(f, mt, M.frac, COR_ALAV[c])}${ritmo(f, mt, M.frac)}</div><div></div></div>` : ""}
     <div style="margin-top:18px;display:grid;grid-template-columns:minmax(0,1fr);gap:14px">${A.card.replace('class="td-c"', 'class="td-c so"')}</div></section>`;
   if (slug === "site") html += secQuemChamar(D, c) + secFunil(D) + secSite(D);
-  if (slug === "showroom") html += secQuemChamar(D, c) + secFisico(D, slug);
+  if (slug === "showroom") html += secNatal() + secQuemChamar(D, c) + secFisico(D, slug);
   if (slug === "eventos") html += secEventos(D) + secFisico(D, slug);
   html += `<section><div class="kicker">Mais fundo · ${esc(c)}</div><div class="fundo-g">
     <a class="fundo" href="#/vendas/${slug}"><b>Vendas de ${esc(c)}</b><span class="muted small">Meta dia a dia, produtos e linhas deste canal${slug === "site" ? ", ranking de anúncios" : ""}.</span></a>
@@ -1528,6 +1579,7 @@ function rota() {
   if (fr && a === "clientes") fr.addEventListener("load", () => { try { const s = fr.contentDocument.createElement("style");
     s.textContent = '#s-plano, #teaser, a[href="#s-plano"], #abas { display: none !important; }'; fr.contentDocument.head.append(s); } catch { } });
   ligarListas();
+  if (a === "showroom") ligarNatal();
   const ativo = document.querySelector("nav a.on"); if (ativo && ativo.scrollIntoView) ativo.scrollIntoView({ block: "nearest", inline: "center" });
   window.scrollTo(0, 0);
   if (a === "plano" && PL.aba) $("todas-acoes").scrollIntoView();
