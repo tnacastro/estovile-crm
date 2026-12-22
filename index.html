@@ -1528,7 +1528,7 @@ function secAno(D) {
   const tile = (l, v, c) => `<div class="tile"><div class="l">${l}</div><div class="v">${v}</div><div class="c">${c}</div></div>`;
   return `<section id="s-ano" style="padding-top:22px"><div class="kicker">Visão do ano · jan/26 a dez/27</div><h2>Realizado e meta, mês a mês</h2>
     <div class="tiles">
-      ${tile("Objetivo de 2027", mi(meta27), `<span class="muted">R$ 80 mil/mês de jan a jul, R$ 100 mil/mês de ago a dez</span>`)}
+      ${tile("Objetivo de 2027", mi(meta27), `<span class="muted">o dobro de 2026 · de ${mil(Math.min(...mesesEntre("2027-01", "2027-12").map(m => meta(m) || Infinity)))} (fev) a ${mil(Math.max(...mesesEntre("2027-01", "2027-12").map(m => meta(m) || 0)))} (nov e dez)</span>`)}
       ${tile("Realizado em 2027", mi(r27), mAtual < "2027-01" ? '<span class="muted">o ano ainda não começou</span>' : `<span class="muted">${pct(r27 / meta27)} do objetivo · meta até o mês passado ${mi(metaAteAgora)}</span>`)}
       ${tile("Realizado em 2026", mi(r26), `<span class="muted">${mAtual <= "2026-12" ? `com ${MES[+mAtual.slice(5) - 1]}/26 até o dia ${dia}` : "ano fechado"}</span>`)}
       ${tile("Crescimento que o objetivo pede", r26 ? (meta27 / r26 >= 1 ? "+" : "") + nf0.format((meta27 / r26 - 1) * 100) + "%" : "—", `<span class="muted">2027 contra 2026</span>`)}
@@ -1537,7 +1537,21 @@ function secAno(D) {
       <div class="ano-leg">${canais.map(c => `<span><i style="background:${COR_ALAV[c] || "#8a7f71"}"></i>${esc(c)}</span>`).join("")}
         <span><i class="ano-leg-meta"></i>meta (desde jan/27)</span><span><i class="ano-proj"></i>projeção do mês no ritmo atual</span></div>
       <p class="muted small" style="margin:8px 0 0">Números em mil reais. Verde: bateu a meta; vermelho: ficou abaixo. Os meses futuros mostram só a meta (contorno). Passe o mouse para ver por canal.</p></div>
+    ${tabelaMetas(V)}
   </section>`;
+}
+function tabelaMetas(V) {   // metas de 2027 por alavanca (metas_vendas.json), pedido do Lucas 22/12/26
+  const ms = mesesEntre("2027-01", "2027-12").filter(m => V.metas[m]);
+  if (!ms.length) return "";
+  const alv = ALAVS.filter(c => ms.some(m => (V.metas[m].canais || {})[c]));
+  const v = (m, c) => (V.metas[m].canais || {})[c] || 0, tA = c => ms.reduce((s, m) => s + v(m, c), 0), tot = ms.reduce((s, m) => s + V.metas[m].total, 0);
+  const k = x => x ? nf0.format(x / 1000) : '<span class="muted">—</span>';
+  return `<div class="card scroll" style="margin-top:14px"><h3>Metas de 2027 por alavanca <span class="muted small" style="font-weight:400">(mil reais)</span></h3><table>
+    <tr><th>Alavanca</th>${ms.map(m => `<th class="r">${MES[+m.slice(5) - 1]}</th>`).join("")}<th class="r">Ano</th><th class="r">%</th></tr>
+    ${alv.map(c => `<tr><td><b style="color:${COR_ALAV[c]}">${esc(c)}</b></td>${ms.map(m => `<td class="r">${k(v(m, c))}</td>`).join("")}<td class="r"><b>${k(tA(c))}</b></td><td class="r muted">${pct(tA(c) / tot)}</td></tr>`).join("")}
+    <tr><td><b>Total</b></td>${ms.map(m => `<td class="r"><b>${k(V.metas[m].total)}</b></td>`).join("")}<td class="r"><b>${k(tot)}</b></td><td></td></tr>
+    <tr><td class="muted small">Por quê</td>${ms.map(m => `<td class="small muted" style="min-width:90px;vertical-align:top">${esc(V.metas[m].por_que || "")}</td>`).join("")}<td></td><td></td></tr>
+  </table></div>`;
 }
 function secIndicadores(D) {
   const V = D.vendas; if (!V) return "";
