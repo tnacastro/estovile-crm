@@ -449,12 +449,15 @@ function renderMetas() {
   } else {
     const fr = Object.entries(mt.fracao).map(([k, v]) => `${k} ${pct(v)}`).join(" · ");
     $("meta-lead").innerHTML = `Meta de <b>${brl(mt.total)}</b> em ${mesLong(m)}, dividida entre os canais pela ${esc(mt.base)}: ${esc(fr)}. `
-      + (corrente ? `Hoje é o dia ${dia} de ${nd}: o "esperado até hoje" é a meta × ${dia}/${nd} (ritmo linear). A projeção mantém a média diária do mês até agora.` : futuro ? "Mês ainda não começou." : "Mês fechado.");
+      + (corrente ? `Hoje é o dia ${dia} de ${nd}: o "esperado até hoje" é a meta × ${dia}/${nd} (ritmo linear). A projeção mantém a média diária do mês até agora; em Eventos, só conta o que já foi vendido mais algum evento cadastrado que ainda vai acontecer no mês.` : futuro ? "Mês ainda não começou." : "Mês fechado.");
   }
   const grupos = ["Total", ...(mt ? Object.keys(mt.canais) : [SITE, DIRETA, EVENTOS].filter(g => real(g) > 0))];
   $("metas").innerHTML = grupos.map(g => {
     const r = real(g), alvo = mt ? (g === "Total" ? mt.total : mt.canais[g]) : null, p = peds(g);
-    const esp = alvo != null ? alvo * dia / nd : null, proj = dia ? r / dia * nd : null;
+    const evR = g === EVENTOS ? r : g === "Total" ? real(EVENTOS) : 0, evF = corrente ? (D.eventos_planejados || []).filter(e => e[0].slice(0, 7) === m && e[0] > HOJE).reduce((s, e) => s + e[1], 0) : 0;
+    // Eventos não têm ritmo diário: projeção = vendido + evento cadastrado que ainda vai acontecer; esperado até hoje = meta menos esse evento
+    const esp = alvo != null ? (g === EVENTOS ? Math.max(0, alvo - evF) : g === "Total" && mt ? (alvo - (mt.canais[EVENTOS] || 0)) * dia / nd + Math.max(0, (mt.canais[EVENTOS] || 0) - evF) : alvo * dia / nd) : null;
+    const proj = dia ? (r - evR) / dia * nd + evR + (g === EVENTOS || g === "Total" ? evF : 0) : null;
     const falta = alvo != null ? Math.max(0, alvo - r) : null, rest = nd - dia, porDia = rest > 0 && falta != null ? falta / rest : null;
     const ating = div(r, alvo), ritmo = div(r, esp);
     const st = alvo == null ? "" : ritmo == null ? "" : ritmo >= 1 ? ["up", "No ritmo"] : ritmo >= 0.85 ? ["warn", "Um pouco abaixo"] : ["down", "Abaixo do ritmo"];
