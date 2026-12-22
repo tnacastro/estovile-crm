@@ -228,6 +228,9 @@ tr.camp-on td { background: var(--soft); }
 .dd-c { display: flex; flex-direction: column; min-width: 0; }
 .dd-c.fut { opacity: .35; }
 .dd-c .ano-v { font-size: 10px; }
+.pm-bar { display: flex; height: 34px; border-radius: 6px; overflow: hidden; margin-bottom: 10px; }
+.pm-bar span { display: flex; align-items: center; justify-content: center; color: #fff; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.fr-lbl { font-size: 11px; color: var(--ink2); text-transform: uppercase; letter-spacing: .05em; }
 .fr-g { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 @media (max-width: 900px) { .fr-g { grid-template-columns: 1fr; } }
 .fr-top { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 8px; }
@@ -1696,14 +1699,15 @@ function secFrentes(D) {
   const a = D.analises.venda_fisica || {}, x = a.extra || {}, F = x.frentes || [], E = (D.base.top_down || {}).eventos || {};
   const pubs = ((D.base.top_down || { canais: {} }).canais["Showroom/WhatsApp"] || {}).publicos || [], nomePub = id => (pubs.find(p => p.id === id) || {}).nome;
   const tile = (l, v, c) => `<div class="tile"><div class="l">${l}</div><div class="v">${v}</div><div class="c">${c}</div></div>`;
-  const R = x.ritmo_semanal, S = x.saude_showroom || {};
-  const cards = F.map((f, i) => `<div class="card fr-card"><div class="fr-top"><span class="fr-n">${i + 1}</span><div><h3 style="margin:0">${esc(f.titulo)}</h3><div class="fr-hoje">${esc(f.hoje || "")}</div></div>
+  const R = x.ritmo_semanal, S = x.saude_showroom || {}, PA = ((x.plano_meta || {}).alavancas || []);
+  const lista = (PA.length ? PA.map(a => ({ ...a, hoje: a.antes, diagnostico: (a.diagnostico || "") + (a.depois ? " Para a meta: " + a.depois : "") })) : F).slice().sort((a, b) => (b.potencial_rs || 0) - (a.potencial_rs || 0));
+  const cards = lista.map((f, i) => `<div class="card fr-card"><div class="fr-top"><span class="fr-n">${i + 1}</span><div><h3 style="margin:0">${esc(f.titulo)}</h3><div class="fr-hoje">${esc(f.hoje || "")}</div></div>
       ${f.potencial_rs ? `<div class="fr-pot">+${mil(f.potencial_rs)}<div class="muted small">potencial</div></div>` : ""}</div>
       <p class="small">${esc(f.diagnostico || "")}</p>${f.conta ? `<p class="muted small">${esc(f.conta)}</p>` : ""}
       <table class="fr-tab"><tr><th>Ação</th><th>Dono</th><th>Prazo</th><th>Meta</th></tr>
-      ${(f.acoes || []).map(c => `<tr><td>${esc(c.acao)}${c.publico_id && nomePub(c.publico_id) ? `<div><a href="#" class="abrir" style="margin:0" data-abrir-lista="${esc(c.publico_id)}">Lista: ${esc(nomePub(c.publico_id))} ›</a></div>` : ""}</td>
+      ${(f.acoes || []).slice().sort((a, b) => (b.meta_rs || 0) - (a.meta_rs || 0)).map(c => `<tr><td>${c.frente ? `<div class="fr-lbl">${esc(c.frente)}</div>` : ""}${esc(c.acao)}${c.publico_id && nomePub(c.publico_id) ? `<div><a href="#" class="abrir" style="margin:0" data-abrir-lista="${esc(c.publico_id)}">Lista: ${esc(nomePub(c.publico_id))} ›</a></div>` : ""}</td>
         <td class="small">${esc(c.dono || "")}</td><td class="small" style="white-space:nowrap"><b>${dBR(c.prazo)}</b></td><td class="small">${esc(c.meta || "")}${c.meta_rs ? `<div><b>${mil(c.meta_rs)}</b></div>` : ""}</td></tr>`).join("")}</table></div>`).join("");
-  return `<section id="s-frentes"><div class="kicker">Showroom/WhatsApp · onde aumentar a receita</div><h2>As 4 frentes</h2>
+  return `<section id="s-frentes"><div class="kicker">Showroom/WhatsApp · plano de ação</div><h2>${PA.length ? "Plano de ação por alavanca" : "As 4 frentes"} <span class="muted small" style="font-family:var(--sans)">do maior para o menor potencial</span></h2>
     ${S.resumo ? `<p class="veredito">${esc(S.resumo)}</p>` : ""}${S.novas_vs_recorrentes ? `<p class="muted">${esc(S.novas_vs_recorrentes)}</p>` : ""}
     <div class="tiles">
       ${tile("Malas em aberto", mil((E.malas || {}).valor), `<span class="muted">${(E.malas || {}).pedidos || 0} pedidos "Em aberto" no Bling: ainda não contam como venda</span>`)}
@@ -1717,13 +1721,40 @@ function secFrentes(D) {
       <p class="muted small">${esc(R.premissa || "")}</p></div>` : ""}
   </section>`;
 }
+// ---------- Showroom: como bater a meta = malas + visitas + WhatsApp (pedido do Lucas, 22/12/26)
+const AL_SH = [["malas", "Malas fechadas", "#b8860b"], ["visitas", "Visitas ao showroom", "var(--accent)"], ["whatsapp", "Vendas pelo WhatsApp", "#2e8b57"]];
+let PM = { mes: null };
+function secMetaShowroom(D) {
+  const P = ((D.analises.venda_fisica || {}).extra || {}).plano_meta;
+  if (!P || !(P.meses || []).length) return "";
+  const m = P.meses.find(x => x.mes === PM.mes) || P.meses[0], nomeM = k => `${MES[+k.slice(5) - 1]}/${k.slice(2, 4)}`;
+  const alav = Object.fromEntries((P.alavancas || []).map(a => [a.id, a]));
+  const tot = m.meta_rs || 1, seg = (v, c, t) => v > 0 ? `<span title="${esc(t)}: ${mil(v)}" style="width:${v / tot * 100}%;background:${c}">${v / tot > 0.09 ? mil(v) : ""}</span>` : "";
+  const barra = `<div class="pm-bar">${seg(m.feito_rs, "var(--ink2)", "Já feito")}${AL_SH.map(([k, n, c]) => seg((m[k] || {}).receita_rs, c, n)).join("")}</div>
+    <div class="ano-leg"><span><i style="background:var(--ink2)"></i>Já feito ${mil(m.feito_rs || 0)}</span>${AL_SH.map(([k, n, c]) => `<span><i style="background:${c}"></i>${n} ${mil((m[k] || {}).receita_rs)}</span>`).join("")}<span>= meta ${mil(m.meta_rs)}</span></div>`;
+  const qtd = (k, x) => k === "visitas" ? `${nf0.format(x.visitas || 0)} visitas → ${nf0.format(x.vendas || 0)} vendas` : k === "whatsapp" ? `${nf0.format(x.conversas || 0)} conversas → ${nf0.format(x.vendas || 0)} vendas` : `${nf0.format(x.vendas || 0)} malas fechadas`;
+  const linhas = AL_SH.map(([k, n, c]) => { const x = m[k] || {}, a = alav[k] || {};
+    return `<tr><td><b style="color:${c}">${n}</b></td><td class="small">${esc(a.antes || "")}</td><td class="small">${esc(a.depois || "")}</td>
+      <td class="small" style="white-space:nowrap">${qtd(k, x)}${x.ticket ? `<div class="muted">ticket ${brl(x.ticket)}</div>` : ""}</td>
+      <td class="r"><b>${mil(x.receita_rs)}</b></td><td class="muted small">${esc(x.conta || "")}</td></tr>`; }).join("");
+  return `<section id="s-meta-show"><div class="kicker">Showroom/WhatsApp · como bater a meta</div><h2>Malas + visitas + WhatsApp = a meta</h2>
+    <div class="filtros"><span class="ag-als" style="margin:0">${P.meses.map(x => `<button type="button" class="ag-al${x.mes === m.mes ? " on" : ""}" data-pm="${x.mes}">${nomeM(x.mes)}</button>`).join("")}</span>
+      <span class="small muted">meta ${mil(m.meta_rs)} · feito ${mil(m.feito_rs || 0)} · falta <b>${mil(m.falta_rs)}</b>${m.semanas_restantes ? ` em ${nf1.format(m.semanas_restantes)} semanas` : ""}</span></div>
+    <div class="card">${barra}</div>
+    <div class="card scroll"><table><tr><th>Alavanca</th><th>Antes (hoje)</th><th>Depois (para bater a meta)</th><th>Quanto fechar</th><th class="r">Receita</th><th>Conta</th></tr>${linhas}</table></div>
+    ${P.premissas ? `<p class="muted small"><b>Premissas:</b> ${esc(P.premissas)}</p>` : ""}${P.medir ? `<div class="nota"><b>Medir:</b> ${esc(P.medir)}</div>` : ""}
+  </section>`;
+}
+function ligarMetaShowroom(D) {
+  document.querySelectorAll("[data-pm]").forEach(b => b.addEventListener("click", () => { PM.mes = b.dataset.pm; const y = window.scrollY; $("s-meta-show").outerHTML = secMetaShowroom(D); ligarMetaShowroom(D); window.scrollTo(0, y); }));
+}
 function ligarAbrirLista() {
   document.querySelectorAll("[data-abrir-lista]").forEach(b => b.addEventListener("click", e => { e.preventDefault();
     const d = document.querySelector(`details.lista[data-lista="${b.dataset.abrirLista}"]`); if (!d) return; d.open = true; d.scrollIntoView({ behavior: "smooth", block: "start" }); }));
 }
 function vShowroom(D) {
   const c = "Showroom/WhatsApp";
-  return migalha([c]) + secCanalMes(D, c) + secAno(D, c) + secFrentes(D) + secNatal(D) +
+  return migalha([c]) + secCanalMes(D, c) + secAno(D, c) + secMetaShowroom(D) + secFrentes(D) + secNatal(D) +
     `<section><div class="kicker">${esc(c)} · listas</div><h2>Quem chamar</h2>
       <p class="muted" style="max-width:860px">As listas ficam fechadas: abra só a que for usar, ou baixe a planilha. Cada pessoa está em uma lista só no painel inteiro.</p>
       ${listasDe(D, c)}</section>`;
@@ -1854,7 +1885,7 @@ function rota() {
   if (fr && a === "clientes") fr.addEventListener("load", () => { try { const s = fr.contentDocument.createElement("style");
     s.textContent = '#s-plano, #teaser, a[href="#s-plano"], #abas { display: none !important; }'; fr.contentDocument.head.append(s); } catch { } });
   ligarListas();
-  if (a === "showroom") { ligarNatal(); ligarCanalMes(D, "Showroom/WhatsApp"); ligarAbrirLista(); }
+  if (a === "showroom") { ligarNatal(); ligarCanalMes(D, "Showroom/WhatsApp"); ligarMetaShowroom(D); ligarAbrirLista(); }
   const ativo = document.querySelector("nav a.on"); if (ativo && ativo.scrollIntoView) ativo.scrollIntoView({ block: "nearest", inline: "center" });
   window.scrollTo(0, 0);
   if (a === "plano" && PL.aba) $("todas-acoes").scrollIntoView();
