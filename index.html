@@ -231,6 +231,12 @@ tr.camp-on td { background: var(--soft); }
 .pm-bar { display: flex; height: 34px; border-radius: 6px; overflow: hidden; margin-bottom: 10px; }
 .pm-bar span { display: flex; align-items: center; justify-content: center; color: #fff; font-size: 12px; font-weight: 600; white-space: nowrap; }
 .fr-lbl { font-size: 11px; color: var(--ink2); text-transform: uppercase; letter-spacing: .05em; }
+.evc-g { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+@media (max-width: 900px) { .evc-g { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.evc { background: var(--card, #fff); border: 1px solid var(--line); border-top: 4px solid; border-radius: 8px; padding: 10px 12px; }
+.evc-m { font-family: var(--serif); font-size: 18px; }
+.evc-n { display: block; margin-top: 4px; }
+.evc-k { margin-top: 6px; font-size: 18px; }
 .fr-g { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 @media (max-width: 900px) { .fr-g { grid-template-columns: 1fr; } }
 .fr-top { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 8px; }
@@ -931,7 +937,7 @@ function tabelaLista(L, id) {
       <td class="muted">${esc(l.segmento || "")}</td></tr>`).join("")}</table>`;
 }
 function ligarListas() {
-  document.querySelectorAll("details.lista").forEach(d => d.addEventListener("toggle", async () => {
+  document.querySelectorAll("details.lista[data-lista]").forEach(d => d.addEventListener("toggle", async () => {
     if (!d.open || d.dataset.ok) return;
     try { const L = await carregarListas(); d.querySelector(".tab").innerHTML = tabelaLista(L, d.dataset.lista); d.dataset.ok = 1; }
     catch (x) { d.querySelector(".tab").innerHTML = `<p class="muted small" style="margin:8px">Não consegui abrir as listas (${esc(x.message || "erro")}). Use o arquivo no PC.</p>`; }
@@ -1748,6 +1754,117 @@ function secMetaShowroom(D) {
 function ligarMetaShowroom(D) {
   document.querySelectorAll("[data-pm]").forEach(b => b.addEventListener("click", () => { PM.mes = b.dataset.pm; const y = window.scrollY; $("s-meta-show").outerHTML = secMetaShowroom(D); ligarMetaShowroom(D); window.scrollTo(0, y); }));
 }
+// ---------- aba Eventos (pedido do Lucas, 22/12/26): calendário 2027 (1 por mês, intercalando base x aquisição),
+// meta e mix de cada evento (lançamento + carro-chefe + baixo giro com preço de evento), convites do RJ (WhatsApp + e-mail)
+const EV_TIPO = { clientes: ["Clientes da base", "#8a5cc2"], aquisicao: ["Novas clientes (parceiras)", "#2a8c8c"], sem_evento: ["Sem evento", "#b9ab98"], bazar: ["Bazar", "#c0623d"], loja: ["Loja temporária", "#b8860b"] };
+const EV_GRUPO = { "Lançamento": "#8a5cc2", "Carro-chefe": "var(--good)", "Baixo giro": "#c0623d" };
+let EVS = { ev: null };
+const evTipo = t => EV_TIPO[t] || [t || "", "var(--ink2)"];
+function convNome(D, id) {
+  const C = (((D.base.top_down || {}).eventos || {}).convites) || {};
+  for (const gs of Object.values(C)) for (const g of gs) if (g.id === id) return g;
+  return null;
+}
+function secEvCalendario(D) {
+  const A = D.analises.eventos || {}, x = A.extra || {}, cal = x.calendario_2027 || [], H = ((D.base.top_down || {}).eventos || {}).historico || {};
+  const nomeM = k => `${MES[+k.slice(5) - 1]}/${k.slice(2, 4)}`;
+  const tot = cal.reduce((s, c) => s + (c.meta_rs || 0), 0), totP = cal.reduce((s, c) => s + (c.meta_planilha_rs || 0), 0);
+  const n = t => cal.filter(c => c.tipo === t).length;
+  const cards = cal.map(c => { const [tn, cor] = evTipo(c.tipo);
+    return `<div class="evc" style="border-top-color:${cor}"><div class="evc-m">${nomeM(c.mes)}${c.status && /nina/i.test(c.status) ? ' <span class="pill" title="definido pela Nina">Nina</span>' : ""}</div>
+      <div class="small" style="color:${cor};font-weight:600">${esc(tn)}</div>
+      ${c.tipo === "sem_evento" ? `<div class="muted small">${esc(c.nome || "")}</div>` : `<b class="evc-n">${esc(c.nome || "")}</b>
+      <div class="muted small">${c.data_sugerida ? dBR(c.data_sugerida) : ""}${c.local ? " · " + esc(c.local) : ""}</div>
+      <div class="evc-k"><b>${mil(c.meta_rs)}</b>${c.meta_planilha_rs != null && Math.abs((c.meta_planilha_rs || 0) - (c.meta_rs || 0)) > 500 ? `<span class="muted small"> (planilha ${mil(c.meta_planilha_rs)})</span>` : ""}</div>
+      <div class="muted small">${c.vendas ? nf0.format(c.vendas) + " vendas" : ""}${c.ticket ? " × " + brl(c.ticket) : ""}${c.clientes_novas ? " · " + nf0.format(c.clientes_novas) + " novas" : ""}</div>
+      ${c.parceiras ? `<div class="small" style="margin-top:4px"><b>Parceiras:</b> ${esc(c.parceiras)}</div>` : ""}`}
+      ${c.por_que ? `<div class="muted small" style="margin-top:6px">${esc(c.por_que)}</div>` : ""}</div>`; }).join("");
+  const hl = (x.historico_leitura || []).map(h => { const v = H[h.evento] || {};
+    return `<tr><td><b>${esc(h.evento)}</b><div class="muted small">${dBR(v.data)}</div></td><td><span style="color:${evTipo(h.tipo)[1]}">${esc(evTipo(h.tipo)[0])}</span></td>
+      <td class="r">${brl(v.receita)}</td><td class="r">${v.pedidos ?? ""}</td><td class="r">${brl(v.ticket)}</td><td class="r">${v.clientes_novas ?? ""} <span class="muted small">de ${v.clientes ?? ""}</span></td><td class="small">${esc(h.o_que_ensina)}</td></tr>`; }).join("");
+  return `<section id="s-ev-cal"><div class="kicker">Eventos · 2027 até agora</div><h2>Quantos eventos e quando</h2>
+    ${x.quantos_eventos ? `<p class="veredito">${esc(x.quantos_eventos.resposta)}</p><p class="muted small">${esc(x.quantos_eventos.conta || "")}</p>` : ""}
+    <div class="tiles">
+      <div class="tile"><div class="l">Eventos em 2027</div><div class="v">${n("clientes") + n("aquisicao")}</div><div class="c"><span class="muted">${n("clientes")} com clientes da base · ${n("aquisicao")} de aquisição · ${n("sem_evento")} meses sem evento</span></div></div>
+      <div class="tile"><div class="l">Meta dos eventos no plano</div><div class="v">${mil(tot)}</div><div class="c"><span class="muted">meta de Eventos na planilha de 2027: ${mil(totP)}</span></div></div>
+      ${x.giro_estoque ? `<div class="tile"><div class="l">Estoque parado que o plano gira</div><div class="v">${nf0.format(x.giro_estoque.pecas_no_plano || 0)} peças</div><div class="c"><span class="muted">de ${nf0.format(x.giro_estoque.pecas_paradas_hoje || 0)} paradas hoje · ${mil(x.giro_estoque.valor_custo_girado)} a custo</span></div></div>` : ""}
+    </div>
+    <div class="evc-g">${cards}</div>
+    <div class="ano-leg" style="margin-top:8px">${["clientes", "aquisicao", "sem_evento"].map(t => `<span><i style="background:${evTipo(t)[1]}"></i>${evTipo(t)[0]}</span>`).join("")}<span>"Nina" = já definido no doc dela; o resto é proposta</span></div>
+    ${x.metas_vs_plano ? `<div class="nota" style="margin-top:12px"><b>Meta × plano:</b> ${esc(x.metas_vs_plano)}</div>` : ""}
+    ${x.giro_estoque ? `<p class="muted small">${esc(x.giro_estoque.efeito || "")} ${esc(x.giro_estoque.conta || "")}</p>` : ""}
+    ${hl ? `<h3 style="margin:24px 0 8px">O que os eventos passados ensinam</h3><div class="card scroll"><table><tr><th>Evento</th><th>Tipo</th><th class="r">Receita</th><th class="r">Vendas</th><th class="r">Ticket</th><th class="r">Clientes novas</th><th>O que ensina</th></tr>${hl}</table></div>` : ""}
+  </section>`;
+}
+function secEvProximo(D) {
+  const evs = ((D.analises.eventos || {}).extra || {}).eventos || [];
+  if (!evs.length) return "";
+  const e = evs.find(v => v.id === EVS.ev) || evs[0], [tn, cor] = evTipo(e.tipo);
+  const totMix = (e.mix || []).reduce((s, g) => s + (g.meta_rs || 0), 0) || 1;
+  const barra = `<div class="pm-bar">${(e.mix || []).map(g => `<span style="width:${(g.meta_rs || 0) / totMix * 100}%;background:${EV_GRUPO[g.grupo] || "var(--ink2)"}" title="${esc(g.grupo)}">${esc(g.grupo)} ${mil(g.meta_rs)}</span>`).join("")}</div>`;
+  const mix = (e.mix || []).map(g => `<div class="card scroll"><div class="kicker" style="color:${EV_GRUPO[g.grupo] || "var(--ink2)"}">${esc(g.grupo)} · meta ${mil(g.meta_rs)} · ${nf0.format(g.pecas || 0)} peças</div>
+    <table><tr><th>Peça</th><th class="r">Estoque</th><th class="r">Preço</th><th class="r">No evento</th><th class="r">Vender</th><th>Por quê</th></tr>
+    ${(g.produtos || []).map(p => { const desc = p.preco && p.preco_evento && p.preco_evento < p.preco ? Math.round((1 - p.preco_evento / p.preco) * 100) : 0;
+      return `<tr><td>${esc(p.modelo)}<div class="muted small">${esc(p.cor || "")}</div></td><td class="r">${p.estoque ?? ""}</td><td class="r">${brl(p.preco)}</td>
+        <td class="r">${desc ? `<b>${brl(p.preco_evento)}</b><div class="small" style="color:var(--accent)">−${desc}%</div>` : brl(p.preco_evento || p.preco)}</td>
+        <td class="r">${p.pecas_meta ?? ""}</td><td class="muted small">${esc(p.por_que || "")}</td></tr>`; }).join("")}</table></div>`).join("");
+  const conv = (e.convites || []).slice().sort((a, b) => (a.data || "").localeCompare(b.data || "")).map(c => `<tr>
+    <td style="white-space:nowrap"><b>${dBR(c.data)}</b><div class="muted small">${c.dias_antes != null ? (c.dias_antes > 0 ? c.dias_antes + " dias antes" : c.dias_antes === 0 ? "no dia" : -c.dias_antes + " dias depois") : ""}</div></td>
+    <td><span class="pill" style="color:${AL_COR[c.canal] || "var(--ink2)"}">${esc(c.canal)}</span>${c.mensagem ? `<div class="muted small">mensagem ${esc(c.mensagem)}</div>` : ""}</td>
+    <td class="small">${(c.para || []).map(id => { const g = convNome(D, id); return g ? `<a href="#" data-abrir-conv="${esc(id)}">${esc(g.nome)}</a> <span class="muted">(${nf0.format(c.canal === "E-mail" ? g.com_email : g.com_telefone)})</span>` : esc(id); }).join("<br>")}</td>
+    <td class="small">${c.assunto ? `<b>Assunto: ${esc(c.assunto)}</b><br>` : ""}${esc(c.texto || "").replace(/\n/g, "<br>")}${c.objetivo ? `<div class="muted">${esc(c.objetivo)}</div>` : ""}</td>
+    <td>${c.texto ? `<button type="button" data-copiar-txt="${esc(c.texto)}">Copiar</button>` : ""}</td></tr>`).join("");
+  const acoes = (e.acoes || []).slice().sort((a, b) => (a.prazo || "").localeCompare(b.prazo || "")).map(a => `<tr><td>${esc(a.acao)}</td><td class="small">${esc(a.dono || "")}</td><td class="small" style="white-space:nowrap"><b>${dBR(a.prazo)}</b></td><td class="small">${esc(a.meta || "")}</td></tr>`).join("");
+  return `<section id="s-ev-prox"><div class="kicker">Eventos · os próximos</div><h2>Meta, o que vender e como convidar</h2>
+    <div class="filtros"><span class="ag-als" style="margin:0">${evs.map(v => `<button type="button" class="ag-al${v.id === e.id ? " on" : ""}" data-ev="${esc(v.id)}">${dBR(v.data)} · ${esc(v.nome)}</button>`).join("")}</span></div>
+    <div class="ev-card" style="border-left-color:${cor}"><div class="kicker" style="color:${cor}">${esc(tn)} · ${dBR(e.data)}${e.local ? " · " + esc(e.local) : ""}</div><h3>${esc(e.nome)}</h3>
+      <div class="ev-k"><div><b>${mil(e.meta_rs)}</b>meta do evento</div><div><b>${nf0.format(e.vendas || 0)}</b>vendas a ${brl(e.ticket)}</div>${e.presenca_meta ? `<div><b>${esc(e.presenca_meta)}</b>presença</div>` : ""}</div></div>
+    <h3 style="margin:20px 0 8px">Meta dentro do evento</h3><div class="card">${barra}<div class="ano-leg">${Object.entries(EV_GRUPO).map(([g, c]) => `<span><i style="background:${c}"></i>${g}</span>`).join("")}<span>preço "no evento" do baixo giro = sugestão, nunca abaixo de custo × 1,3; o preço da loja não muda</span></div></div>
+    <div class="grid" style="gap:14px">${mix}</div>
+    ${conv ? `<h3 style="margin:24px 0 8px">Convites: quando, por onde e para quem</h3><div class="card scroll"><table><tr><th>Quando</th><th>Canal</th><th>Para quem</th><th>Mensagem</th><th></th></tr>${conv}</table></div>
+      <p class="muted small">O número ao lado de cada público é quantas pessoas têm telefone (WhatsApp) ou e-mail (E-mail). Só quem mora no RJ.</p>` : ""}
+    ${acoes ? `<h3 style="margin:24px 0 8px">Ações</h3><div class="card scroll"><table class="fr-tab"><tr><th>Ação</th><th>Dono</th><th>Prazo</th><th>Meta</th></tr>${acoes}</table></div>` : ""}
+  </section>`;
+}
+function secEvListas(D) {
+  const C = (((D.base.top_down || {}).eventos || {}).convites) || {};
+  if (!Object.keys(C).length) return "";
+  const bloco = (tipo, g) => `<details class="lista" data-conv="${tipo}:${esc(g.id)}"><summary>
+      <div><b>${esc(g.nome)}</b><div class="muted small">${esc(g.regra)}</div></div>
+      <div><div class="n">${nf0.format(g.n)}</div><div class="muted small">${nf0.format(g.com_telefone)} WhatsApp · ${nf0.format(g.com_email)} e-mail · ${nf0.format(g.perto_da_barra)} perto da Barra</div></div></summary>
+    <div class="acoes-l"><button type="button" data-conv-csv="${tipo}:${esc(g.id)}">Baixar planilha (abre no Excel)</button><span class="muted small">No PC, todas: <code>03_Reports\\estrategia\\listas\\convites_eventos.xlsx</code></span></div>
+    <div class="tab"><p class="muted small" style="margin:8px">Carregando…</p></div></details>`;
+  return `<section id="s-ev-listas"><div class="kicker">Eventos · quem convidar (só RJ)</div><h2>Listas de convite por público</h2>
+    <p class="muted" style="max-width:860px">Dentro de cada tipo de evento, cada pessoa está em um grupo só. As listas ficam fechadas: abra a que for usar ou baixe a planilha.</p>
+    <div class="grid g2"><div><h3 style="color:${EV_TIPO.clientes[1]}">Evento com clientes da base</h3>${(C.clientes || []).map(g => bloco("clientes", g)).join("")}</div>
+      <div><h3 style="color:${EV_TIPO.aquisicao[1]}">Evento de aquisição (novas clientes)</h3>${(C.aquisicao || []).map(g => bloco("aquisicao", g)).join("")}</div></div></section>`;
+}
+function tabelaConv(linhas) {
+  if (!linhas || !linhas.length) return '<p class="muted small" style="margin:8px">Ninguém neste grupo agora.</p>';
+  return `<table><tr><th>#</th><th>Nome</th><th>WhatsApp</th><th>E-mail</th><th>Onde</th><th>Eventos</th><th class="r">Compras</th><th>Última</th></tr>
+    ${linhas.map((l, i) => `<tr><td class="muted">${i + 1}</td><td>${esc(l.nome)}</td><td>${l.telefone ? `<a href="${waLink(l.telefone)}" target="_blank" rel="noopener">${esc(l.telefone)}</a>` : ""}</td>
+      <td class="small">${esc(l.email || "")}</td><td>${esc(l.bairro || l.zona || "")}</td><td class="small">${esc(l.eventos_que_foi || "")}</td><td class="r">${l.compras || 0}</td><td>${dBR(l.ultima_compra)}</td></tr>`).join("")}</table>`;
+}
+function ligarEventos(D) {
+  document.querySelectorAll("[data-ev]").forEach(b => b.addEventListener("click", () => { EVS.ev = b.dataset.ev; const y = window.scrollY; $("s-ev-prox").outerHTML = secEvProximo(D); ligarEventos(D); window.scrollTo(0, y); }));
+  document.querySelectorAll("#s-ev-prox [data-copiar-txt]").forEach(b => b.addEventListener("click", async () => { await navigator.clipboard.writeText(b.dataset.copiarTxt); b.textContent = "Copiado ✓"; setTimeout(() => b.textContent = "Copiar", 1500); }));
+  const grupo = async k => { const [t, id] = k.split(":"); const L = await carregarListas(); return ((L.convites || {})[t] || []).find(g => g.id === id); };
+  document.querySelectorAll("details[data-conv]").forEach(d => { if (d.dataset.lig) return; d.dataset.lig = 1; d.addEventListener("toggle", async () => {
+    if (!d.open || d.dataset.ok) return;
+    try { const g = await grupo(d.dataset.conv); d.querySelector(".tab").innerHTML = tabelaConv(g && g.linhas); d.dataset.ok = 1; }
+    catch (x) { d.querySelector(".tab").innerHTML = `<p class="muted small" style="margin:8px">Não consegui abrir (${esc(x.message || "erro")}). Use o Excel no PC.</p>`; } }); });
+  document.querySelectorAll("[data-conv-csv]").forEach(b => { if (b.dataset.lig) return; b.dataset.lig = 1; b.addEventListener("click", async () => {
+    const g = await grupo(b.dataset.convCsv), cols = ["nome", "telefone", "email", "zona", "bairro", "eventos_que_foi", "compras", "gasto_total", "ultima_compra", "segmento"], q = s => '"' + String(s ?? "").replace(/"/g, '""') + '"';
+    const csv = String.fromCharCode(0xFEFF) + [cols.join(";"), ...((g && g.linhas) || []).map(l => cols.map(c => q(l[c])).join(";"))].join("\n");
+    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" })); a.download = "convite_" + b.dataset.convCsv.replace(":", "_") + ".csv"; a.click(); }); });
+  document.querySelectorAll("[data-abrir-conv]").forEach(a => a.addEventListener("click", ev => { ev.preventDefault();
+    const d = document.querySelector(`details[data-conv$=":${a.dataset.abrirConv}"]`); if (d) { d.open = true; d.scrollIntoView({ behavior: "smooth", block: "start" }); } }));
+}
+function secEventosNovo(D) {
+  if (!D.analises.eventos) return secEventos(D);
+  const E = (D.base.top_down || {}).eventos || {}, hist = Object.entries(E.historico || {}).sort((a, b) => b[1].data.localeCompare(a[1].data));
+  return secEvCalendario(D) + secEvProximo(D) + secEvListas(D);
+}
 function ligarAbrirLista() {
   document.querySelectorAll("[data-abrir-lista]").forEach(b => b.addEventListener("click", e => { e.preventDefault();
     const d = document.querySelector(`details.lista[data-lista="${b.dataset.abrirLista}"]`); if (!d) return; d.open = true; d.scrollIntoView({ behavior: "smooth", block: "start" }); }));
@@ -1843,7 +1960,7 @@ function vAlavanca(D, slug) {
     <div style="margin-top:18px;display:grid;grid-template-columns:minmax(0,1fr);gap:14px">${A.card.replace('class="td-c"', 'class="td-c so"')}</div></section>`;
   if (slug === "site") html += secQuemChamar(D, c) + secFunilCheckout(D) + secFunil(D) + secSite(D);
   if (slug === "showroom") html += secNatal() + secQuemChamar(D, c) + secFisico(D, slug);
-  if (slug === "eventos") html += secEventos(D) + secFisico(D, slug);
+  if (slug === "eventos") html += secEventosNovo(D);
   html += `<section><div class="kicker">Mais fundo · ${esc(c)}</div><div class="fundo-g">
     <a class="fundo" href="#/vendas/${slug}"><b>Vendas de ${esc(c)}</b><span class="muted small">Meta dia a dia, produtos e linhas deste canal${slug === "site" ? ", ranking de anúncios" : ""}.</span></a>
     <a class="fundo" href="#/clientes"><b>Clientes</b><span class="muted small">Quem volta, quem está sumindo e em que grupo cada uma está.</span></a>
@@ -1885,6 +2002,7 @@ function rota() {
   if (fr && a === "clientes") fr.addEventListener("load", () => { try { const s = fr.contentDocument.createElement("style");
     s.textContent = '#s-plano, #teaser, a[href="#s-plano"], #abas { display: none !important; }'; fr.contentDocument.head.append(s); } catch { } });
   ligarListas();
+  if (a === "eventos") ligarEventos(D);
   if (a === "showroom") { ligarNatal(); ligarCanalMes(D, "Showroom/WhatsApp"); ligarMetaShowroom(D); ligarAbrirLista(); }
   const ativo = document.querySelector("nav a.on"); if (ativo && ativo.scrollIntoView) ativo.scrollIntoView({ block: "nearest", inline: "center" });
   window.scrollTo(0, 0);
