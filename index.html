@@ -337,7 +337,7 @@ svg.sankey path:hover { fill-opacity: .5; }
   <header class="top"><div class="wrap bar">
     <div class="marca">Estovile<small id="gerado"></small></div>
     <nav>
-      <a href="#/">Visão Geral</a><a href="#/showroom">Showroom</a><a href="#/eventos">Eventos</a><a href="#/site">Site</a><a href="#/estoque">Estoque</a><a href="#/marketing">Marketing</a><a href="#/benchmark">Benchmark dos Anúncios</a><a href="#/clientes">Clientes</a><a href="#/plano">Plano de Ação</a><a href="#" id="sair">Sair</a>
+      <a href="#/">Visão Geral</a><a href="#/showroom">Showroom</a><a href="#/eventos">Eventos</a><a href="#/site">Site</a><a href="#/estoque">Estoque</a><a href="#/marketing">Marketing</a><a href="#/benchmark">Benchmark dos Anúncios</a><a href="#/clientes">Clientes</a><a href="#/plano">Causas e Plano de Ação</a><a href="#" id="sair">Sair</a>
     </nav>
   </div></header>
   <main class="wrap" id="conteudo"></main>
@@ -1642,22 +1642,26 @@ function vGeral(D) {
           <span class="ir">Abrir ${esc(c)} ›</span></a>`;
       }).join("")}</div>${secIndicadores(D)}</section>`;
   }
-  const probs = b ? `<section id="s-resumo"><div class="kicker">Board · ${esc(b.periodo || "")}</div><h2>O que está acontecendo</h2>
-    <p class="manchete" style="font-size:22px">${esc(b.manchete)}</p>
-    ${(b.problemas || []).map(p => `<div class="resumo-prob"><span class="n">${p.n}</span>
-      <div><b>${esc(p.titulo)}</b><div class="muted small">${esc(p.fato)}</div></div>
-      <div style="text-align:right"><div class="small">+${mil(p.impacto_rs)} <span class="muted">em 90 dias</span></div>${SLUG[p.alavanca] ? `<a class="abrir" href="#/${SLUG[p.alavanca]}">${esc(p.alavanca)} ›</a>` : ""}</div></div>`).join("")}
-    <p style="margin-top:14px"><a class="abrir" href="#/board">Ver o board completo (causas, ações, metas, decisões) ›</a></p></section>` : "";
   const fundo = `<section><div class="kicker">Mais fundo</div><div class="fundo-g">
     <a class="fundo" href="#/estoque"><b>Estoque</b><span class="muted small">O que está parado e por qual canal escoar.</span></a>
     <a class="fundo" href="#/marketing"><b>Marketing</b><span class="muted small">O que postar e mandar em cada dia, datas dos próximos 3 meses e produtos a girar.</span></a>
     <a class="fundo" href="#/benchmark"><b>Benchmark dos Anúncios</b><span class="muted small">O que as outras marcas estão anunciando e o que gravar por causa disso.</span></a>
     <a class="fundo" href="#/clientes"><b>Clientes</b><span class="muted small">Quem compra, quem volta e quem está sumindo.</span></a>
-    <a class="fundo" href="#/plano"><b>Plano de Ação</b><span class="muted small">As apostas, o calendário e as ações de todas as abas.</span></a>
+    <a class="fundo" href="#/plano"><b>Causas e Plano de Ação</b><span class="muted small">O que está acontecendo e por quê, as apostas, o calendário e as ações de todas as abas.</span></a>
     <a class="fundo" href="#/saude"><b>Saúde da empresa</b><span class="muted small">Receita por mês e o que subiu ou caiu em cada canal.</span></a>
     <a class="fundo" href="#/vendas"><b>Vendas e metas</b><span class="muted small">Meta dia a dia, canais, produtos e linhas.</span></a>
   </div></section>`;
-  return secAno(D) + topo + secReceitaMes(D) + secFunilCheckout(D) + probs + fundo;
+  return secAno(D) + topo + secReceitaMes(D) + fundo;
+}
+
+function secCausas(D) {   // "O que está acontecendo" (board): desde 22/12/26 fica no topo de Causas e Plano de Ação
+  const b = D.analises.board;
+  return b ? `<section id="s-resumo"><div class="kicker">Causas · ${esc(b.periodo || "")}</div><h2>O que está acontecendo</h2>
+    <p class="manchete" style="font-size:22px">${esc(b.manchete)}</p>
+    ${(b.problemas || []).map(p => `<div class="resumo-prob"><span class="n">${p.n}</span>
+      <div><b>${esc(p.titulo)}</b><div class="muted small">${esc(p.fato)}</div></div>
+      <div style="text-align:right"><div class="small">+${mil(p.impacto_rs)} <span class="muted">em 90 dias</span></div>${SLUG[p.alavanca] ? `<a class="abrir" href="#/${SLUG[p.alavanca]}">${esc(p.alavanca)} ›</a>` : ""}</div></div>`).join("")}
+    <p style="margin-top:14px"><a class="abrir" href="#/board">Ver o board completo (causas, ações, metas, decisões) ›</a></p></section>` : "";
 }
 
 function cartaoAlav(D, c) {   // reaproveita o cartão da seção top-down (meta 12 meses + quem atacar)
@@ -1674,14 +1678,14 @@ function vAlavanca(D, slug) {
       <div class="muted">${mt ? `de ${mil(mt)} (${pct(f / mt)}) · faltam ${mil(Math.max(0, mt - f))} · projeção ${mil(f / M.dia * M.dm)}` : "sem meta no mês"} · ${M.ped(c)} vendas · ticket ${brl(M.ped(c) ? f / M.ped(c) : null)}</div>
       ${barra(f, mt, M.frac, COR_ALAV[c])}${ritmo(f, mt, M.frac)}</div><div></div></div>` : ""}
     <div style="margin-top:18px;display:grid;grid-template-columns:minmax(0,1fr);gap:14px">${A.card.replace('class="td-c"', 'class="td-c so"')}</div></section>`;
-  if (slug === "site") html += secQuemChamar(D, c) + secFunil(D) + secSite(D);
+  if (slug === "site") html += secQuemChamar(D, c) + secFunilCheckout(D) + secFunil(D) + secSite(D);
   if (slug === "showroom") html += secNatal() + secQuemChamar(D, c) + secFisico(D, slug);
   if (slug === "eventos") html += secEventos(D) + secFisico(D, slug);
   html += `<section><div class="kicker">Mais fundo · ${esc(c)}</div><div class="fundo-g">
     <a class="fundo" href="#/vendas/${slug}"><b>Vendas de ${esc(c)}</b><span class="muted small">Meta dia a dia, produtos e linhas deste canal${slug === "site" ? ", ranking de anúncios" : ""}.</span></a>
     <a class="fundo" href="#/clientes"><b>Clientes</b><span class="muted small">Quem volta, quem está sumindo e em que grupo cada uma está.</span></a>
     <a class="fundo" href="#/estoque"><b>Estoque</b><span class="muted small">Peças paradas para usar como oferta${slug === "eventos" ? " na arara do evento" : ""}.</span></a>
-    <a class="fundo" href="#/plano"><b>Plano de Ação</b><span class="muted small">Onde ${esc(c)} entra no plano de 90 dias.</span></a></div></section>`;
+    <a class="fundo" href="#/plano"><b>Causas e Plano de Ação</b><span class="muted small">Onde ${esc(c)} entra no plano de 90 dias.</span></a></div></section>`;
   return html;
 }
 
@@ -1697,7 +1701,7 @@ function rota() {
   if (!a) html = vGeral(D);
   else if (NOME[a]) html = vAlavanca(D, a);
   else if (a === "board") html = migalha(["Board completo"]) + secBoard(D) + secAlavancas(D);
-  else if (a === "plano") html = migalha(["Plano de Ação"]) + secPlano(D) + secTodasAcoes(D) + secSemanas(D);
+  else if (a === "plano") html = migalha(["Causas e Plano de Ação"]) + secCausas(D) + secPlano(D) + secTodasAcoes(D) + secSemanas(D);
   else if (a === "saude") html = migalha(["Saúde da empresa"]) + secSaude(D);
   else if (a === "benchmark") html = migalha(["Benchmark dos Anúncios"]) + secBenchmark(D);
   else if (a === "estoque") html = migalha(["Estoque"]) + secEstoque(D);
@@ -1709,7 +1713,7 @@ function rota() {
   $("conteudo").innerHTML = html;
   document.querySelectorAll("nav a[href^='#/']").forEach(x => x.classList.toggle("on", x.getAttribute("href") === "#/" + (a || "")));
   if (a === "site") ligarFunil();
-  if (!a || !NOME[a] && !['board','plano','saude','benchmark','estoque','marketing','clientes','vendas'].includes(a)) ligarFunilCheckout(D);
+  if (a === "site") ligarFunilCheckout(D);
   if (a === "marketing") ligarAgenda(D);
   if (a === "plano") ligarPlano(D);
   if (a === "benchmark") ligarBenchmark(D);
