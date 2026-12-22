@@ -1754,7 +1754,7 @@ function ligarAbrirLista() {
 }
 function vShowroom(D) {
   const c = "Showroom/WhatsApp";
-  return migalha([c]) + secCanalMes(D, c) + secAno(D, c) + secMetaShowroom(D) + secFrentes(D) + secNatal(D) +
+  return migalha([c]) + secAno(D, c) + secCanalMes(D, c) + secMetaShowroom(D) + secFrentes(D) + secNatal(D) +
     `<section><div class="kicker">${esc(c)} · listas</div><h2>Quem chamar</h2>
       <p class="muted" style="max-width:860px">As listas ficam fechadas: abra só a que for usar, ou baixe a planilha. Cada pessoa está em uma lista só no painel inteiro.</p>
       ${listasDe(D, c)}</section>`;
@@ -1836,7 +1836,7 @@ function vAlavanca(D, slug) {
   if (slug === "showroom") return vShowroom(D);
   const c = NOME[slug], M = mesInfo(D), A = cartaoAlav(D, c);
   const mt = M && M.mt && M.mt.canais ? M.mt.canais[c] : null, f = M ? M.rec(c) : 0;
-  let html = migalha([c]) + `<section style="padding-top:14px"><div class="kicker" style="color:${COR_ALAV[c]}">Alavanca</div><h2 style="margin-top:0">${esc(c)}</h2>
+  let html = migalha([c]) + secAno(D, c) + `<section style="padding-top:14px"><div class="kicker" style="color:${COR_ALAV[c]}">Alavanca · o mês</div><h2 style="margin-top:0">${esc(c)}</h2>
     ${M ? `<div class="mes-topo"><div><div class="muted small">${MES[+M.m.slice(5, 7) - 1]}/${M.m.slice(2, 4)} até o dia ${M.dia}</div><div class="big">${mil(f)}</div>
       <div class="muted">${mt ? `de ${mil(mt)} (${pct(f / mt)}) · faltam ${mil(Math.max(0, mt - f))} · projeção ${mil(f / M.dia * M.dm)}` : "sem meta no mês"} · ${M.ped(c)} vendas · ticket ${brl(M.ped(c) ? f / M.ped(c) : null)}</div>
       ${barra(f, mt, M.frac, COR_ALAV[c])}${ritmo(f, mt, M.frac)}</div><div></div></div>` : ""}
