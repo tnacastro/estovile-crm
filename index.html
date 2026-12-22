@@ -1295,91 +1295,104 @@ function sankey(nodes, links, opt = {}) {
 }
 
 // ---------- funil do checkout do site (Meta x Yampi x Shopify) — Visão Geral
-let SKP = 30;
-function dadosCheckout(D) {
+// funil clássico com comparação: janela de N dias contra qualquer outra janela do mesmo tamanho (pedido do Lucas, 22/12/26)
+let SKP = 30, SKC = { modo: "anterior", ini: "" };
+const addM = (s, n) => { const d = new Date(s + "T12:00:00"); const dia = d.getDate(); d.setDate(1); d.setMonth(d.getMonth() + n); d.setDate(Math.min(dia, new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate())); return iso(d); };
+function dadosCheckout(D, ini, fim) {
   const K = D.checkout, S = D.site;
   if (!K || !S) return null;
-  const fim = S.hoje, ini = addD(fim, -(SKP - 1));
   const em = d => d >= ini && d <= fim;
   const m = { carrinho: 0, checkout: 0, compras: 0, cliques: 0, gasto: 0 };
   for (const x of S.dia) if (em(x[0])) { m.cliques += x[4]; m.carrinho += x[6]; m.checkout += x[7]; m.compras += x[8]; m.gasto += x[2]; }
   const cs = K.carrinhos_yampi.filter(c => em(c[0])), ps = K.pedidos.filter(p => em(p[0])), ck = K.checkouts_shopify.filter(c => em(c[0]));
   const cnt = (xs, f) => xs.filter(f).length, soma = (xs, f) => xs.filter(f).reduce((s, x) => s + x[3], 0);
   const r = {
-    ini, fim, m, ck: ck.length, ckValor: ck.reduce((s, c) => s + c[1], 0),
+    ini, fim, m, ck: ck.length,
     yc: cs.length, ycMeta: cnt(cs, c => c[2]), ycValor: cs.reduce((s, c) => s + c[3], 0),
     etapas: { personal_info: cnt(cs, c => c[1] === "personal_info"), shippment: cnt(cs, c => c[1] === "shippment"), payment: cnt(cs, c => c[1] === "payment") },
     ped: ps.length, pedMeta: cnt(ps, p => p[2]),
     pago: cnt(ps, p => p[1] === "pago"), pagoValor: soma(ps, p => p[1] === "pago"), pagoMeta: cnt(ps, p => p[1] === "pago" && p[2]),
     naoPago: cnt(ps, p => p[1] === "nao_pago"), naoPagoValor: soma(ps, p => p[1] === "nao_pago"),
-    reemb: cnt(ps, p => p[1] === "reembolsado"),
   };
-  r.etapas.outra = r.yc - r.etapas.personal_info - r.etapas.shippment - r.etapas.payment;
-  r.ident = r.yc + r.ped; r.identMeta = r.ycMeta + r.pedMeta; r.identOutros = r.ident - r.identMeta;
+  r.ident = r.yc + r.ped; r.identMeta = r.ycMeta + r.pedMeta;
   return r;
 }
-function sankeyCheckout(r) {
-  const C = { meta: "#4267b2", org: "#8a7f71", ok: "var(--good)", mal: "var(--bad)", meio: "#b8860b", aviso: "#c97a3a" };
-  const nodes = [
-    { id: "mc", col: 0, label: "Carrinhos dos anúncios", nota: "pixel da Meta", cor: C.meta },
-    { id: "mk", col: 1, label: "Foi para o checkout", nota: "pixel da Meta", cor: C.meta },
-    { id: "mf", col: 1, label: "Ficou no carrinho", cor: C.mal },
-    { id: "or", col: 1, label: "Outras origens", nota: "Instagram, direto, WhatsApp, e-mail", cor: C.org },
-    { id: "sx", col: 2, label: "Saiu sem deixar e-mail", nota: "ninguém registra", cor: C.mal },
-    { id: "id", col: 2, label: "Entrou no checkout Yampi", nota: "deixou e-mail", cor: C.meio },
-    { id: "e1", col: 3, label: "Parou nos dados pessoais", cor: C.mal },
-    { id: "e2", col: 3, label: "Parou na entrega (frete/prazo)", cor: C.mal },
-    { id: "e3", col: 3, label: "Parou no pagamento", cor: C.mal },
-    { id: "e4", col: 3, label: "Parou em outra etapa", cor: C.mal },
-    { id: "pd", col: 3, label: "Gerou pedido", cor: C.meio },
-    { id: "pg", col: 4, label: "Pago", nota: brl(r.pagoValor), cor: C.ok },
-    { id: "np", col: 4, label: "PIX vencido / cartão recusado", nota: brl(r.naoPagoValor), cor: C.aviso },
-    { id: "rb", col: 4, label: "Reembolsado", cor: C.org },
-  ];
-  const links = [
-    { s: "mc", t: "mk", v: Math.min(r.m.checkout, r.m.carrinho) }, { s: "mc", t: "mf", v: Math.max(0, r.m.carrinho - r.m.checkout) },
-    { s: "mk", t: "sx", v: Math.max(0, r.m.checkout - r.identMeta) }, { s: "mk", t: "id", v: r.identMeta }, { s: "or", t: "id", v: r.identOutros },
-    { s: "id", t: "e1", v: r.etapas.personal_info }, { s: "id", t: "e2", v: r.etapas.shippment }, { s: "id", t: "e3", v: r.etapas.payment }, { s: "id", t: "e4", v: r.etapas.outra },
-    { s: "id", t: "pd", v: r.ped }, { s: "pd", t: "pg", v: r.pago }, { s: "pd", t: "np", v: r.naoPago }, { s: "pd", t: "rb", v: r.reemb },
-  ];
-  return sankey(nodes, links, { h: 430, titulo: "Funil do checkout do site" });
+function janelaCheckout(D) {
+  const fim = D.site.hoje, ini = addD(fim, -(SKP - 1));
+  let cIni = SKC.modo === "mes" ? addM(ini, -1) : SKC.modo === "ano" ? addM(ini, -12) : SKC.modo === "data" && SKC.ini ? SKC.ini : addD(ini, -SKP);
+  if (cIni > addD(ini, -SKP)) cIni = addD(ini, -SKP);   // a comparação não pode se sobrepor ao período atual
+  return { ini, fim, cIni, cFim: addD(cIni, SKP - 1) };
 }
 function secFunilCheckout(D) {
-  const r = dadosCheckout(D);
-  if (!r) return "";
-  const dt = s => s.slice(8, 10) + "/" + s.slice(5, 7);
-  const ops = [[7, "7 dias"], [14, "14 dias"], [30, "30 dias"], [60, "60 dias"]];
-  const semY = D.checkout.carrinhos_desde && D.checkout.carrinhos_desde > r.ini;
-  const ln = (etapa, meta, yampi, shop, obs) => `<tr><td><b>${etapa}</b></td><td class="r">${meta}</td><td class="r">${yampi}</td><td class="r">${shop}</td><td class="small muted">${obs}</td></tr>`;
-  const taxaPg = r.ped ? r.pago / r.ped : null;
-  const ultPed = D.checkout.pedidos.reduce((m, p) => p[0] > m ? p[0] : m, ""), ultCar = D.checkout.carrinhos_yampi.reduce((m, c) => c[0] > m ? c[0] : m, "");
+  if (!D.checkout || !D.site) return "";
+  const J = janelaCheckout(D), a = dadosCheckout(D, J.ini, J.fim), b = dadosCheckout(D, J.cIni, J.cFim);
+  const K = D.checkout, dt = s => s.slice(8, 10) + "/" + s.slice(5, 7) + "/" + s.slice(2, 4);
+  // de quando cada fonte tem dado: avisa se a comparação cai antes
+  const desdeMeta = D.site.dia.reduce((m, x) => !m || x[0] < m ? x[0] : m, ""), desdeY = K.carrinhos_desde || "", desdeP = K.pedidos.reduce((m, p) => !m || p[0] < m ? p[0] : m, "");
+  const faltas = [[desdeMeta, "Meta (carrinho e checkout)"], [desdeY, "Yampi (checkout com e-mail)"], [desdeP, "pedidos do site"]].filter(([d]) => d && J.cIni < d).map(([d, n]) => `${n} só desde ${dBR(d)}`);
+  const etapas = [
+    ["Carrinhos dos anúncios", v => v.m.carrinho, "pixel da Meta (só quem veio de anúncio)"],
+    ["Foi para o checkout", v => v.m.checkout, "pixel da Meta"],
+    ["Deixou o e-mail no checkout", v => v.ident, "Yampi, todas as origens"],
+    ["Gerou pedido", v => v.ped, "Yampi → Shopify, pago ou não"],
+    ["Pagou", v => v.pago, "pedido pago na Shopify"],
+  ];
+  const L = etapas.map((e, i) => {
+    const va = e[1](a), vb = e[1](b), ta = i ? rz(va, etapas[i - 1][1](a)) : null, tb = i ? rz(vb, etapas[i - 1][1](b)) : null;
+    return { e, va, vb, ta, tb, rel: ta != null && tb ? (ta - tb) / tb : null };
+  });
+  const gI = L.reduce((m, l, i) => l.rel != null && (m < 0 || l.rel < L[m].rel) ? i : m, -1), gar = gI >= 0 && L[gI].rel < -0.05 ? gI : -1;
+  const n = L.length;
+  const fn = L.map((l, i) => {
+    const w0 = 100 - i * (58 / n), w1 = 100 - (i + 1) * (58 / n), m0 = (100 - w0) / 2, m1 = (100 - w1) / 2;
+    const cor = l.rel == null ? "#8a7f71" : l.rel > 0.03 ? "var(--good)" : l.rel < -0.03 ? "var(--bad)" : "#8a7f71";
+    return `<div class="fn-row">
+      <div class="fn-shape${i === gar ? " fn-gargalo" : ""}" style="background:${i ? cor : "var(--accent)"};clip-path:polygon(${m0}% 0,${100 - m0}% 0,${100 - m1}% 100%,${m1}% 100%)">
+        <b>${nf0.format(l.va)}</b><span>${esc(l.e[0])}</span></div>
+      <div class="fn-info"><div class="tx">${i ? `<b>${l.ta == null ? "—" : pct(l.ta)}</b> <span class="muted small">passaram da etapa anterior</span>` : ""}<div class="muted small">${esc(l.e[2])}</div></div>
+        <div>${i ? `taxa ${chPP(pp(l.ta, l.tb))} <span class="muted small">(antes ${l.tb == null ? "—" : pct(l.tb)})</span><br>` : ""}volume ${l.vb ? ch(rz(l.va, l.vb) - 1) : '<span class="chip igual">—</span>'} <span class="muted small">(antes ${nf0.format(l.vb)})</span>
+        ${i === gar ? '<br><b style="color:var(--bad)">← maior piora</b>' : ""}</div></div></div>`;
+  }).join("");
+  const ultPed = K.pedidos.reduce((m, p) => p[0] > m ? p[0] : m, ""), ultCar = K.carrinhos_yampi.reduce((m, c) => c[0] > m ? c[0] : m, "");
   const diasSem = ultPed ? Math.round((new Date(D.site.hoje + "T12:00:00") - new Date(ultPed + "T12:00:00")) / 864e5) : 0;
-  const alerta = diasSem >= 3 ? `<div class="nota" style="border-left:4px solid var(--bad);margin-bottom:12px"><b>Atenção: ${diasSem} dias sem nenhum pedido no site</b> (nem pago, nem PIX pendente). O último foi em ${dBR(ultPed)}, e o último carrinho na Yampi em ${dBR(ultCar)}. O normal é cerca de ${nf1.format(r.ped / SKP)} por dia. Faça uma compra de teste até o fim (PIX) para ver se o checkout está fechando o pedido.</div>` : "";
+  const alerta = diasSem >= 3 ? `<div class="nota" style="border-left:4px solid var(--bad);margin-bottom:12px"><b>Atenção: ${diasSem} dias sem nenhum pedido no site</b> (nem pago, nem PIX pendente). O último foi em ${dBR(ultPed)}, e o último carrinho na Yampi em ${dBR(ultCar)}. Faça uma compra de teste até o fim (PIX) para ver se o checkout está fechando o pedido.</div>` : "";
+  const tile = (l, v, c) => `<div class="tile"><div class="l">${l}</div><div class="v">${v}</div><div class="c">${c}</div></div>`;
+  const taxaPg = rz(a.pago, a.ped), taxaPgB = rz(b.pago, b.ped);
+  const ops = [[7, "7 dias"], [14, "14 dias"], [30, "30 dias"], [60, "60 dias"]];
+  const modos = [["anterior", "os " + SKP + " dias logo antes"], ["mes", "o mesmo período do mês passado"], ["ano", "o mesmo período do ano passado"], ["data", "outra data (escolha o início)"]];
+  const ln = (etapa, meta, yampi, shop, obs) => `<tr><td><b>${etapa}</b></td><td class="r">${meta}</td><td class="r">${yampi}</td><td class="r">${shop}</td><td class="small muted">${obs}</td></tr>`;
   return `<section id="s-checkout"><div class="kicker">Site · do carrinho ao pagamento</div><h2>Onde a venda do site se perde</h2>
-    <p class="muted" style="max-width:900px">O checkout é da Yampi, então cada sistema enxerga um pedaço: a <b>Meta</b> vê só quem veio dos anúncios (pixel), a <b>Yampi</b> só registra a cliente depois que ela digita o e-mail, e a <b>Shopify</b> recebe o pedido da Yampi, pago ou não. O desenho junta as três.</p>
     <div class="periodos" id="sk-per">${ops.map(o => `<button type="button" data-skd="${o[0]}" class="${o[0] === SKP ? "on" : ""}">${o[1]}</button>`).join("")}</div>
-    <p class="muted small" style="margin:0 0 8px">${dt(r.ini)} a ${dt(r.fim)}${semY ? ` · a Yampi só guarda carrinhos desde ${dBR(D.checkout.carrinhos_desde)}` : ""}</p>
-    ${alerta}<div class="card sk-card">${sankeyCheckout(r)}</div>
-    <div class="tiles" style="margin-top:14px">
-      <div class="tile"><div class="l">Pedidos gerados que foram pagos</div><div class="v">${taxaPg == null ? "—" : pct(taxaPg)}</div><div class="c muted">${r.pago} de ${r.ped} pedidos</div></div>
-      <div class="tile"><div class="l">Ficou sem pagar (PIX vencido / cartão)</div><div class="v" style="color:var(--bad)">${brl(r.naoPagoValor)}</div><div class="c muted">${r.naoPago} pedidos · listas: PIX ou cartão não pago (Site e Showroom)</div></div>
-      <div class="tile"><div class="l">Abandonou com e-mail (Yampi)</div><div class="v">${brl(r.ycValor)}</div><div class="c muted">${r.yc} carrinhos · ${r.etapas.shippment} pararam no frete</div></div>
-      <div class="tile"><div class="l">Saiu antes de se identificar</div><div class="v">${nf0.format(Math.max(0, r.m.checkout - r.identMeta))}</div><div class="c muted">só dos anúncios; ninguém tem o contato</div></div>
+    <div class="filtros" style="margin-top:-8px"><label>Comparar com <select id="sk-modo" class="sel-camp">${modos.map(o => `<option value="${o[0]}"${o[0] === SKC.modo ? " selected" : ""}>${o[1]}</option>`).join("")}</select></label>
+      <label${SKC.modo === "data" ? "" : ' style="display:none"'}>início <input type="date" id="sk-ini" class="sel-camp" value="${J.cIni}" max="${addD(J.ini, -SKP)}"></label>
+      <span>Sempre a mesma janela de ${SKP} dias.</span></div>
+    <p class="muted small" style="margin:0 0 12px"><b>${dt(J.ini)} a ${dt(J.fim)}</b> comparado com <b>${dt(J.cIni)} a ${dt(J.cFim)}</b>.${faltas.length ? ` <span style="color:var(--bad)">No período de comparação falta dado: ${faltas.join(", ")}.</span>` : ""}</p>
+    ${alerta}
+    <div class="tiles">
+      ${tile("Receita paga no site", brl(a.pagoValor), (b.pagoValor ? ch(rz(a.pagoValor, b.pagoValor) - 1) : "") + ` <span class="muted">antes ${brl(b.pagoValor)}</span>`)}
+      ${tile("Pedidos gerados que foram pagos", taxaPg == null ? "—" : pct(taxaPg), `${chPP(pp(taxaPg, taxaPgB))} <span class="muted">antes ${taxaPgB == null ? "—" : pct(taxaPgB)}</span>`)}
+      ${tile("Ficou sem pagar (PIX vencido / cartão)", `<span style="color:var(--bad)">${brl(a.naoPagoValor)}</span>`, `<span class="muted">${a.naoPago} pedidos · antes ${brl(b.naoPagoValor)}</span>`)}
+      ${tile("Abandonou com e-mail (Yampi)", brl(a.ycValor), `<span class="muted">${a.yc} carrinhos, ${a.etapas.shippment} no frete · antes ${b.yc}</span>`)}
+      ${tile("Saiu antes de deixar o e-mail", nf0.format(Math.max(0, a.m.checkout - a.identMeta)), `<span class="muted">só dos anúncios · antes ${nf0.format(Math.max(0, b.m.checkout - b.identMeta))}</span>`)}
     </div>
+    <div class="card"><div class="fn">${fn}</div>
+      <p class="muted small" style="margin:10px 0 0">Verde: a etapa converte melhor que no período de comparação. Vermelho: converte pior. O contorno marca a etapa que mais piorou. As duas primeiras etapas são só de quem veio de anúncio (pixel da Meta); a partir do e-mail entram todas as origens (Instagram, direto, WhatsApp), por isso a passagem do checkout para o e-mail pode passar de 100%.</p></div>
     <div class="card scroll" style="margin-top:14px"><h3>Por que os números não batem</h3><table>
       <tr><th>Etapa</th><th class="r">Meta (pixel)</th><th class="r">Yampi</th><th class="r">Shopify</th><th>O que cada um enxerga</th></tr>
-      ${ln("Pôs produto no carrinho", nf0.format(r.m.carrinho), "—", "—", "Só a Meta conta, e só de quem veio de anúncio. A Yampi ainda não existe nessa etapa; o carrinho da Shopify não sai pela API.")}
-      ${ln("Começou o checkout", nf0.format(r.m.checkout), nf0.format(r.ident) + ' <span class="muted">com e-mail</span>', nf0.format(r.ck) + ' <span class="muted">checkout próprio</span>', "Meta: clicou em finalizar (só anúncios). Yampi: deixou e-mail (todas as origens). Shopify: poucos checkouts que não passaram pela Yampi.")}
-      ${ln("Abandonou o checkout", "—", nf0.format(r.yc), nf0.format(r.ck), "Yampi: carrinho abandonado com contato (dá para recuperar). Quem sai antes do e-mail não aparece em lugar nenhum.")}
-      ${ln("Gerou pedido", "—", nf0.format(r.ped), nf0.format(r.ped), "A Yampi manda todo pedido para a Shopify, pago ou não.")}
-      ${ln("Pagou", nf0.format(r.m.compras), nf0.format(r.pago), nf0.format(r.pago), `Meta: compras que ela atribui aos anúncios (inclui quem só viu). Pelas UTMs, ${r.pagoMeta} dos ${r.pago} pedidos pagos vieram da Meta.`)}
-      ${ln("Não pagou", "—", nf0.format(r.naoPago), nf0.format(r.naoPago) + ' <span class="muted">anulado</span>', "PIX que venceu ou cartão recusado: na Yampi fica \"Cancelado\", na Shopify \"Anulado\". Não chega ao Bling, porque o pedido só sai quando paga.")}
+      ${ln("Pôs produto no carrinho", nf0.format(a.m.carrinho), "—", "—", "Só a Meta conta, e só de quem veio de anúncio. A Yampi ainda não existe nessa etapa.")}
+      ${ln("Começou o checkout", nf0.format(a.m.checkout), nf0.format(a.ident) + ' <span class="muted">com e-mail</span>', nf0.format(a.ck) + ' <span class="muted">checkout próprio</span>', "Meta: clicou em finalizar (só anúncios). Yampi: deixou e-mail (todas as origens).")}
+      ${ln("Abandonou o checkout", "—", nf0.format(a.yc), nf0.format(a.ck), "Yampi: carrinho abandonado com contato (dá para recuperar). Quem sai antes do e-mail não aparece em lugar nenhum.")}
+      ${ln("Gerou pedido", "—", nf0.format(a.ped), nf0.format(a.ped), "A Yampi manda todo pedido para a Shopify, pago ou não.")}
+      ${ln("Pagou", nf0.format(a.m.compras), nf0.format(a.pago), nf0.format(a.pago), `Meta: compras que ela atribui aos anúncios (inclui quem só viu). Pelas UTMs, ${a.pagoMeta} dos ${a.pago} pedidos pagos vieram da Meta.`)}
+      ${ln("Não pagou", "—", nf0.format(a.naoPago), nf0.format(a.naoPago) + ' <span class="muted">anulado</span>', "PIX que venceu ou cartão recusado: na Yampi fica \"Cancelado\", na Shopify \"Anulado\". Não chega ao Bling.")}
     </table></div></section>`;
 }
 function ligarFunilCheckout(D) {
   const p = $("sk-per"); if (!p) return;
-  p.addEventListener("click", e => { const b = e.target.closest("[data-skd]"); if (!b) return; SKP = +b.dataset.skd;
-    const y = window.scrollY; $("s-checkout").outerHTML = secFunilCheckout(D); ligarFunilCheckout(D); window.scrollTo(0, y); });
+  const redesenhar = () => { const y = window.scrollY; $("s-checkout").outerHTML = secFunilCheckout(D); ligarFunilCheckout(D); window.scrollTo(0, y); };
+  p.addEventListener("click", e => { const b = e.target.closest("[data-skd]"); if (!b) return; SKP = +b.dataset.skd; redesenhar(); });
+  $("sk-modo").addEventListener("change", e => { SKC.modo = e.target.value; if (SKC.modo === "data" && !SKC.ini) SKC.ini = addD(D.site.hoje, -(2 * SKP - 1)); redesenhar(); });
+  $("sk-ini").addEventListener("change", e => { if (e.target.value) { SKC.ini = e.target.value; redesenhar(); } });
 }
 
 // ---------- funil de leads até cliente (Clientes)
