@@ -157,6 +157,12 @@ code { font-size: 12.5px; background: var(--soft); padding: 1px 6px; border-radi
 .chip.igual { background: var(--soft); color: var(--ink2); }
 .fn-gargalo { outline: 3px solid var(--bad); outline-offset: -3px; }
 .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-bottom: 18px; }
+.s12 td, .s12 th { white-space: nowrap; } .s12b { display: block; height: 3px; background: var(--accent); opacity: .45; margin: 3px 0 0 auto; border-radius: 2px; }
+.s12t { border-left: 2px solid var(--line); background: var(--surface); }
+.ggs { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+.gg { background: var(--surface); border: 1px solid var(--line); border-top: 4px solid var(--good); border-radius: 12px; padding: 12px 14px; }
+.gg-ruim { border-top-color: var(--bad); } .gg h3 { margin: 2px 0 6px; font-size: 16px; } .gg ul { margin: 0 0 8px; padding-left: 16px; font-size: 13px; } .gg li { margin: 3px 0; }
+.gg-n { font-size: 11px; color: var(--ink2); text-transform: uppercase; letter-spacing: .08em; }
 .tile { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
 .tile .l { font-size: 12.5px; color: var(--ink2); } .tile .v { font-family: var(--serif); font-size: 24px; } .tile .c { font-size: 12.5px; }
 tr.semjulg td { color: var(--ink2); }
@@ -859,13 +865,17 @@ function secFunil(D) {
     <div class="kicker">Site · Meta + Shopify</div><h2>O funil de vendas do site</h2>
     <div class="periodos" id="fn-per">${ops.map(o => `<button type="button" data-d="${o[0]}" class="${o[0] === FP.dias ? "on" : ""}">${o[1]}</button>`).join("")}</div>
     <div id="fn-corpo"></div>
-  </section>${D.site_base ? "" : secTrafego(D)}`;
+  </section>${D.site_base ? "" : secTrafego(D, false)}`;
 }
-function secTrafego(D) {   // tráfego pago: campanhas (clique abre os anúncios dela) + o que fazer (só com o que está ATIVO)
-  return `<section id="s-campanhas"><div class="kicker">Site · tráfego pago</div><h2>Campanhas, da melhor para a pior <span class="muted small" style="font-family:var(--sans)">meta de ROAS ${nf1.format(ROAS_ALVO)}</span></h2>${secTrafegoAgente(D)}<div id="camp-corpo"></div></section>
-  <section id="s-anuncios"><div class="kicker">Site · tráfego pago</div><h2>Anúncios, do pior para o melhor</h2>
-    <div class="filtros"><label>Campanha <select id="sel-camp" class="sel-camp"></select></label><label><input type="checkbox" id="so-ativos"> mostrar só os ativos hoje</label><span>Aparecem todos para leitura; "o que fazer" só nos ativos.</span></div>
-    <div id="ads-corpo"></div></section>`;
+function secTrafego(D, per) {   // tráfego pago: campanhas (clique abre os anúncios dela); "o que fazer" só no que está ATIVO
+  if (D.site) FS = D.site;
+  const ops = [[7, "7 dias"], [14, "14 dias"], [30, "30 dias"], [60, "60 dias"], [90, "90 dias"], ["mes", "Mês atual"], ["ano", "Desde fev/26"]];
+  return `<section id="s-campanhas"><div class="kicker">Site · campanhas e anúncios</div><h2>Campanhas, da melhor para a pior <span class="muted small" style="font-family:var(--sans)">meta de ROAS ${nf1.format(ROAS_ALVO)}</span></h2>
+    ${per ? `<div class="periodos" id="fn-per">${ops.map(o => `<button type="button" data-d="${o[0]}" class="${o[0] === FP.dias ? "on" : ""}">${o[1]}</button>`).join("")}</div><div id="fn-corpo" hidden></div>` : secTrafegoAgente(D)}
+    <div id="camp-corpo"></div>
+    <details class="lista" id="ads-det"><summary><div><b>Anúncios, do pior para o melhor</b><div class="muted small">clique numa campanha para abrir só os anúncios dela · "o que fazer" só nos ativos</div></div><div><div class="n">ver</div></div></summary>
+      <div id="s-anuncios" style="padding:10px 4px 4px"><div class="filtros"><label>Campanha <select id="sel-camp" class="sel-camp"></select></label><label><input type="checkbox" id="so-ativos"> mostrar só os ativos hoje</label></div>
+      <div id="ads-corpo"></div></div></details></section>`;
 }
 function ligarFunil() {
   if (!FS) return;
@@ -875,7 +885,7 @@ function ligarFunil() {
   $("so-ativos").addEventListener("change", renderFunil);
   $("sel-camp").addEventListener("change", e => { FP.camp = e.target.value; renderFunil(); });
   $("camp-corpo").addEventListener("click", e => { const a = e.target.closest("[data-camp]"); if (!a) return; e.preventDefault();
-    FP.camp = a.dataset.camp; renderFunil(); $("s-anuncios").scrollIntoView({ behavior: "smooth" }); });
+    FP.camp = a.dataset.camp; renderFunil(); const dt = $("ads-det"); if (dt) dt.open = true; $("s-anuncios").scrollIntoView({ behavior: "smooth" }); });
   renderFunil();
 }
 const brl2 = v => v == null || !isFinite(v) ? "—" : "R$ " + v.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -1352,8 +1362,8 @@ function dadosCheckout(D, ini, fim) {
   const K = D.checkout, S = D.site;
   if (!K || !S) return null;
   const em = d => d >= ini && d <= fim;
-  const m = { carrinho: 0, checkout: 0, compras: 0, cliques: 0, gasto: 0 };
-  for (const x of S.dia) if (em(x[0])) { m.cliques += x[4]; m.carrinho += x[6]; m.checkout += x[7]; m.compras += x[8]; m.gasto += x[2]; }
+  const m = { carrinho: 0, checkout: 0, compras: 0, cliques: 0, lpv: 0, gasto: 0 };
+  for (const x of S.dia) if (em(x[0])) { m.cliques += x[4]; m.lpv += x[5]; m.carrinho += x[6]; m.checkout += x[7]; m.compras += x[8]; m.gasto += x[2]; }
   const cs = K.carrinhos_yampi.filter(c => em(c[0])), ps = K.pedidos.filter(p => em(p[0])), ck = K.checkouts_shopify.filter(c => em(c[0]));
   const cnt = (xs, f) => xs.filter(f).length, soma = (xs, f) => xs.filter(f).reduce((s, x) => s + x[3], 0);
   const r = {
@@ -1381,7 +1391,9 @@ function secFunilCheckout(D) {
   const desdeMeta = D.site.dia.reduce((m, x) => !m || x[0] < m ? x[0] : m, ""), desdeY = K.carrinhos_desde || "", desdeP = K.pedidos.reduce((m, p) => !m || p[0] < m ? p[0] : m, "");
   const faltas = [[desdeMeta, "Meta (carrinho e checkout)"], [desdeY, "Yampi (checkout com e-mail)"], [desdeP, "pedidos do site"]].filter(([d]) => d && J.cIni < d).map(([d, n]) => `${n} só desde ${dBR(d)}`);
   const etapas = [
-    ["Carrinhos dos anúncios", v => v.m.carrinho, "pixel da Meta (só quem veio de anúncio)"],
+    ["Clicou no anúncio", v => v.m.cliques, "Meta: foi para o site"],
+    ["A página abriu", v => v.m.lpv, "Meta: a página carregou de fato"],
+    ["Pôs no carrinho", v => v.m.carrinho, "pixel da Meta (só quem veio de anúncio)"],
     ["Foi para o checkout", v => v.m.checkout, "pixel da Meta"],
     ["Deixou o e-mail no checkout", v => v.ident, "Yampi, todas as origens"],
     ["Gerou pedido", v => v.ped, "Yampi → Shopify, pago ou não"],
@@ -1411,23 +1423,16 @@ function secFunilCheckout(D) {
   const ops = [[7, "7 dias"], [14, "14 dias"], [30, "30 dias"], [60, "60 dias"]];
   const modos = [["anterior", "os " + SKP + " dias logo antes"], ["mes", "o mesmo período do mês passado"], ["ano", "o mesmo período do ano passado"], ["data", "outra data (escolha o início)"]];
   const ln = (etapa, meta, yampi, shop, obs) => `<tr><td><b>${etapa}</b></td><td class="r">${meta}</td><td class="r">${yampi}</td><td class="r">${shop}</td><td class="small muted">${obs}</td></tr>`;
-  return `<section id="s-checkout"><div class="kicker">Site · do carrinho ao pagamento</div><h2>Onde a venda do site se perde</h2>
+  return `<section id="s-checkout"><div class="kicker">Site · funil de compra</div><h2>O funil de compra do site</h2>
     <div class="periodos" id="sk-per">${ops.map(o => `<button type="button" data-skd="${o[0]}" class="${o[0] === SKP ? "on" : ""}">${o[1]}</button>`).join("")}</div>
     <div class="filtros" style="margin-top:-8px"><label>Comparar com <select id="sk-modo" class="sel-camp">${modos.map(o => `<option value="${o[0]}"${o[0] === SKC.modo ? " selected" : ""}>${o[1]}</option>`).join("")}</select></label>
       <label${SKC.modo === "data" ? "" : ' style="display:none"'}>início <input type="date" id="sk-ini" class="sel-camp" value="${J.cIni}" max="${addD(J.ini, -SKP)}"></label>
       <span>Sempre a mesma janela de ${SKP} dias.</span></div>
     <p class="muted small" style="margin:0 0 12px"><b>${dt(J.ini)} a ${dt(J.fim)}</b> comparado com <b>${dt(J.cIni)} a ${dt(J.cFim)}</b>.${faltas.length ? ` <span style="color:var(--bad)">No período de comparação falta dado: ${faltas.join(", ")}.</span>` : ""}</p>
     ${alerta}
-    <div class="tiles">
-      ${tile("Receita paga no site", brl(a.pagoValor), (b.pagoValor ? ch(rz(a.pagoValor, b.pagoValor) - 1) : "") + ` <span class="muted">antes ${brl(b.pagoValor)}</span>`)}
-      ${tile("Pedidos gerados que foram pagos", taxaPg == null ? "—" : pct(taxaPg), `${chPP(pp(taxaPg, taxaPgB))} <span class="muted">antes ${taxaPgB == null ? "—" : pct(taxaPgB)}</span>`)}
-      ${tile("Ficou sem pagar (PIX vencido / cartão)", `<span style="color:var(--bad)">${brl(a.naoPagoValor)}</span>`, `<span class="muted">${a.naoPago} pedidos · antes ${brl(b.naoPagoValor)}</span>`)}
-      ${tile("Abandonou com e-mail (Yampi)", brl(a.ycValor), `<span class="muted">${a.yc} carrinhos, ${a.etapas.shippment} no frete · antes ${b.yc}</span>`)}
-      ${tile("Saiu antes de deixar o e-mail", nf0.format(Math.max(0, a.m.checkout - a.identMeta)), `<span class="muted">só dos anúncios · antes ${nf0.format(Math.max(0, b.m.checkout - b.identMeta))}</span>`)}
-    </div>
     <div class="card"><div class="fn">${fn}</div>
       <p class="muted small" style="margin:10px 0 0">Verde: a etapa converte melhor que no período de comparação. Vermelho: converte pior. O contorno marca a etapa que mais piorou. As duas primeiras etapas são só de quem veio de anúncio (pixel da Meta); a partir do e-mail entram todas as origens (Instagram, direto, WhatsApp), por isso a passagem do checkout para o e-mail pode passar de 100%.</p></div>
-    <div class="card scroll" style="margin-top:14px"><h3>Por que os números não batem</h3><table>
+    <details class="card scroll" style="margin-top:14px"><summary><b>Por que os números da Meta, da Yampi e da Shopify não batem</b> <span class="muted small">(abrir)</span></summary><table>
       <tr><th>Etapa</th><th class="r">Meta (pixel)</th><th class="r">Yampi</th><th class="r">Shopify</th><th>O que cada um enxerga</th></tr>
       ${ln("Pôs produto no carrinho", nf0.format(a.m.carrinho), "—", "—", "Só a Meta conta, e só de quem veio de anúncio. A Yampi ainda não existe nessa etapa.")}
       ${ln("Começou o checkout", nf0.format(a.m.checkout), nf0.format(a.ident) + ' <span class="muted">com e-mail</span>', nf0.format(a.ck) + ' <span class="muted">checkout próprio</span>', "Meta: clicou em finalizar (só anúncios). Yampi: deixou e-mail (todas as origens).")}
@@ -1435,11 +1440,11 @@ function secFunilCheckout(D) {
       ${ln("Gerou pedido", "—", nf0.format(a.ped), nf0.format(a.ped), "A Yampi manda todo pedido para a Shopify, pago ou não.")}
       ${ln("Pagou", nf0.format(a.m.compras), nf0.format(a.pago), nf0.format(a.pago), `Meta: compras que ela atribui aos anúncios (inclui quem só viu). Pelas UTMs, ${a.pagoMeta} dos ${a.pago} pedidos pagos vieram da Meta.`)}
       ${ln("Não pagou", "—", nf0.format(a.naoPago), nf0.format(a.naoPago) + ' <span class="muted">anulado</span>', "PIX que venceu ou cartão recusado: na Yampi fica \"Cancelado\", na Shopify \"Anulado\". Não chega ao Bling.")}
-    </table></div></section>`;
+    </table></details></section>`;
 }
 function ligarFunilCheckout(D) {
   const p = $("sk-per"); if (!p) return;
-  const redesenhar = () => { const y = window.scrollY; $("s-checkout").outerHTML = secFunilCheckout(D); ligarFunilCheckout(D); window.scrollTo(0, y); };
+  const redesenhar = () => { const y = window.scrollY; $("s-checkout").outerHTML = secFunilCheckout(D); if ($("s-site-garg")) $("s-site-garg").outerHTML = secSiteGargalos(D); ligarFunilCheckout(D); window.scrollTo(0, y); };
   p.addEventListener("click", e => { const b = e.target.closest("[data-skd]"); if (!b) return; SKP = +b.dataset.skd; redesenhar(); });
   $("sk-modo").addEventListener("change", e => { SKC.modo = e.target.value; if (SKC.modo === "data" && !SKC.ini) SKC.ini = addD(D.site.hoje, -(2 * SKP - 1)); redesenhar(); });
   $("sk-ini").addEventListener("change", e => { if (e.target.value) { SKC.ini = e.target.value; redesenhar(); } });
@@ -1888,7 +1893,7 @@ function secSiteIndicadores(D) {
   const t = (l, v, cc, tip) => `<div class="tile"${tip ? ` title="${esc(tip)}"` : ""}><div class="l">${l}</div><div class="v">${v}</div><div class="c">${cc || ""}</div></div>`;
   const cmp = (k, f, bom = true) => `${b[k] != null && x[k] != null && b[k] ? ch(x[k] / b[k] - 1, bom) : ""} <span class="muted">${nomeMes(ant)} ${f(b[k])}${c[k] != null ? " · " + nomeMes(aa) + " " + f(c[k]) : ""}</span>`;
   const r1 = v => v == null ? "—" : nf1.format(v), n0 = v => v == null ? "—" : nf0.format(v), fg = x.pedidos ? x.pedidos_frete_gratis / x.pedidos : null;
-  return `<section id="s-site-ind"><div class="kicker">Site · indicadores de ${nomeMes(m)}${cur ? " (até hoje)" : ""}</div><h2>Os números do mês</h2>${corte ? `<p class="muted small" style="margin-top:-6px">Comparação com ${nomeMes(ant)} e ${nomeMes(aa)} só até o dia ${corte}, para comparar o mesmo pedaço do mês.</p>` : ""}
+  return `<section id="s-site-ind"><div class="kicker">Site · indicadores de ${nomeMes(m)}${cur ? " (até hoje)" : ""}</div><h2>Os indicadores do mês</h2>${corte ? `<p class="muted small" style="margin-top:-6px">Comparação com ${nomeMes(ant)} e ${nomeMes(aa)} só até o dia ${corte}, para comparar o mesmo pedaço do mês.</p>` : ""}
     ${L.resumo && cur ? `<p class="veredito">${esc(L.resumo)}</p>` : ""}
     <div class="kicker" style="margin-top:6px">Venda</div>
     <div class="tiles">
@@ -1906,12 +1911,6 @@ function secSiteIndicadores(D) {
       ${t("Custo por venda (CPA)", brl(x.cpa_meta), cmp("cpa_meta", brl, false))}
       ${t("Por anúncio", `${brl(x.receita_por_anuncio)} <span class="muted small">de receita</span>`, `<span class="muted">${brl(x.gasto_por_anuncio)} de gasto · ${n0(x.anuncios_com_gasto)} anúncios com gasto</span>`)}
     </div>
-    <div class="kicker">Custos da venda</div>
-    <div class="tiles">
-      ${t("Frete cobrado das clientes", brl(x.frete_cobrado), `<span class="muted">${pct(fg)} dos pedidos com frete grátis (${n0(x.pedidos_frete_gratis)}) · o custo da transportadora não está nos dados</span>`)}
-      ${t("Descontos", brl(x.desconto), cmp("desconto", brl, false))}
-      ${t("Cashback usado", brl(x.cashback_usado), `<span class="muted">${n0(x.pedidos_com_cashback)} pedidos · antes ${n0(b.pedidos_com_cashback)}</span>`)}
-    </div>
     ${(L.indicadores || []).length && cur ? `<div class="card scroll"><table><tr><th>Indicador</th><th class="r">Hoje</th><th class="r">Antes</th><th>Leitura</th></tr>${L.indicadores.map(i => `<tr><td>${esc(i.nome)}</td><td class="r"><b>${esc(i.hoje)}</b></td><td class="r muted">${esc(i.antes)}</td><td class="small">${esc(i.leitura)}</td></tr>`).join("")}</table></div>` : ""}
   </section>`;
 }
@@ -1927,7 +1926,7 @@ function secSiteAlavanca(D) {
   const { m, ant, aa, x, b, c, corte } = mesesSite(D), A = ((D.analises.site || {}).extra || {}).alavanca, ate = corte ? ` <span class="muted small">até dia ${corte}</span>` : "";
   const linha = (nome, k, f, qual) => `<tr${A && A.qual && qual && A.qual.includes(qual) ? ' class="camp-on"' : ""}><td>${nome}</td><td class="r"><b>${f(x[k])}</b></td><td class="r">${f(b[k])} ${b[k] && x[k] != null ? ch(x[k] / b[k] - 1) : ""}</td><td class="r">${f(c[k])} ${c[k] && x[k] != null ? ch(x[k] / c[k] - 1) : ""}</td></tr>`;
   const n0 = v => v == null ? "—" : nf0.format(v), r1 = v => v == null ? "—" : nf1.format(v);
-  return `<section id="s-site-alav"><div class="kicker">Site · qual alavanca atacar</div><h2>Mais clientes, recompra ou mais peças?</h2>
+  return `<section id="s-site-alav"><div class="kicker">Site · quais alavancas atacar e como</div><h2>Mais clientes, recompra ou mais peças?</h2>
     <div class="grid g2"><div class="card scroll"><div class="kicker">Receita = novas × ticket + recompra × ticket · ticket = peças × preço da peça</div>
       <table><tr><th></th><th class="r">${nomeMes(m)}</th><th class="r">${nomeMes(ant)}${ate}</th><th class="r">${nomeMes(aa)}${ate}</th></tr>
       ${linha("Clientes novas (1ª compra)", "clientes_novas", n0, "novas")}${linha("Ticket das novas", "ticket_novas", brl, "novas")}
@@ -2011,11 +2010,104 @@ function secSiteAcoes(D) {
     ${xs.slice().sort((a, b) => (b.impacto_rs || 0) - (a.impacto_rs || 0)).map(a => `<tr><td>${esc(a.acao)}${a.por_que ? `<div class="muted small">${esc(a.por_que)}</div>` : ""}</td><td class="small">${esc(a.area || "")}</td><td class="small">${esc(a.dono || "")}</td>
       <td class="small" style="white-space:nowrap"><b>${dBR(a.prazo)}</b></td><td class="small">${esc(a.meta || "")}</td><td class="r">${a.impacto_rs ? "+" + mil(a.impacto_rs) : ""}</td></tr>`).join("")}</table></div></section>`;
 }
+function secSite12m(D) {   // indicadores dos últimos 12 meses (o ano), mês a mês
+  const SB = D.site_base; if (!SB) return "";
+  const M = SB.meses || {}, mAt = D.vendas.hoje.slice(0, 7), ks = Object.keys(M).filter(k => k <= mAt).slice(-12);
+  const s = k => ks.reduce((t, m) => t + (M[m][k] || 0), 0);
+  const den = (m, k, v) => M[m][v] ? (M[m][k] || 0) / M[m][v] : 0;   // denominador de volta (ex.: gasto ÷ CPA = compras)
+  const T = { receita: s("receita"), pedidos: s("pedidos"), gasto: s("gasto_meta"), rec_utm: s("receita_utm_meta"), novas: s("clientes_novas"), recompra: s("pedidos_recompra"), cash: s("cashback_usado"), ped_cash: s("pedidos_com_cashback"),
+    pecas: ks.reduce((t, m) => t + (M[m].pecas_por_pedido || 0) * (M[m].pedidos || 0), 0), compras: ks.reduce((t, m) => t + den(m, "gasto_meta", "cpa_meta"), 0) };
+  const n0 = v => v == null ? "—" : nf0.format(v), r1 = v => v == null ? "—" : nf1.format(v), r2 = v => v == null ? "—" : nf1.format(v);
+  const rows = [
+    ["Receita", "receita", mil, mil(T.receita), "soma"],
+    ["Pedidos", "pedidos", n0, n0(T.pedidos), "soma"],
+    ["Ticket médio", "ticket", brl, brl(rz(T.receita, T.pedidos)), "média"],
+    ["Peças por pedido", "pecas_por_pedido", r1, r1(rz(T.pecas, T.pedidos)), "média"],
+    ["Clientes novas", "clientes_novas", n0, n0(T.novas), "soma"],
+    ["Pedidos de recompra", "pedidos_recompra", n0, n0(T.recompra), "soma"],
+    ["Investimento Meta", "gasto_meta", mil, mil(T.gasto), "soma"],
+    ["ROAS (UTM)", "roas_utm", r2, `<span style="color:${corRoas(rz(T.rec_utm, T.gasto))}">${r2(rz(T.rec_utm, T.gasto))}</span>`, "média", true],
+    ["Custo por venda (CPA)", "cpa_meta", brl, brl(rz(T.gasto, T.compras)), "média"],
+    ["Receita por anúncio", "receita_por_anuncio", brl, "", ""],
+    ["Gasto por anúncio", "gasto_por_anuncio", brl, "", ""],
+    ["Cashback usado", "cashback_usado", brl, brl(T.cash), "soma"],
+  ];
+  const linha = r => { const vals = ks.map(m => M[m][r[1]]), mx = Math.max(...vals.map(v => v || 0), 1);
+    return `<tr><td><b>${r[0]}</b></td>${ks.map((m, i) => { const v = vals[i];
+      return `<td class="r">${r[5] && v != null ? `<span style="color:${corRoas(v)}">${r[2](v)}</span>` : r[2](v)}<i class="s12b" style="width:${(v || 0) / mx * 100}%"></i></td>`; }).join("")}
+      <td class="r s12t"><b>${r[3] || "—"}</b>${r[4] ? `<div class="muted small">${r[4]}</div>` : ""}</td></tr>`; };
+  const tl = (l, v, c) => `<div class="tile"><div class="l">${l}</div><div class="v">${v}</div><div class="c">${c || ""}</div></div>`;
+  const roas12 = rz(T.rec_utm, T.gasto);
+  return `<section id="s-site-12m"><div class="kicker">Site · últimos 12 meses (${nomeMes(ks[0])} a ${nomeMes(ks[ks.length - 1])})</div><h2>Como foi o ano no site</h2>
+    <div class="tiles">
+      ${tl("Receita em 12 meses", mil(T.receita), `<span class="muted">${n0(T.pedidos)} pedidos · média de ${mil(T.receita / ks.length)} por mês</span>`)}
+      ${tl("Ticket médio do ano", brl(rz(T.receita, T.pedidos)), `<span class="muted">${r1(rz(T.pecas, T.pedidos))} peças por pedido</span>`)}
+      ${tl(`ROAS do ano <span class="muted">meta ${nf1.format(ROAS_ALVO)}</span>`, `<span style="color:${corRoas(roas12)}">${r2(roas12)}</span>`, `<span class="muted">${mil(T.rec_utm)} vindos dos anúncios ÷ ${mil(T.gasto)} investidos</span>`)}
+      ${tl("Custo por venda do ano", brl(rz(T.gasto, T.compras)), `<span class="muted">${n0(Math.round(T.compras))} vendas atribuídas à Meta</span>`)}
+      ${tl("Clientes novas × recompra", `${n0(T.novas)} · ${n0(T.recompra)}`, `<span class="muted">${pct(rz(T.recompra, T.pedidos))} dos pedidos são de quem já comprava</span>`)}
+    </div>
+    <div class="card scroll"><table class="s12"><tr><th></th>${ks.map(m => `<th class="r">${nomeMes(m)}${m === mAt ? "*" : ""}</th>`).join("")}<th class="r s12t">12 meses</th></tr>${rows.map(linha).join("")}</table>
+      <p class="muted small" style="margin:8px 0 0">* mês atual, até hoje. ROAS: verde = bateu ${nf1.format(ROAS_ALVO)}, amarelo = entre 1 e ${nf1.format(ROAS_ALVO)}, vermelho = abaixo de 1. A barrinha embaixo de cada número compara os meses da mesma linha. Só pedidos pagos do site (Shopify).</p></div>
+  </section>`;
+}
+function secSiteGargalos(D) {   // por que os números estão assim: cada etapa do funil vira uma alavanca, no mesmo período do funil
+  if (!D.checkout || !D.site) return "";
+  const J = janelaCheckout(D), a = dadosCheckout(D, J.ini, J.fim), b = dadosCheckout(D, J.cIni, J.cFim);
+  const sa = somaF(D.site, J.ini, J.fim), sb = somaF(D.site, J.cIni, J.cFim), SB = D.site_base || {}, C = SB.cashback, P = ((D.analises.site || {}).extra || {}).pior_etapa;
+  const ant = v => `<span class="muted">antes ${v}</span>`, n0 = v => nf0.format(v || 0);
+  const roasA = rz(sa.rec_meta, sa.gasto), roasB = rz(sb.rec_meta, sb.gasto);
+  const tA = (x, y) => rz(x, y), car = tA(a.m.carrinho, a.m.cliques), carB = tA(b.m.carrinho, b.m.cliques);
+  const semCont = Math.max(0, a.m.checkout - a.identMeta), semContB = Math.max(0, b.m.checkout - b.identMeta);
+  const pg = tA(a.pago, a.ped), pgB = tA(b.pago, b.ped), usoMes = ((SB.meses || {})[D.vendas.hoje.slice(0, 7)] || {}).pedidos_com_cashback || 0;
+  const card = (n, titulo, ruim, linhas, leitura, link) => `<div class="gg${ruim ? " gg-ruim" : ""}"><div class="gg-n">${n}</div><h3>${titulo}</h3><ul>${linhas.map(l => `<li>${l}</li>`).join("")}</ul><p class="small" style="margin:0">${leitura}${link ? ` <a href="${link}">ver ↓</a>` : ""}</p></div>`;
+  const cards = [
+    card("1 · Anúncios", "Atraem e pagam a conta?", roasA == null || roasA < ROAS_ALVO,
+      [`Investimento <b>${brl(sa.gasto)}</b> ${ant(brl(sb.gasto))}`, `ROAS (UTM) <b style="color:${corRoas(roasA)}">${roasA == null ? "—" : nf1.format(roasA)}</b> ${ant(roasB == null ? "—" : nf1.format(roasB))} · meta ${nf1.format(ROAS_ALVO)}`,
+       `Custo por venda <b>${brl(rz(sa.gasto, sa.ped_meta))}</b> ${ant(brl(rz(sb.gasto, sb.ped_meta)))}`, `CTR <b>${pct(rz(sa.cliques, sa.impr))}</b> · custo por clique ${brl2(rz(sa.gasto, sa.cliques))}`],
+      roasA == null ? "Sem investimento no período." : roasA < 1 ? "O anúncio não paga nem o que gasta." : roasA < ROAS_ALVO ? "Volta o que gasta, mas longe da meta." : "Anúncio pagando bem.", "#s-campanhas"),
+    card("2 · Página e produto", "Quem chega põe no carrinho?", car != null && carB != null && car < carB * 0.9,
+      [`<b>${n0(a.m.cliques)}</b> cliques → <b>${n0(a.m.carrinho)}</b> carrinhos`, `De cada 100 cliques, <b>${car == null ? "—" : nf1.format(car * 100)}</b> põem no carrinho ${ant(carB == null ? "—" : nf1.format(carB * 100))}`],
+      car != null && carB != null && car < carB * 0.9 ? "Piorou: a página, o preço ou a peça do anúncio não convencem." : "Estável."),
+    card("3 · Checkout", "Quem começa a pagar termina?", semCont > semContB || a.yc > b.yc,
+      [`<b>${n0(semCont)}</b> saíram sem deixar e-mail ou telefone ${ant(n0(semContB))} <span class="muted">(só anúncios; não dá para recuperar)</span>`,
+       `<b>${n0(a.yc)}</b> abandonaram com e-mail, <b>${brl(a.ycValor)}</b> ${ant(n0(b.yc))}`,
+       `Onde pararam: dados ${n0(a.etapas.personal_info)} · <b>frete ${n0(a.etapas.shippment)}</b> · pagamento ${n0(a.etapas.payment)}`],
+      a.etapas.shippment >= Math.max(a.etapas.personal_info, a.etapas.payment) && a.etapas.shippment ? "A maioria para no frete: conferir prazo e cálculo da entrega." : "Recuperar quem deixou contato (lista de carrinho)."),
+    card("4 · Pagamento", "O pedido gerado é pago?", pg != null && pgB != null && pg < pgB - 0.03,
+      [`<b>${n0(a.pago)}</b> de ${n0(a.ped)} pedidos pagos (<b>${pg == null ? "—" : pct(pg)}</b>) ${ant(pgB == null ? "—" : pct(pgB))}`, `PIX vencido ou cartão recusado: <b style="color:var(--bad)">${n0(a.naoPago)}</b>, ${brl(a.naoPagoValor)} ${ant(n0(b.naoPago))}`],
+      a.naoPago > b.naoPago ? "Mais PIX/cartão sem pagar que antes: chamar no WhatsApp no mesmo dia (lista PIX)." : "Estável."),
+    C ? card("5 · Cashback", "O saldo traz a cliente de volta?", !usoMes,
+      [`<b>${n0(C.clientes_com_saldo)}</b> clientes com <b>${brl(C.saldo_total)}</b> de saldo (estimado)`, `Usado em <b>${n0(usoMes)}</b> pedidos neste mês · taxa de uso histórica ${pct(C.taxa_de_uso_historica)}`, `Vence em 7 dias: <b>${brl(C.vence_em_7_dias.saldo)}</b> (${C.vence_em_7_dias.clientes} clientes)`],
+      usoMes ? "Está sendo usado." : "Parado: ninguém avisa a cliente do saldo.", "#s-cashback") : "",
+  ].join("");
+  return `<section id="s-site-garg"><div class="kicker">Site · por que os números estão assim</div><h2>Onde está o gargalo</h2>
+    <p class="muted small" style="margin:-6px 0 12px">Mesmo período do funil acima. Vermelho = piorou ou está abaixo da meta.</p>
+    ${secSitePiorEtapa(D)}<div class="ggs" style="margin-top:12px">${cards}</div></section>`;
+}
+function secSiteMidia(D) {   // o plano de anúncios: campanha foco + vídeos (conversa com a aba Benchmark) + o que reativar/criar
+  const X = (D.analises.site || {}).extra || {}, P = X.plano_criativos, T = X.trafego;
+  if (!P && !T) return "";
+  const BM = D.analises.benchmark || {}, cr = BM.criativos || (BM.extra || {}).criativos || [], ref = t => cr.find(c => c.titulo === t);
+  const fmts = (P && P.formatos || []).map(f => { const r = ref(f.referencia);
+    return `<tr><td><b>${esc(f.formato)}</b><div class="muted small">${esc(f.produto || "")}</div></td><td class="r"><b>${f.quantidade || ""}</b></td><td class="small">${esc(f.gancho || "")}</td>
+      <td class="small"><a href="#/benchmark">${esc(f.referencia)}</a>${r ? `<div class="muted small">${esc(r.formato || "")}${r.quando ? " · " + esc(r.quando) : ""}</div>` : ""}</td><td class="small">${esc(f.por_que || "")}</td></tr>`; }).join("");
+  return `<section id="s-site-midia"><div class="kicker">Site · como atacar: anúncios</div><h2>Em qual campanha focar e quais vídeos gravar</h2>
+    ${P ? `<div class="card" style="border-left:4px solid var(--accent)"><div class="kicker" style="color:var(--accent)">Campanha foco</div>
+      <h3 style="margin:2px 0 6px">${esc(P.campanha_foco)}</h3>
+      <div class="tiles" style="margin:8px 0">
+        <div class="tile"><div class="l">Vídeos para gravar</div><div class="v">${esc(String(P.videos ?? "—"))}</div><div class="c muted">formatos abaixo</div></div>
+        <div class="tile"><div class="l">Orçamento</div><div class="v">US$ ${esc(String(P.orcamento_dia_usd ?? "—"))}/dia</div><div class="c muted">nasce pausada; você ativa</div></div>
+        <div class="tile"><div class="l">Prazo</div><div class="v" style="font-size:20px">${esc(P.prazo || "—")}</div></div></div>
+      <p class="small">${esc(P.por_que || "")}</p>${P.regra ? `<p class="small muted">${esc(P.regra)}</p>` : ""}
+      <div class="scroll"><table class="fr-tab"><tr><th>Formato</th><th class="r">Qtd.</th><th>Gancho</th><th>Referência no Benchmark</th><th>Por quê</th></tr>${fmts}</table></div>
+      ${P.fora_do_foco ? `<p class="small muted" style="margin:8px 0 0">Fora do foco: ${esc(typeof P.fora_do_foco === "string" ? P.fora_do_foco : JSON.stringify(P.fora_do_foco))}</p>` : ""}</div>` : ""}
+    ${secTrafegoAgente(D)}</section>`;
+}
 function vSite(D) {
-  const c = "Site";
-  return migalha([c]) + secAno(D, c) + secCanalMes(D, c) + secSiteIndicadores(D) +
-    `<section id="s-site-funil"><div class="kicker">Site · funil</div><h2>Onde a venda se perde</h2>${secSitePiorEtapa(D)}</section>` +
-    secFunilCheckout(D) + secFunil(D) + secSiteAlavanca(D) + secCashback(D) + secTrafego(D) + secSiteAcoes(D) + secQuemChamar(D, c);
+  const c = "Site";   // top-down: ano → 12 meses → mês → funil → gargalos → cashback → campanhas → o que atacar e como → listas
+  return migalha([c]) + secAno(D, c) + secSite12m(D) + secCanalMes(D, c) + secSiteIndicadores(D) +
+    secFunilCheckout(D) + secSiteGargalos(D) + secCashback(D) + secTrafego(D, true) +
+    secSiteAlavanca(D) + secSiteMidia(D) + secSiteAcoes(D) + secQuemChamar(D, c);
 }
 function ligarSite(D) { ligarFunilCheckout(D); ligarFunil(); ligarCashback(); ligarSite2(D); }
 function ligarSite2(D) { const s = $("cm-mes"); if (s) s.addEventListener("change", () => { CM.mes = s.value; const y = window.scrollY;
