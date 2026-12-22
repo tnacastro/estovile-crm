@@ -1541,7 +1541,7 @@ function secAno(D, canal) {   // canal = só uma alavanca (aba Showroom); sem ca
   const tot = m => canal ? ((V.por_mes[m] || {})[canal] || [0])[0] : Object.values(V.por_mes[m] || {}).reduce((s, x) => s + x[0], 0);
   const meta = m => m >= META_DESDE && V.metas[m] ? (canal ? (V.metas[m].canais || {})[canal] || null : V.metas[m].total) : null;
   const canais = canal ? [canal] : [...new Set(meses.flatMap(m => Object.keys(V.por_mes[m] || {})))].sort((a, b) => (ALAVS.indexOf(a) + 1 || 9) - (ALAVS.indexOf(b) + 1 || 9));
-  const proj = tot(mAtual) / dia * dm;
+  const proj = canal ? projCanal(D, canal, mAtual, tot(mAtual), dia, dm) : projTotal(D, mAtual, dia, dm);
   const maxV = Math.max(...meses.map(m => Math.max(tot(m), meta(m) || 0, m === mAtual ? proj : 0)), 1);
   const H = 190;
   const cols = meses.map(m => {
@@ -1570,7 +1570,7 @@ function secAno(D, canal) {   // canal = só uma alavanca (aba Showroom); sem ca
     </div>
     <div class="card"><div class="ano-g">${cols}</div>
       <div class="ano-leg">${canais.map(c => `<span><i style="background:${COR_ALAV[c] || "#8a7f71"}"></i>${esc(c)}</span>`).join("")}
-        <span><i class="ano-leg-meta"></i>meta (desde jan/27)</span><span><i class="ano-proj"></i>projeção do mês no ritmo atual</span></div>
+        <span><i class="ano-leg-meta"></i>meta (desde jan/27)</span><span><i class="ano-proj"></i>projeção do mês (no ritmo atual; Eventos só com o que foi vendido + evento cadastrado)</span></div>
       <p class="muted small" style="margin:8px 0 0">Números em mil reais. Verde: bateu a meta; vermelho: ficou abaixo. Os meses futuros mostram só a meta (contorno). Passe o mouse para ver por canal.</p></div>
     ${canal ? "" : tabelaMetas(V)}
   </section>`;
@@ -1893,6 +1893,14 @@ function mesInfo(D) {
   const total = Object.values(pm).reduce((s, x) => s + x[0], 0);
   return { m, dia, dm, rec, ped, total, mt, ant, frac: dia / dm, totalAnt: Object.values(ant).reduce((s, x) => s + x[0], 0) };
 }
+// Eventos não seguem ritmo diário (regra do Lucas, 22/12/26): projeção = vendido + evento cadastrado (eventos_planejados.json) que ainda falta no mês
+function evAFazer(D, m) { const h = D.vendas.hoje; return ((((D.base.top_down || {}).eventos || {}).planejados) || []).filter(e => !e.sem_evento && e.data && e.data.slice(0, 7) === m && e.data > h).reduce((s, e) => s + (e.meta || 0), 0); }
+function projCanal(D, c, m, feito, dia, dm) { return c === "Eventos" ? feito + evAFazer(D, m) : feito / dia * dm; }
+function projTotal(D, m, dia, dm) { const pm = D.vendas.por_mes[m] || {}, ev = (pm["Eventos"] || [0])[0];
+  return Object.entries(pm).filter(([c]) => c !== "Eventos").reduce((s, [, x]) => s + x[0] / dia * dm, 0) + ev + evAFazer(D, m); }
+function fracCanal(D, c, M) { if (c !== "Eventos") return M.frac; const mt = M.mt && M.mt.canais ? M.mt.canais[c] : 0; return mt ? Math.max(0, mt - evAFazer(D, M.m)) / mt : 1; }
+function fracTotal(D, M) { const mt = M.mt; if (!mt || !mt.total) return M.frac; const me = (mt.canais || {})["Eventos"] || 0;
+  return ((mt.total - me) * M.frac + Math.max(0, me - evAFazer(D, M.m))) / mt.total; }
 const barra = (feito, meta, frac, cor) => meta ? `<div class="barra" style="--cc:${cor}"><i style="width:${Math.min(100, feito / meta * 100)}%"></i><u style="left:${frac * 100}%" title="esperado até hoje"></u></div>` : "";
 const ritmo = (feito, meta, frac) => !meta ? "" : feito >= meta ? '<span class="ritmo ok">meta batida</span>' : feito >= meta * frac ? '<span class="ritmo ok">no ritmo</span>' : '<span class="ritmo mal">abaixo do ritmo</span>';
 const migalha = (...itens) => `<div class="migalha"><a href="#/">Visão geral</a>${itens.map(([t, h]) => ` › ${h ? `<a href="${h}">${esc(t)}</a>` : `<b>${esc(t)}</b>`}`).join("")}</div>`;
@@ -1906,8 +1914,8 @@ function vGeral(D) {
       <div class="kicker">${MES[+M.m.slice(5, 7) - 1]}/${M.m.slice(2, 4)} · até o dia ${M.dia} de ${M.dm}</div>
       <div class="mes-topo"><div><h2 style="margin:0">Como está o mês</h2>
         <div class="big" style="font-size:44px">${mil(M.total)}</div>
-        <div class="muted">${meta ? `de ${mil(meta)} (${pct(M.total / meta)}) · esperado até hoje ${mil(meta * M.frac)} · projeção ${mil(M.total / M.dia * M.dm)}` : "sem meta cadastrada"}</div>
-        ${barra(M.total, meta, M.frac, "var(--accent)")}
+        <div class="muted">${meta ? `de ${mil(meta)} (${pct(M.total / meta)}) · esperado até hoje ${mil(meta * fracTotal(D, M))} · projeção ${mil(projTotal(D, M.m, M.dia, M.dm))}` : "sem meta cadastrada"}</div>
+        ${barra(M.total, meta, fracTotal(D, M), "var(--accent)")}
         <div class="muted small">Mesmo mês do ano passado: ${mil(M.totalAnt)} no mês inteiro. A marca vertical é o esperado até hoje.</div></div>
       <div class="muted small" style="align-self:end">Clique numa alavanca para descer: meta, funil, campanhas, anúncios e quem atacar. No fim de cada uma, os detalhes de clientes (CRM) e de produtos e metas (Vendas).</div></div>
       <div class="alav-g">${["Showroom/WhatsApp", "Eventos", "Site", "TikTok Shop"].map(c => {
@@ -1915,7 +1923,7 @@ function vGeral(D) {
         const pot = (x.publicos || []).reduce((s, p) => s + p.potencial, 0);
         return `<a class="alav" href="#/${SLUG[c]}" style="--cc:${COR_ALAV[c]}"><h3>${esc(c)}</h3>
           <div class="v">${mil(f)}</div><div class="muted small">${mt ? `de ${mil(mt)} no mês (${pct(f / mt)})` : "sem meta no mês"} · ${M.ped(c)} vendas</div>
-          ${barra(f, mt, M.frac, COR_ALAV[c])}${ritmo(f, mt, M.frac)}
+          ${barra(f, mt, fracCanal(D, c, M), COR_ALAV[c])}${ritmo(f, mt, fracCanal(D, c, M))}
           <div class="small" style="margin-top:6px">12 meses: <b>${mil(x.receita_12m)}</b> (${pct(x.participacao)})${x.variacao_90d == null ? "" : ` · 90 dias ${ch(x.variacao_90d)}`}</div>
           <div class="small muted">${pot ? `Quem atacar: ${nf0.format((x.publicos || []).reduce((s, p) => s + p.n, 0))} clientes, potencial +${mil(pot)}` : esc(x.nota || "")}</div>
           <span class="ir">Abrir ${esc(c)} ›</span></a>`;
@@ -1955,8 +1963,8 @@ function vAlavanca(D, slug) {
   const mt = M && M.mt && M.mt.canais ? M.mt.canais[c] : null, f = M ? M.rec(c) : 0;
   let html = migalha([c]) + secAno(D, c) + `<section style="padding-top:14px"><div class="kicker" style="color:${COR_ALAV[c]}">Alavanca · o mês</div><h2 style="margin-top:0">${esc(c)}</h2>
     ${M ? `<div class="mes-topo"><div><div class="muted small">${MES[+M.m.slice(5, 7) - 1]}/${M.m.slice(2, 4)} até o dia ${M.dia}</div><div class="big">${mil(f)}</div>
-      <div class="muted">${mt ? `de ${mil(mt)} (${pct(f / mt)}) · faltam ${mil(Math.max(0, mt - f))} · projeção ${mil(f / M.dia * M.dm)}` : "sem meta no mês"} · ${M.ped(c)} vendas · ticket ${brl(M.ped(c) ? f / M.ped(c) : null)}</div>
-      ${barra(f, mt, M.frac, COR_ALAV[c])}${ritmo(f, mt, M.frac)}</div><div></div></div>` : ""}
+      <div class="muted">${mt ? `de ${mil(mt)} (${pct(f / mt)}) · faltam ${mil(Math.max(0, mt - f))} · projeção ${mil(projCanal(D, c, M.m, f, M.dia, M.dm))}${c === "Eventos" && !evAFazer(D, M.m) ? " (sem outro evento cadastrado no mês)" : ""}` : "sem meta no mês"} · ${M.ped(c)} vendas · ticket ${brl(M.ped(c) ? f / M.ped(c) : null)}</div>
+      ${barra(f, mt, fracCanal(D, c, M), COR_ALAV[c])}${ritmo(f, mt, fracCanal(D, c, M))}</div><div></div></div>` : ""}
     <div style="margin-top:18px;display:grid;grid-template-columns:minmax(0,1fr);gap:14px">${A.card.replace('class="td-c"', 'class="td-c so"')}</div></section>`;
   if (slug === "site") html += secQuemChamar(D, c) + secFunilCheckout(D) + secFunil(D) + secSite(D);
   if (slug === "showroom") html += secNatal() + secQuemChamar(D, c) + secFisico(D, slug);
