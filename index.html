@@ -204,6 +204,25 @@ tr.camp-on td { background: var(--soft); }
 .barra { position: relative; height: 12px; background: var(--soft); border-radius: 99px; overflow: visible; margin: 10px 0 6px; }
 .barra i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 99px; background: var(--cc, var(--accent)); max-width: 100%; }
 .barra u { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--ink); opacity: .55; }
+/* visão do ano (24 meses) */
+.ano-g { display: grid; grid-template-columns: repeat(24, minmax(0, 1fr)); gap: 4px; align-items: end; }
+.ano-c { display: flex; flex-direction: column; align-items: stretch; min-width: 0; }
+.ano-c.vira { border-left: 1px dashed var(--line); padding-left: 3px; }
+.ano-c.cur .ano-m { font-weight: 700; color: var(--ink); }
+.ano-v { font-size: 11px; text-align: center; height: 16px; white-space: nowrap; }
+.ano-b { position: relative; }
+.ano-p { position: absolute; left: 12%; right: 12%; bottom: 0; display: flex; flex-direction: column-reverse; }
+.ano-p i { display: block; width: 100%; }
+.ano-p i:first-child { border-radius: 0; }
+.ano-proj { background: repeating-linear-gradient(45deg, var(--line) 0 3px, transparent 3px 6px); border: 1px dashed var(--ink2); box-sizing: border-box; }
+.ano-b u { position: absolute; left: 0; right: 0; height: 0; border-top: 2px solid var(--ink); }
+.ano-meta-f { position: absolute; left: 12%; right: 12%; bottom: 0; border: 1.5px dashed var(--ink2); border-bottom: 0; box-sizing: border-box; }
+.ano-m { font-size: 11px; text-align: center; color: var(--ink2); margin-top: 4px; border-top: 1px solid var(--line); padding-top: 3px; }
+.ano-leg { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12.5px; color: var(--ink2); margin-top: 12px; }
+.ano-leg i { display: inline-block; width: 12px; height: 10px; margin-right: 5px; vertical-align: -1px; }
+.ano-leg .ano-leg-meta { height: 0; border-top: 2px solid var(--ink); vertical-align: 3px; }
+.ind-g { grid-template-columns: repeat(3, minmax(0, 1fr)); } @media (max-width: 820px) { .ind-g { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 820px) { .ano-g { grid-template-columns: repeat(12, minmax(0, 1fr)); row-gap: 18px; } .ano-c.vira { border-left: 0; padding-left: 0; } }
 .alav-g { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-top: 18px; }
 a.alav { display: flex; flex-direction: column; gap: 4px; text-decoration: none; color: inherit; background: var(--surface); border: 1px solid var(--line); border-top: 5px solid var(--cc); border-radius: 14px; padding: 16px; transition: transform .12s, box-shadow .12s; }
 a.alav:hover { transform: translateY(-2px); box-shadow: 0 8px 22px rgba(0,0,0,.08); }
@@ -1476,6 +1495,109 @@ async function ligarNatal() {
   pintar();
 }
 
+// ---------- Visão Geral: ano mensalizado (jan/26–dez/27), indicadores do mês e receita do mês em Sankey (pedido do Lucas, 22/12/26)
+const ANO_INI = "2026-01", ANO_FIM = "2027-12", META_DESDE = "2027-01";
+const mi = v => v == null || isNaN(v) ? "—" : Math.abs(v) >= 1e6 ? "R$ " + (v / 1e6).toLocaleString("pt-BR", { maximumFractionDigits: 2 }) + " mi" : mil(v);
+function mesesEntre(a, b) { const r = []; let [y, m] = a.split("-").map(Number); while (`${y}-${String(m).padStart(2, "0")}` <= b) { r.push(`${y}-${String(m).padStart(2, "0")}`); if (++m > 12) { m = 1; y++; } } return r; }
+function secAno(D) {
+  const V = D.vendas; if (!V) return "";
+  const hoje = V.hoje, mAtual = hoje.slice(0, 7), dia = +hoje.slice(8, 10), dm = new Date(+mAtual.slice(0, 4), +mAtual.slice(5, 7), 0).getDate();
+  const meses = mesesEntre(ANO_INI, ANO_FIM);
+  const tot = m => Object.values(V.por_mes[m] || {}).reduce((s, x) => s + x[0], 0);
+  const meta = m => m >= META_DESDE && V.metas[m] ? V.metas[m].total : null;
+  const canais = [...new Set(meses.flatMap(m => Object.keys(V.por_mes[m] || {})))].sort((a, b) => (ALAVS.indexOf(a) + 1 || 9) - (ALAVS.indexOf(b) + 1 || 9));
+  const proj = tot(mAtual) / dia * dm;
+  const maxV = Math.max(...meses.map(m => Math.max(tot(m), meta(m) || 0, m === mAtual ? proj : 0)), 1);
+  const H = 190;
+  const cols = meses.map(m => {
+    const t = tot(m), mt = meta(m), fut = m > mAtual, cur = m === mAtual;
+    const pm = V.por_mes[m] || {};
+    const pilha = canais.map(c => { const v = (pm[c] || [0])[0]; return v ? `<i style="height:${v / maxV * H}px;background:${COR_ALAV[c] || "#8a7f71"}" title="${esc(c)}: ${mil(v)}"></i>` : ""; }).join("");
+    const pj = cur && proj > t ? `<i class="ano-proj" style="height:${(proj - t) / maxV * H}px" title="projeção no ritmo: ${mil(proj)}"></i>` : "";
+    const mk = mt ? `<u style="bottom:${mt / maxV * H}px" title="meta ${mil(mt)}"></u>` : "";
+    const cor = mt && !fut ? (t >= mt ? "var(--good)" : cur ? "var(--warn)" : "var(--bad)") : "var(--ink2)";
+    const rot = fut ? (mt ? `<span class="muted">${nf0.format(mt / 1000)}</span>` : "") : `<span style="color:${cor}">${nf0.format(t / 1000)}</span>`;
+    return `<div class="ano-c${cur ? " cur" : ""}${m.endsWith("-01") && m !== ANO_INI ? " vira" : ""}" title="${MES[+m.slice(5) - 1]}/${m.slice(2, 4)}: ${fut ? "—" : mil(t)}${mt ? " · meta " + mil(mt) : ""}">
+      <div class="ano-v">${rot}</div><div class="ano-b" style="height:${H}px">${mt && fut ? `<b class="ano-meta-f" style="height:${mt / maxV * H}px"></b>` : ""}<div class="ano-p">${pilha}${pj}</div>${mk}</div>
+      <div class="ano-m">${MES[+m.slice(5) - 1]}<br><b>${m.endsWith("-01") ? m.slice(0, 4) : "&nbsp;"}</b></div></div>`;
+  }).join("");
+  const r26 = mesesEntre("2026-01", "2026-12").reduce((s, m) => s + tot(m), 0);
+  const meta27 = mesesEntre("2027-01", "2027-12").reduce((s, m) => s + (meta(m) || 0), 0);
+  const r27 = mesesEntre("2027-01", "2027-12").filter(m => m <= mAtual).reduce((s, m) => s + tot(m), 0);
+  const metaAteAgora = mesesEntre("2027-01", "2027-12").filter(m => m < mAtual).reduce((s, m) => s + (meta(m) || 0), 0);
+  const tile = (l, v, c) => `<div class="tile"><div class="l">${l}</div><div class="v">${v}</div><div class="c">${c}</div></div>`;
+  return `<section id="s-ano" style="padding-top:22px"><div class="kicker">Visão do ano · jan/26 a dez/27</div><h2>Realizado e meta, mês a mês</h2>
+    <div class="tiles">
+      ${tile("Objetivo de 2027", mi(meta27), `<span class="muted">R$ 80 mil/mês de jan a jul, R$ 100 mil/mês de ago a dez</span>`)}
+      ${tile("Realizado em 2027", mi(r27), mAtual < "2027-01" ? '<span class="muted">o ano ainda não começou</span>' : `<span class="muted">${pct(r27 / meta27)} do objetivo · meta até o mês passado ${mi(metaAteAgora)}</span>`)}
+      ${tile("Realizado em 2026", mi(r26), `<span class="muted">${mAtual <= "2026-12" ? `com ${MES[+mAtual.slice(5) - 1]}/26 até o dia ${dia}` : "ano fechado"}</span>`)}
+      ${tile("Crescimento que o objetivo pede", r26 ? (meta27 / r26 >= 1 ? "+" : "") + nf0.format((meta27 / r26 - 1) * 100) + "%" : "—", `<span class="muted">2027 contra 2026</span>`)}
+    </div>
+    <div class="card"><div class="ano-g">${cols}</div>
+      <div class="ano-leg">${canais.map(c => `<span><i style="background:${COR_ALAV[c] || "#8a7f71"}"></i>${esc(c)}</span>`).join("")}
+        <span><i class="ano-leg-meta"></i>meta (desde jan/27)</span><span><i class="ano-proj"></i>projeção do mês no ritmo atual</span></div>
+      <p class="muted small" style="margin:8px 0 0">Números em mil reais. Verde: bateu a meta; vermelho: ficou abaixo. Os meses futuros mostram só a meta (contorno). Passe o mouse para ver por canal.</p></div>
+  </section>`;
+}
+function secIndicadores(D) {
+  const V = D.vendas; if (!V) return "";
+  const m = V.hoje.slice(0, 7), dia = +V.hoje.slice(8, 10);
+  const [y, mm] = m.split("-").map(Number), mAnt = mm === 1 ? `${y - 1}-12` : `${y}-${String(mm - 1).padStart(2, "0")}`;
+  const sm = (k, i) => Object.values(V.por_mes[k] || {}).reduce((s, x) => s + x[i], 0);
+  const tk = k => rz(sm(k, 0), sm(k, 1));
+  const C = D.clientes || {}, cm = (C.mensal || []).find(x => x.mes === m), ca = (C.mensal || []).find(x => x.mes === mAnt);
+  const S = D.site, em = k => x => x[0].slice(0, 7) === k;
+  const gasto = k => S ? S.dia.filter(em(k)).reduce((s, x) => s + x[2], 0) : 0;
+  const recMeta = k => S ? S.pedidos.filter(em(k)).filter(p => p[3]).reduce((s, p) => s + p[1], 0) : 0;
+  const roas = k => rz(recMeta(k), gasto(k));
+  // estoque: média de dias sem venda (ponderada por peças) e cobertura no ritmo dos últimos 90 dias
+  const it = (D.base.estoque_itens || []).filter(x => x.estoque > 0), un = it.reduce((s, x) => s + x.estoque, 0);
+  const diasParado = un ? it.reduce((s, x) => s + x.estoque * (x.dias_sem_venda == null ? 365 : x.dias_sem_venda), 0) / un : null;
+  const E = D.base.estoque_resumo || {}, ps = E.por_situacao || {};
+  const cobMeses = E.vendidas_90_total ? E.unidades / (E.vendidas_90_total / 3) : null;
+  const parado = ["Parado", "Encalhado"].reduce((s, k) => s + ((ps[k] || {}).valor_custo || 0), 0);
+  const tile = (l, v, c) => `<div class="tile"><div class="l">${l}</div><div class="v">${v}</div><div class="c">${c}</div></div>`;
+  const vs = (a, b, bom = true) => b ? ch(rz(a, b) - 1, bom) : "";
+  const recShare = cm && cm.receita ? cm.receita_recompra / cm.receita : null, recShareA = ca && ca.receita ? ca.receita_recompra / ca.receita : null;
+  return `<div class="kicker" style="margin-top:26px">Indicadores da marca · ${MES[mm - 1]}/${String(y).slice(2)} até o dia ${dia}, comparado com ${MES[+mAnt.slice(5) - 1]} inteiro</div>
+    <div class="tiles ind-g">
+      ${tile("Ticket médio", brl(tk(m)), `${vs(tk(m), tk(mAnt))} <span class="muted">antes ${brl(tk(mAnt))} · ${nf0.format(sm(m, 1))} pedidos</span>`)}
+      ${tile("Clientes novas", cm ? nf0.format(cm.clientes_novos) : "—", `<span class="muted">${ca ? "antes " + nf0.format(ca.clientes_novos) : ""}${cm ? ` · ${nf0.format(cm.clientes_recompra)} voltaram a comprar` : ""}</span>`)}
+      ${tile("Receita de quem já era cliente", recShare == null ? "—" : pct(recShare), `${chPP(pp(recShare, recShareA))} <span class="muted">antes ${pct(recShareA)}</span>`)}
+      ${tile("Valor médio por cliente (LTV)", brl(C.ltv_medio), `<span class="muted">tudo o que cada cliente já gastou · ${nf0.format(C.clientes_total || 0)} clientes</span>`)}
+      ${tile("Investimento na Meta", brl(gasto(m)), `<span class="muted">antes ${brl(gasto(mAnt))}</span>`)}
+      ${tile("ROAS real do site (UTM)", roas(m) == null ? "—" : nf1.format(roas(m)), `<span class="muted">receita com UTM da Meta ÷ investimento · antes ${roas(mAnt) == null ? "—" : nf1.format(roas(mAnt))}</span>`)}
+      ${tile("Tempo médio sem venda no estoque", diasParado == null ? "—" : nf0.format(diasParado) + " dias", `<span class="muted">média das peças em estoque, ponderada pela quantidade</span>`)}
+      ${tile("Cobertura do estoque", cobMeses == null ? "—" : nf1.format(cobMeses) + " meses", `<span class="muted">${nf0.format(E.unidades || 0)} peças no ritmo dos últimos 90 dias</span>`)}
+      ${tile("Estoque a preço de custo", mil(E.valor_custo), `<span class="muted">${pct(rz(parado, E.valor_custo))} parado ou encalhado (${mil(parado)}) · <a class="abrir" href="#/estoque">Estoque ›</a></span>`)}
+    </div>`;
+}
+function secReceitaMes(D) {
+  const V = D.vendas; if (!V) return "";
+  const m = V.hoje.slice(0, 7), pm = V.por_mes[m] || {};
+  const total = Object.values(pm).reduce((s, x) => s + x[0], 0); if (!total) return "";
+  const S = D.site, site = (pm["Site"] || [0])[0];
+  const meta = S ? Math.min(site, S.pedidos.filter(p => p[0].slice(0, 7) === m && p[3]).reduce((s, p) => s + p[1], 0)) : 0;
+  const cm = ((D.clientes || {}).mensal || []).find(x => x.mes === m);
+  const fr = cm && cm.receita ? cm.receita_recompra / cm.receita : null;
+  const canais = Object.keys(pm).filter(c => pm[c][0] > 0).sort((a, b) => pm[b][0] - pm[a][0]);
+  const nodes = [], links = [];
+  if (site) {
+    if (meta) { nodes.push({ id: "o:meta", col: 0, label: "Anúncios da Meta", nota: "pedidos com UTM da Meta", cor: "#4267b2" }); links.push({ s: "o:meta", t: "c:Site", v: meta }); }
+    if (site - meta > 0) { nodes.push({ id: "o:org", col: 0, label: "Site, outras origens", nota: "Instagram, direto, Google, e-mail", cor: "#8a7f71" }); links.push({ s: "o:org", t: "c:Site", v: site - meta }); }
+  }
+  canais.forEach(c => { nodes.push({ id: "c:" + c, col: 1, label: c, nota: `${pm[c][1]} vendas · ticket ${brl(pm[c][0] / pm[c][1])}`, cor: COR_ALAV[c] || "#8a7f71" }); links.push({ s: "c:" + c, t: "tot", v: pm[c][0] }); });
+  nodes.push({ id: "tot", col: 2, label: "Receita do mês", nota: mil(total), cor: "var(--ink)" });
+  if (fr != null) {
+    nodes.push({ id: "nv", col: 3, label: "Clientes novas", nota: pct(1 - fr), cor: "var(--accent)" }, { id: "rc", col: 3, label: "Quem já era cliente", nota: pct(fr), cor: "var(--good)" });
+    links.push({ s: "tot", t: "nv", v: total * (1 - fr) }, { s: "tot", t: "rc", v: total * fr });
+  }
+  return `<section id="s-receita-mes"><div class="kicker">Financeiro · ${MES[+m.slice(5) - 1]}/${m.slice(2, 4)}</div><h2>De onde veio a receita do mês</h2>
+    <p class="muted" style="max-width:860px">Da origem ao total: anúncios e outras origens do site, os canais e, no fim, quanto veio de clientes novas e de quem já comprava. Os custos entram depois, à direita do total.</p>
+    <div class="card sk-card">${sankey(nodes, links, { h: 380, titulo: "Receita do mês" })}</div>
+    <p class="muted small">Receita = pedidos pagos (Shopify) e pedidos Atendidos (Bling) do mês até hoje. A divisão entre novas e quem já era cliente vem do CRM e é aplicada ao total.</p></section>`;
+}
+
 // ================= painel único com drill-down (#/, #/site, #/showroom, #/eventos, #/tiktok, #/estoque, #/marketing, #/benchmark, #/clientes, #/plano[/aba], #/saude, #/board, #/vendas)
 const SLUG = { "Site": "site", "Showroom/WhatsApp": "showroom", "Eventos": "eventos", "TikTok Shop": "tiktok" };
 const NOME = Object.fromEntries(Object.entries(SLUG).map(([k, v]) => [v, k]));
@@ -1501,7 +1623,7 @@ function vGeral(D) {
   let topo = "";
   if (M) {
     const meta = M.mt ? M.mt.total : null;
-    topo = `<section id="s-mes" style="padding-top:22px">
+    topo = `<section id="s-mes">
       <div class="kicker">${MES[+M.m.slice(5, 7) - 1]}/${M.m.slice(2, 4)} · até o dia ${M.dia} de ${M.dm}</div>
       <div class="mes-topo"><div><h2 style="margin:0">Como está o mês</h2>
         <div class="big" style="font-size:44px">${mil(M.total)}</div>
@@ -1518,7 +1640,7 @@ function vGeral(D) {
           <div class="small" style="margin-top:6px">12 meses: <b>${mil(x.receita_12m)}</b> (${pct(x.participacao)})${x.variacao_90d == null ? "" : ` · 90 dias ${ch(x.variacao_90d)}`}</div>
           <div class="small muted">${pot ? `Quem atacar: ${nf0.format((x.publicos || []).reduce((s, p) => s + p.n, 0))} clientes, potencial +${mil(pot)}` : esc(x.nota || "")}</div>
           <span class="ir">Abrir ${esc(c)} ›</span></a>`;
-      }).join("")}</div></section>`;
+      }).join("")}</div>${secIndicadores(D)}</section>`;
   }
   const probs = b ? `<section id="s-resumo"><div class="kicker">Board · ${esc(b.periodo || "")}</div><h2>O que está acontecendo</h2>
     <p class="manchete" style="font-size:22px">${esc(b.manchete)}</p>
@@ -1535,7 +1657,7 @@ function vGeral(D) {
     <a class="fundo" href="#/saude"><b>Saúde da empresa</b><span class="muted small">Receita por mês e o que subiu ou caiu em cada canal.</span></a>
     <a class="fundo" href="#/vendas"><b>Vendas e metas</b><span class="muted small">Meta dia a dia, canais, produtos e linhas.</span></a>
   </div></section>`;
-  return topo + secFunilCheckout(D) + probs + fundo;
+  return secAno(D) + topo + secReceitaMes(D) + secFunilCheckout(D) + probs + fundo;
 }
 
 function cartaoAlav(D, c) {   // reaproveita o cartão da seção top-down (meta 12 meses + quem atacar)
