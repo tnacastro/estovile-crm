@@ -237,6 +237,11 @@ tr.camp-on td { background: var(--soft); }
 .evc-m { font-family: var(--serif); font-size: 18px; }
 .evc-n { display: block; margin-top: 4px; }
 .evc-k { margin-top: 6px; font-size: 18px; }
+.cb-g { display: flex; gap: 6px; align-items: flex-end; }
+.cb-c { flex: 1; display: flex; flex-direction: column; align-items: center; }
+.cb-b { position: relative; width: 70%; height: 112px; display: flex; align-items: flex-end; justify-content: center; }
+.cb-b i { position: absolute; bottom: 0; left: 0; right: 0; background: var(--line); border-radius: 3px 3px 0 0; }
+.cb-b b { position: absolute; bottom: 0; left: 25%; right: 25%; background: var(--accent); border-radius: 3px 3px 0 0; }
 .fr-g { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 @media (max-width: 900px) { .fr-g { grid-template-columns: 1fr; } }
 .fr-top { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 8px; }
@@ -716,9 +721,10 @@ function resumoCampanha(S, J, nome, camps, campsAnt, ads) {
   const meus = ads.filter(a => a.camp === nome);
   const comp = Math.max(c.compras, c.ped), compB = b ? Math.max(b.compras, b.ped) : null;
   const roasMeta = rz(c.valor, c.gasto), roasUtm = rz(c.rec, c.gasto);
-  const veredito = c.gasto < 20 ? ["neutro", "Gastou menos de R$ 20: ainda não dá para julgar."] :
-    c.roas >= 2 ? ["manter", "Está pagando bem: ROAS de 2 ou mais."] :
-    c.roas >= 1 ? ["observar", "Volta o que gasta, mas com pouca sobra: ROAS entre 1 e 2."] :
+  const veredito = !c.ativos ? ["neutro", `Pausada hoje: sem ação. ROAS ${nf1.format(c.roas)} no período${c.roas >= ROAS_ALVO ? " (bom para reativar ou copiar)" : ""}.`] :
+    c.gasto < 20 ? ["neutro", "Gastou menos de R$ 20: ainda não dá para julgar."] :
+    c.roas >= ROAS_ALVO ? ["manter", `Bateu a meta de ROAS (${nf1.format(ROAS_ALVO)}): manter ou escalar.`] :
+    c.roas >= 1 ? ["observar", `Volta o que gasta, mas abaixo da meta de ${nf1.format(ROAS_ALVO)}: ajustar.`] :
     ["pausar", "Está gastando mais do que traz: ROAS abaixo de 1."];
   const piores = meus.filter(a => a.status === "Ativo" && a.gasto >= 20 && a.roas < 1).sort((x, y) => x.roas - y.roas);
   const melhor = meus.filter(a => a.gasto >= 20).sort((x, y) => y.roas - x.roas)[0];
@@ -731,7 +737,7 @@ function resumoCampanha(S, J, nome, camps, campsAnt, ads) {
     <div class="tiles">
       ${tile("Investimento", brl(c.gasto), b ? `<span class="muted">antes ${brl(b.gasto)}</span>` : '<span class="muted">não rodava antes</span>')}
       ${tile("Retorno", brl(c.retorno), b ? ch(rz(c.retorno, b.retorno) - 1) : "")}
-      ${tile("ROAS", `<span style="color:${c.roas >= 2 ? "var(--good)" : c.roas < 1 ? "var(--bad)" : "var(--warn)"}">${nf1.format(c.roas)}</span>`, `<span class="muted">Meta ${roasMeta == null ? "—" : nf1.format(roasMeta)} · UTM ${roasUtm == null ? "—" : nf1.format(roasUtm)}${b ? " · antes " + nf1.format(b.roas) : ""}</span>`)}
+      ${tile("ROAS", `<span style="color:${corRoas(c.roas)}">${nf1.format(c.roas)}</span>`, `<span class="muted">Meta ${roasMeta == null ? "—" : nf1.format(roasMeta)} · UTM ${roasUtm == null ? "—" : nf1.format(roasUtm)}${b ? " · antes " + nf1.format(b.roas) : ""}</span>`)}
       ${tile("Compras", nf0.format(comp), `<span class="muted">${comp ? brl(c.gasto / comp) + " por compra" : "nenhuma ainda"}${compB != null ? " · antes " + compB : ""}</span>`)}
       ${tile("Carrinhos", nf0.format(c.carrinho), `<span class="muted">${c.carrinho ? brl(c.gasto / c.carrinho) + " por carrinho" : ""} · ${nf0.format(c.cliques)} cliques</span>`)}
       ${tile("Anúncios", `${c.ativos} ativos`, `<span class="muted">de ${c.anuncios} com gasto · CTR ${pct(rz(c.cliques, c.impr))}</span>`)}
@@ -802,9 +808,9 @@ function renderFunil() {
   const camps = porCampanha(S, J.ini, J.fim, ads).sort((x, y) => y.roas - x.roas || y.gasto - x.gasto);
   const totG = camps.reduce((s, c) => s + c.gasto, 0);
   $("camp-corpo").innerHTML = `<div class="card scroll"><table>
-    <tr><th>#</th><th>Campanha</th><th class="r">Investimento</th><th class="r">% da verba</th><th class="r">Retorno</th><th class="r">ROAS</th><th class="r">Compras</th><th class="r">Carrinhos</th><th class="r">Custo/compra</th><th class="r">CTR</th><th class="r">Anúncios ativos</th></tr>
-    ${camps.map((c, i) => `<tr class="${c.gasto < 20 ? "semjulg" : ""}${c.nome === FP.camp ? " camp-on" : ""}"><td>${i + 1}</td><td><a href="#s-anuncios" class="camp-link" data-camp="${esc(c.nome)}">${esc(c.nome)}</a></td><td class="r">${brl(c.gasto)}</td><td class="r">${pct(c.gasto / totG)}</td>
-      <td class="r">${brl(c.retorno)}</td><td class="r"><b style="color:${c.gasto < 20 ? "inherit" : c.roas >= 2 ? "var(--good)" : c.roas < 1 ? "var(--bad)" : "var(--warn)"}">${nf1.format(c.roas)}</b></td>
+    <tr><th>#</th><th>Campanha</th><th>Hoje</th><th class="r">Investimento</th><th class="r">% da verba</th><th class="r">Retorno</th><th class="r">ROAS</th><th class="r">Compras</th><th class="r">Carrinhos</th><th class="r">Custo/compra</th><th class="r">CTR</th><th class="r">Anúncios ativos</th></tr>
+    ${camps.map((c, i) => `<tr class="${c.gasto < 20 ? "semjulg" : ""}${c.nome === FP.camp ? " camp-on" : ""}"><td>${i + 1}</td><td><a href="#s-anuncios" class="camp-link" data-camp="${esc(c.nome)}">${esc(c.nome)}</a></td><td>${statusPill(c.ativos ? "Ativo" : "Pausado")}</td><td class="r">${brl(c.gasto)}</td><td class="r">${pct(c.gasto / totG)}</td>
+      <td class="r">${brl(c.retorno)}</td><td class="r"><b style="color:${c.gasto < 20 ? "inherit" : corRoas(c.roas)}">${nf1.format(c.roas)}</b></td>
       <td class="r">${nf0.format(Math.max(c.compras, c.ped))}</td><td class="r">${nf0.format(c.carrinho)}</td><td class="r">${Math.max(c.compras, c.ped) ? brl(c.gasto / Math.max(c.compras, c.ped)) : "—"}</td>
       <td class="r">${pct(rz(c.cliques, c.impr))}</td><td class="r">${c.ativos} de ${c.anuncios}</td></tr>`).join("")}
     </table></div>
@@ -823,13 +829,12 @@ function renderFunil() {
   const lista = ads.filter(x => (!so || x.status === "Ativo") && (!FP.camp || x.camp === FP.camp));
   const julg = lista.filter(x => x.gasto >= 20).sort((x, y) => x.roas - y.roas || y.gasto - x.gasto);
   const sem = lista.filter(x => x.gasto < 20).sort((x, y) => y.gasto - x.gasto);
-  const rec = x => x.gasto < 20 ? ['neutro', "pouco gasto: não julgar"] :
-    x.status !== "Ativo" ? ["neutro", x.roas < 1 ? "já parado" : "parado (tinha retorno)"] :
-    x.roas < 1 ? ["pausar", "Pausar"] : x.roas < 2 ? ["observar", "Observar"] : ["manter", "Manter"];
+  const rec = x => x.status !== "Ativo" ? ["neutro", "—"] : x.gasto < 20 ? ['neutro', "pouco gasto: não julgar"] :
+    x.roas < 1 ? ["pausar", "Pausar"] : x.roas < ROAS_ALVO ? ["observar", "Ajustar"] : ["manter", "Manter ou escalar"];
   const nPausar = julg.filter(x => x.status === "Ativo" && x.roas < 1);
   const desperd = nPausar.reduce((s, x) => s + x.gasto - x.retorno, 0);
   const linha = (x, i) => { const r = rec(x); return `<tr class="${x.gasto < 20 ? "semjulg" : ""}"><td>${i}</td><td>${esc(x.nome)}<div class="muted small">${esc(x.camp)}</div></td><td>${statusPill(x.status)}</td>
-    <td class="r">${brl(x.gasto)}</td><td class="r">${brl(x.retorno)}</td><td class="r"><b style="color:${x.gasto < 20 ? "inherit" : x.roas >= 2 ? "var(--good)" : x.roas < 1 ? "var(--bad)" : "var(--warn)"}">${nf1.format(x.roas)}</b></td>
+    <td class="r">${brl(x.gasto)}</td><td class="r">${brl(x.retorno)}</td><td class="r"><b style="color:${x.gasto < 20 ? "inherit" : corRoas(x.roas)}">${nf1.format(x.roas)}</b></td>
     <td class="r">${nf0.format(Math.max(x.compras, x.ped))}</td><td class="r">${nf0.format(x.carrinho)}</td><td class="r">${x.carrinho ? brl(x.gasto / x.carrinho) : "—"}</td><td class="r">${pct(rz(x.cliques, x.impr))}</td>
     <td><span class="rec ${r[0]}">${r[1]}</span></td></tr>`; };
   $("ads-corpo").innerHTML = resumo + `
@@ -844,7 +849,7 @@ function renderFunil() {
     ${julg.map((x, i) => linha(x, i + 1)).join("")}
     ${sem.length ? `<tr><td colspan="11" style="padding-top:18px"><b>Menos de R$ 20 de gasto: ainda não dá para julgar (${sem.length})</b></td></tr>` + sem.map((x, i) => linha(x, julg.length + i + 1)).join("") : ""}
     </table></div>
-    <p class="muted small">Ordem: do pior ROAS para o melhor e, no empate, quem gastou mais primeiro. "Pausar" só aparece em anúncio ativo, com R$ 20 ou mais de gasto e ROAS abaixo de 1. O status "hoje" vem da última atualização (${esc(S.hoje)}).</p>`;
+    <p class="muted small">Ordem: do pior ROAS para o melhor e, no empate, quem gastou mais primeiro. "O que fazer" só aparece em anúncio ATIVO (o pausado fica com "—"): ROAS abaixo de 1 = pausar; de 1 a ${nf1.format(ROAS_ALVO)} = ajustar criativo, público ou oferta; ${nf1.format(ROAS_ALVO)} ou mais = manter ou escalar. O status "hoje" vem da última atualização (${esc(S.hoje)}).</p>`;
 }
 function secFunil(D) {
   if (!D.site) return "";
@@ -854,10 +859,12 @@ function secFunil(D) {
     <div class="kicker">Site · Meta + Shopify</div><h2>O funil de vendas do site</h2>
     <div class="periodos" id="fn-per">${ops.map(o => `<button type="button" data-d="${o[0]}" class="${o[0] === FP.dias ? "on" : ""}">${o[1]}</button>`).join("")}</div>
     <div id="fn-corpo"></div>
-  </section>
-  <section id="s-campanhas"><div class="kicker">Site</div><h2>Campanhas, da melhor para a pior</h2><div id="camp-corpo"></div></section>
-  <section id="s-anuncios"><div class="kicker">Site</div><h2>Anúncios, do pior para o melhor</h2>
-    <div class="filtros"><label>Campanha <select id="sel-camp" class="sel-camp"></select></label><label><input type="checkbox" id="so-ativos"> mostrar só os ativos hoje</label><span>Por padrão aparecem todos, inclusive os já pausados.</span></div>
+  </section>${D.site_base ? "" : secTrafego(D)}`;
+}
+function secTrafego(D) {   // tráfego pago: campanhas (clique abre os anúncios dela) + o que fazer (só com o que está ATIVO)
+  return `<section id="s-campanhas"><div class="kicker">Site · tráfego pago</div><h2>Campanhas, da melhor para a pior <span class="muted small" style="font-family:var(--sans)">meta de ROAS ${nf1.format(ROAS_ALVO)}</span></h2>${secTrafegoAgente(D)}<div id="camp-corpo"></div></section>
+  <section id="s-anuncios"><div class="kicker">Site · tráfego pago</div><h2>Anúncios, do pior para o melhor</h2>
+    <div class="filtros"><label>Campanha <select id="sel-camp" class="sel-camp"></select></label><label><input type="checkbox" id="so-ativos"> mostrar só os ativos hoje</label><span>Aparecem todos para leitura; "o que fazer" só nos ativos.</span></div>
     <div id="ads-corpo"></div></section>`;
 }
 function ligarFunil() {
@@ -1865,6 +1872,155 @@ function secEventosNovo(D) {
   const E = (D.base.top_down || {}).eventos || {}, hist = Object.entries(E.historico || {}).sort((a, b) => b[1].data.localeCompare(a[1].data));
   return secEvCalendario(D) + secEvProximo(D) + secEvListas(D);
 }
+// ---------- aba Site, de cima para baixo (pedido do Lucas, 22/12/26): ano → mês → indicadores → funil → alavanca → cashback → tráfego → ações
+const ROAS_ALVO = 3.5;
+const corRoas = r => r == null ? "inherit" : r >= ROAS_ALVO ? "var(--good)" : r < 1 ? "var(--bad)" : "var(--warn)";
+const nomeMes = k => `${MES[+k.slice(5) - 1]}/${k.slice(2, 4)}`;
+function mesesSite(D) {
+  const SB = D.site_base || {}, mAtual = D.vendas.hoje.slice(0, 7), m = CM.mes || mAtual;
+  const [y, mm] = m.split("-").map(Number), ant = mm === 1 ? `${y - 1}-12` : `${y}-${String(mm - 1).padStart(2, "0")}`, aa = `${y - 1}-${m.slice(5)}`;
+  const cur = m === mAtual, P = cur && SB.meses_ate_dia ? SB.meses_ate_dia : (SB.meses || {});   // mês atual: compara com os mesmos dias dos outros meses
+  return { m, ant, aa, x: (SB.meses || {})[m] || {}, b: P[ant] || {}, c: P[aa] || {}, cur, corte: cur && SB.meses_ate_dia ? SB.dia_de_corte : null };
+}
+function secSiteIndicadores(D) {
+  const SB = D.site_base; if (!SB) return "";
+  const { m, ant, aa, x, b, c, cur, corte } = mesesSite(D), L = ((D.analises.site || {}).extra || {}).leitura_mes || {};
+  const t = (l, v, cc, tip) => `<div class="tile"${tip ? ` title="${esc(tip)}"` : ""}><div class="l">${l}</div><div class="v">${v}</div><div class="c">${cc || ""}</div></div>`;
+  const cmp = (k, f, bom = true) => `${b[k] != null && x[k] != null && b[k] ? ch(x[k] / b[k] - 1, bom) : ""} <span class="muted">${nomeMes(ant)} ${f(b[k])}${c[k] != null ? " · " + nomeMes(aa) + " " + f(c[k]) : ""}</span>`;
+  const r1 = v => v == null ? "—" : nf1.format(v), n0 = v => v == null ? "—" : nf0.format(v), fg = x.pedidos ? x.pedidos_frete_gratis / x.pedidos : null;
+  return `<section id="s-site-ind"><div class="kicker">Site · indicadores de ${nomeMes(m)}${cur ? " (até hoje)" : ""}</div><h2>Os números do mês</h2>${corte ? `<p class="muted small" style="margin-top:-6px">Comparação com ${nomeMes(ant)} e ${nomeMes(aa)} só até o dia ${corte}, para comparar o mesmo pedaço do mês.</p>` : ""}
+    ${L.resumo && cur ? `<p class="veredito">${esc(L.resumo)}</p>` : ""}
+    <div class="kicker" style="margin-top:6px">Venda</div>
+    <div class="tiles">
+      ${t("Receita do site", mil(x.receita), cmp("receita", mil))}
+      ${t("Pedidos", n0(x.pedidos), cmp("pedidos", n0))}
+      ${t("Ticket médio", brl(x.ticket), cmp("ticket", brl))}
+      ${t("Peças por pedido", r1(x.pecas_por_pedido), cmp("pecas_por_pedido", r1))}
+      ${t("Preço médio da peça", brl(x.preco_medio_peca), cmp("preco_medio_peca", brl))}
+    </div>
+    <div class="kicker">Mídia paga (Meta)</div>
+    <div class="tiles">
+      ${t("Investimento", mil(x.gasto_meta), cmp("gasto_meta", mil, false))}
+      ${t(`ROAS real (UTM) <span class="muted">meta ${nf1.format(ROAS_ALVO)}</span>`, `<span style="color:${corRoas(x.roas_utm)}">${r1(x.roas_utm)}</span>`, `<span class="muted">pixel da Meta ${r1(x.roas_meta)} · receita total ÷ gasto ${r1(x.roas_real)}</span>`, "ROAS = receita ÷ investimento. UTM = pedidos da Shopify que vieram do anúncio.")}
+      ${t("Receita vinda dos anúncios", mil(x.receita_utm_meta), `<span class="muted">${n0(x.pedidos_utm_meta)} pedidos · ${pct(rz(x.receita_utm_meta, x.receita))} da receita do site</span>`)}
+      ${t("Custo por venda (CPA)", brl(x.cpa_meta), cmp("cpa_meta", brl, false))}
+      ${t("Por anúncio", `${brl(x.receita_por_anuncio)} <span class="muted small">de receita</span>`, `<span class="muted">${brl(x.gasto_por_anuncio)} de gasto · ${n0(x.anuncios_com_gasto)} anúncios com gasto</span>`)}
+    </div>
+    <div class="kicker">Custos da venda</div>
+    <div class="tiles">
+      ${t("Frete cobrado das clientes", brl(x.frete_cobrado), `<span class="muted">${pct(fg)} dos pedidos com frete grátis (${n0(x.pedidos_frete_gratis)}) · o custo da transportadora não está nos dados</span>`)}
+      ${t("Descontos", brl(x.desconto), cmp("desconto", brl, false))}
+      ${t("Cashback usado", brl(x.cashback_usado), `<span class="muted">${n0(x.pedidos_com_cashback)} pedidos · antes ${n0(b.pedidos_com_cashback)}</span>`)}
+    </div>
+    ${(L.indicadores || []).length && cur ? `<div class="card scroll"><table><tr><th>Indicador</th><th class="r">Hoje</th><th class="r">Antes</th><th>Leitura</th></tr>${L.indicadores.map(i => `<tr><td>${esc(i.nome)}</td><td class="r"><b>${esc(i.hoje)}</b></td><td class="r muted">${esc(i.antes)}</td><td class="small">${esc(i.leitura)}</td></tr>`).join("")}</table></div>` : ""}
+  </section>`;
+}
+function secSitePiorEtapa(D) {
+  const P = ((D.analises.site || {}).extra || {}).pior_etapa;
+  if (!P) return "";
+  return `<div class="card" style="border-left:4px solid var(--bad)"><div class="kicker" style="color:var(--bad)">Pior etapa do funil</div>
+    <h3 style="margin:2px 0 6px">${esc(P.etapa)} <span class="muted small" style="font-family:var(--sans)">${esc(P.taxa_hoje || "")} hoje · ${esc(P.taxa_antes || "")} antes</span></h3>
+    <p class="small" style="margin:0 0 6px">${esc(P.por_que || "")}</p><p class="small" style="margin:0"><b>O que fazer:</b> ${esc(P.o_que_fazer || "")}</p></div>`;
+}
+function secSiteAlavanca(D) {
+  const SB = D.site_base; if (!SB) return "";
+  const { m, ant, aa, x, b, c, corte } = mesesSite(D), A = ((D.analises.site || {}).extra || {}).alavanca, ate = corte ? ` <span class="muted small">até dia ${corte}</span>` : "";
+  const linha = (nome, k, f, qual) => `<tr${A && A.qual && qual && A.qual.includes(qual) ? ' class="camp-on"' : ""}><td>${nome}</td><td class="r"><b>${f(x[k])}</b></td><td class="r">${f(b[k])} ${b[k] && x[k] != null ? ch(x[k] / b[k] - 1) : ""}</td><td class="r">${f(c[k])} ${c[k] && x[k] != null ? ch(x[k] / c[k] - 1) : ""}</td></tr>`;
+  const n0 = v => v == null ? "—" : nf0.format(v), r1 = v => v == null ? "—" : nf1.format(v);
+  return `<section id="s-site-alav"><div class="kicker">Site · qual alavanca atacar</div><h2>Mais clientes, recompra ou mais peças?</h2>
+    <div class="grid g2"><div class="card scroll"><div class="kicker">Receita = novas × ticket + recompra × ticket · ticket = peças × preço da peça</div>
+      <table><tr><th></th><th class="r">${nomeMes(m)}</th><th class="r">${nomeMes(ant)}${ate}</th><th class="r">${nomeMes(aa)}${ate}</th></tr>
+      ${linha("Clientes novas (1ª compra)", "clientes_novas", n0, "novas")}${linha("Ticket das novas", "ticket_novas", brl, "novas")}
+      ${linha("Pedidos de quem já comprava", "pedidos_recompra", n0, "recompra")}${linha("Ticket da recompra", "ticket_recompra", brl, "recompra")}
+      ${linha("Peças por pedido", "pecas_por_pedido", r1, "peças")}${linha("Preço médio da peça", "preco_medio_peca", brl, "ticket")}
+      ${linha("Receita", "receita", mil)}</table></div>
+      ${A ? `<div class="card" style="border-left:4px solid var(--accent)"><div class="kicker" style="color:var(--accent)">Alavanca escolhida</div>
+        <h3 style="margin:2px 0 6px">${esc(A.qual)}</h3><p class="small">${esc(A.por_que || "")}</p>
+        ${(A.numeros || []).length ? `<ul class="small">${A.numeros.map(n => `<li>${esc(n.nome)}: <b>${esc(n.valor)}</b></li>`).join("")}</ul>` : ""}
+        ${A.potencial_rs ? `<div class="fator">+${mil(A.potencial_rs)} <span class="muted small">${esc(A.conta || "")}</span></div>` : ""}</div>` : ""}</div>
+    ${A && (A.acoes || []).length ? tabAcoes(A.acoes) : ""}
+  </section>`;
+}
+const tabAcoes = xs => `<div class="card scroll"><table class="fr-tab"><tr><th>Ação</th><th>Dono</th><th>Prazo</th><th>Meta</th></tr>
+  ${xs.slice().sort((a, b) => (a.prazo || "").localeCompare(b.prazo || "")).map(a => `<tr><td>${esc(a.acao)}</td><td class="small">${esc(a.dono || "")}</td><td class="small" style="white-space:nowrap"><b>${dBR(a.prazo)}</b></td><td class="small">${esc(a.meta || "")}</td></tr>`).join("")}</table></div>`;
+function secCashback(D) {
+  const SB = D.site_base; if (!SB || !SB.cashback) return "";
+  const C = SB.cashback, A = ((D.analises.site || {}).extra || {}).cashback || {};
+  const t = (l, v, cc) => `<div class="tile"><div class="l">${l}</div><div class="v">${v}</div><div class="c">${cc || ""}</div></div>`;
+  const ms = Object.keys(C.pedidos_que_geraram_por_mes || {}).slice(-12), mx = Math.max(...ms.map(k => C.pedidos_que_geraram_por_mes[k] || 0), 1);
+  const graf = `<div class="cb-g">${ms.map(k => { const g = C.pedidos_que_geraram_por_mes[k] || 0, u = (C.usos_por_mes || {})[k] || 0;
+    return `<div class="cb-c" title="${nomeMes(k)}: ${g} pedidos geraram cashback, ${u} usaram"><div class="cb-b"><i style="height:${g / mx * 110}px"></i><b style="height:${u / mx * 110}px"></b></div><div class="ano-m">${MES[+k.slice(5) - 1]}<br><span class="muted">${u}/${g}</span></div></div>`; }).join("")}</div>`;
+  const regua = (A.regua || []).map(r => `<tr><td class="small" style="white-space:nowrap"><b>${esc(r.quando)}</b></td><td><span class="pill" style="color:${AL_COR[r.canal === "E-mail" ? "Site" : "WhatsApp"]}">${esc(r.canal)}</span></td><td class="small">${esc(r.para || "")}</td>
+    <td class="small">${r.assunto ? `<b>Assunto: ${esc(r.assunto)}</b><br>` : ""}${esc(r.texto || "").replace(/\n/g, "<br>")}</td><td>${r.texto ? `<button type="button" data-copiar-txt="${esc(r.texto)}">Copiar</button>` : ""}</td></tr>`).join("");
+  return `<section id="s-cashback"><div class="kicker">Site · cashback</div><h2>Cashback: quem tem, quanto e quando vence</h2>
+    ${A.leitura ? `<p class="veredito">${esc(A.leitura)}</p>` : ""}
+    <div class="tiles">
+      ${t("Clientes com saldo", nf0.format(C.clientes_com_saldo), `<span class="muted">${nf0.format(C.com_telefone)} com telefone</span>`)}
+      ${t("Saldo total (estimado)", brl(C.saldo_total), '<span class="muted">dinheiro que já é delas para gastar no site</span>')}
+      ${t("Vence em até 7 dias", brl(C.vence_em_7_dias.saldo), `<span class="muted">${C.vence_em_7_dias.clientes} clientes · avisar já</span>`)}
+      ${t("Vence em 8 a 30 dias", brl(C.vence_em_8_a_30_dias.saldo), `<span class="muted">${C.vence_em_8_a_30_dias.clientes} clientes</span>`)}
+      ${t("Taxa de uso", pct(C.taxa_de_uso_historica), '<span class="muted">de cada 100 cashbacks gerados, quantos foram usados</span>')}
+    </div>
+    <div class="card"><div class="kicker">Pedidos que geraram cashback × pedidos que usaram, por mês</div>${graf}
+      <div class="ano-leg"><span><i style="background:var(--line)"></i>geraram</span><span><i style="background:var(--accent)"></i>usaram</span></div>
+      <p class="muted small" style="margin:6px 0 0">${esc(C.regra)}</p></div>
+    ${A.meta ? `<div class="nota"><b>Meta:</b> ${esc(A.meta)}</div>` : ""}
+    ${regua ? `<h3 style="margin:22px 0 8px">Régua de comunicação</h3><div class="card scroll"><table><tr><th>Quando</th><th>Canal</th><th>Para quem</th><th>Mensagem</th><th></th></tr>${regua}</table></div>` : ""}
+    ${(A.acoes || []).length ? tabAcoes(A.acoes) : ""}
+    <details class="lista" id="cb-det"><summary><div><b>Lista de clientes com cashback</b><div class="muted small">nome, WhatsApp, e-mail, saldo estimado e quando vence, de quem vence primeiro</div></div><div><div class="n">${nf0.format(C.clientes_com_saldo)}</div><div class="muted small">clientes</div></div></summary>
+      <div class="acoes-l"><button type="button" id="cb-csv">Baixar planilha (abre no Excel)</button><span class="muted small">No PC: <code>03_Reports\\estrategia\\listas\\cashback_site.xlsx</code></span></div>
+      <div class="tab"><p class="muted small" style="margin:8px">Carregando…</p></div></details>
+  </section>`;
+}
+function ligarCashback() {
+  const d = $("cb-det"); if (!d) return;
+  const cols = ["nome", "telefone", "email", "cidade", "uf", "saldo_estimado", "comprou_em", "vence_em", "dias_para_vencer", "compras_site"];
+  d.addEventListener("toggle", async () => {
+    if (!d.open || d.dataset.ok) return;
+    try { const L = (await carregarListas()).cashback || { linhas: [] };
+      d.querySelector(".tab").innerHTML = `<table><tr><th>#</th><th>Nome</th><th>WhatsApp</th><th>E-mail</th><th>Onde</th><th class="r">Saldo</th><th>Vence</th><th class="r">Compras</th></tr>
+        ${L.linhas.map((l, i) => `<tr><td class="muted">${i + 1}</td><td>${esc(l.nome)}</td><td>${l.telefone ? `<a href="${waLink(l.telefone)}" target="_blank" rel="noopener">${esc(l.telefone)}</a>` : ""}</td><td class="small">${esc(l.email)}</td>
+          <td class="small">${esc([l.cidade, l.uf].filter(Boolean).join("/"))}</td><td class="r"><b>${brl(l.saldo_estimado)}</b></td><td style="white-space:nowrap${l.dias_para_vencer <= 7 ? ";color:var(--bad)" : ""}">${dBR(l.vence_em)} <span class="muted small">(${l.dias_para_vencer} dias)</span></td><td class="r">${l.compras_site}</td></tr>`).join("")}</table>`;
+      d.dataset.ok = 1; }
+    catch (x) { d.querySelector(".tab").innerHTML = `<p class="muted small" style="margin:8px">Não consegui abrir (${esc(x.message || "erro")}). Use o Excel no PC.</p>`; }
+  });
+  $("cb-csv").addEventListener("click", async () => {
+    const L = (await carregarListas()).cashback || { linhas: [] }, q = s => '"' + String(s ?? "").replace(/"/g, '""') + '"';
+    const csv = String.fromCharCode(0xFEFF) + [cols.join(";"), ...L.linhas.map(l => cols.map(c => q(l[c])).join(";"))].join("\n");
+    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" })); a.download = "cashback_site.csv"; a.click(); });
+  document.querySelectorAll("#s-cashback [data-copiar-txt]").forEach(b => b.addEventListener("click", async () => { await navigator.clipboard.writeText(b.dataset.copiarTxt); b.textContent = "Copiado ✓"; setTimeout(() => b.textContent = "Copiar", 1500); }));
+}
+function secTrafegoAgente(D) {
+  const T = ((D.analises.site || {}).extra || {}).trafego; if (!T) return "";
+  const SB = D.site_base || {}, camps = (T.campanhas || []).filter(c => /ativ/i.test(c.status || "") && c.acao);
+  const ads = T.anuncios || [], re = T.reativar_ou_criar || [];
+  return `<div class="card" style="border-left:4px solid var(--info)"><div class="kicker" style="color:var(--info)">O que fazer no tráfego pago</div>
+    <p class="small" style="margin:4px 0 8px">${esc(T.resumo || "")}</p>
+    <p class="small muted" style="margin:0 0 8px">Hoje: ${nf0.format(SB.anuncios_ativos_n || 0)} anúncios ativos e ${nf0.format(SB.anuncios_pausados_n || 0)} pausados. Ação só para o que está ativo; o que está pausado não recebe "pausar".</p>
+    ${camps.length ? `<table class="fr-tab"><tr><th>Campanha ativa</th><th>Ação</th><th>Por quê</th></tr>${camps.map(c => `<tr><td><b>${esc(c.nome)}</b><div class="muted small">${esc(c.leitura || "")}</div></td><td class="small"><b>${esc(c.acao)}</b></td><td class="small">${esc(c.por_que || "")}</td></tr>`).join("")}</table>` : ""}
+    ${ads.length ? `<table class="fr-tab" style="margin-top:8px"><tr><th>Anúncio ativo</th><th>Ação</th><th>Por quê</th></tr>${ads.map(a => `<tr><td>${esc(a.nome)}<div class="muted small">${esc(a.campanha || "")}</div></td><td><span class="rec ${a.acao === "pausar" ? "pausar" : a.acao === "ajustar" ? "observar" : "manter"}">${esc(a.acao)}</span></td><td class="small">${esc(a.por_que || "")}</td></tr>`).join("")}</table>` : ""}
+    ${re.length ? `<h3 style="margin:14px 0 6px">Reativar ou criar (nasce pausado; você ativa)</h3><table class="fr-tab"><tr><th>O que</th><th>Base</th><th class="r">US$/dia</th><th>Público</th><th>Prazo</th><th>Por quê</th></tr>
+      ${re.map(r => `<tr><td><b>${esc(r.o_que)}</b></td><td class="small">${esc(r.base || "")}</td><td class="r">${r.orcamento_dia_usd ?? ""}</td><td class="small">${esc(r.publico || "")}</td><td class="small" style="white-space:nowrap">${dBR(r.prazo)}</td><td class="small">${esc(r.por_que || "")}</td></tr>`).join("")}</table>` : ""}
+  </div>`;
+}
+function secSiteAcoes(D) {
+  const xs = ((D.analises.site || {}).extra || {}).acoes || [];
+  if (!xs.length) return "";
+  return `<section id="s-site-acoes"><div class="kicker">Site · outras ações</div><h2>O que mais fazer no site <span class="muted small" style="font-family:var(--sans)">do maior para o menor impacto</span></h2>
+    <div class="card scroll"><table class="fr-tab"><tr><th>Ação</th><th>Área</th><th>Dono</th><th>Prazo</th><th>Meta</th><th class="r">Impacto</th></tr>
+    ${xs.slice().sort((a, b) => (b.impacto_rs || 0) - (a.impacto_rs || 0)).map(a => `<tr><td>${esc(a.acao)}${a.por_que ? `<div class="muted small">${esc(a.por_que)}</div>` : ""}</td><td class="small">${esc(a.area || "")}</td><td class="small">${esc(a.dono || "")}</td>
+      <td class="small" style="white-space:nowrap"><b>${dBR(a.prazo)}</b></td><td class="small">${esc(a.meta || "")}</td><td class="r">${a.impacto_rs ? "+" + mil(a.impacto_rs) : ""}</td></tr>`).join("")}</table></div></section>`;
+}
+function vSite(D) {
+  const c = "Site";
+  return migalha([c]) + secAno(D, c) + secCanalMes(D, c) + secSiteIndicadores(D) +
+    `<section id="s-site-funil"><div class="kicker">Site · funil</div><h2>Onde a venda se perde</h2>${secSitePiorEtapa(D)}</section>` +
+    secFunilCheckout(D) + secFunil(D) + secSiteAlavanca(D) + secCashback(D) + secTrafego(D) + secSiteAcoes(D) + secQuemChamar(D, c);
+}
+function ligarSite(D) { ligarFunilCheckout(D); ligarFunil(); ligarCashback(); ligarSite2(D); }
+function ligarSite2(D) { const s = $("cm-mes"); if (s) s.addEventListener("change", () => { CM.mes = s.value; const y = window.scrollY;
+  for (const [id, f] of [["s-canal-mes", () => secCanalMes(D, "Site")], ["s-site-ind", () => secSiteIndicadores(D)], ["s-site-alav", () => secSiteAlavanca(D)]]) { const el = $(id); if (el) el.outerHTML = f(); }
+  ligarSite2(D); window.scrollTo(0, y); }); }
 function ligarAbrirLista() {
   document.querySelectorAll("[data-abrir-lista]").forEach(b => b.addEventListener("click", e => { e.preventDefault();
     const d = document.querySelector(`details.lista[data-lista="${b.dataset.abrirLista}"]`); if (!d) return; d.open = true; d.scrollIntoView({ behavior: "smooth", block: "start" }); }));
@@ -1958,6 +2114,7 @@ function cartaoAlav(D, c) {   // reaproveita o cartão da seção top-down (meta
 }
 
 function vAlavanca(D, slug) {
+  if (slug === "site" && D.site_base) return vSite(D);
   if (slug === "showroom") return vShowroom(D);
   const c = NOME[slug], M = mesInfo(D), A = cartaoAlav(D, c);
   const mt = M && M.mt && M.mt.canais ? M.mt.canais[c] : null, f = M ? M.rec(c) : 0;
@@ -2000,8 +2157,8 @@ function rota() {
   else html = vGeral(D);
   $("conteudo").innerHTML = html;
   document.querySelectorAll("nav a[href^='#/']").forEach(x => x.classList.toggle("on", x.getAttribute("href") === "#/" + (a || "")));
-  if (a === "site") ligarFunil();
-  if (a === "site") ligarFunilCheckout(D);
+  if (a === "site" && D.site_base) ligarSite(D);
+  else if (a === "site") { ligarFunil(); ligarFunilCheckout(D); }
   if (a === "marketing") ligarAgenda(D);
   if (a === "plano") ligarPlano(D);
   if (a === "benchmark") ligarBenchmark(D);
