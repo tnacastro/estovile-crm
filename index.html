@@ -1169,7 +1169,7 @@ function ligarPlano(D) {
 }
 
 // ================= clientes (dados do CRM, no mesmo formato das outras abas)
-let CP = "12m";
+let CP = "12m", CE = "Site";
 function secClientes(D) {
   const C = D.clientes;
   if (!C) return `<section style="padding-top:14px"><h2>Clientes</h2><p class="muted">Sem os dados do CRM. Rode <code>python crm_dashboard.py --cache --json-aberto</code>.</p></section>`;
@@ -1182,7 +1182,7 @@ function secClientes(D) {
   const parN = R("Esfriando").clientes + R("Em risco").clientes + R("Perdidas").clientes;
   const tile = (l, v, c) => `<div class="tile"><div class="l">${l}</div><div class="v">${v}</div><div class="c muted">${c || ""}</div></div>`;
   const card = (t, x, ns) => ({ titulo: t, texto: x, numeros: ns.map(([rotulo, valor]) => ({ rotulo, valor })) });
-  const rj = T.estados.find(e => e.uf === "RJ"), sp = T.estados.find(e => e.uf === "SP");
+  const TE = (T.estados_canal || {}).Site || T.estados, rj = TE.find(e => e.uf === "RJ"), sp = TE.find(e => e.uf === "SP");   // só o site: showroom e eventos são no Rio
   const diag = [
     card("A maioria compra uma vez só", `De ${nf0.format(C.clientes_total)} clientes, ${nf0.format(umaSo)} compraram uma única vez. Até 90 dias depois da 1ª compra, ${pct(j90.pct)} voltam; em um ano, ${pct(j365.pct)}. Quando a volta acontece, é rápida: metade delas em até ${nf0.format(T.kpis.dias_ate_2a_compra_mediana)} dias.`,
       [["compraram 1 vez só", pct(umaSo / C.clientes_total)], ["voltam em 90 dias", pct(j90.pct)], ["dias até a 2ª compra", nf0.format(T.kpis.dias_ate_2a_compra_mediana)]]),
@@ -1190,7 +1190,7 @@ function secClientes(D) {
       [["campeãs e fiéis", nf0.format(vipN)], ["da receita histórica", pct(vipR)], ["gasto médio por campeã", brl(R("Campeãs").receita_vida / (R("Campeãs").clientes || 1))]]),
     card("Quem volta gasta mais", `O pedido de quem volta é de ${brl(T.kpis.aov_recompra)}, contra ${brl(T.kpis.aov_primeira)} na 1ª compra. ${nf0.format(C.clientes_multicanal)} clientes já compraram em mais de um canal.`,
       [["ticket da 1ª compra", brl(T.kpis.aov_primeira)], ["ticket de quem volta", brl(T.kpis.aov_recompra)], ["da receita vem de quem volta", pct(T.kpis.pct_receita_recompra)]]),
-    rj && sp ? card("O Rio concentra o valor", `O RJ tem ${nf0.format(rj.clientes)} clientes e ${pct(rj.pct_receita)} da receita: cada uma gastou ${brl(rj.receita_por_cliente)} em média e ${pct(rj.pct_recorrentes)} voltaram. Em SP são ${nf0.format(sp.clientes)} clientes, ${brl(sp.receita_por_cliente)} cada, e ${pct(sp.pct_recorrentes)} voltaram.`,
+    rj && sp ? card(T.estados_canal ? "No site, Rio × São Paulo" : "O Rio concentra o valor", `${T.estados_canal ? "Só pedidos do site (showroom e eventos são no Rio e distorceriam). " : ""}O RJ tem ${nf0.format(rj.clientes)} clientes e ${pct(rj.pct_receita)} da receita: cada uma gastou ${brl(rj.receita_por_cliente)} em média e ${pct(rj.pct_recorrentes)} voltaram. Em SP são ${nf0.format(sp.clientes)} clientes, ${brl(sp.receita_por_cliente)} cada, e ${pct(sp.pct_recorrentes)} voltaram.`,
       [["gasto por cliente no RJ", brl(rj.receita_por_cliente)], ["gasto por cliente em SP", brl(sp.receita_por_cliente)], ["voltaram no RJ", pct(rj.pct_recorrentes)]]) : null,
   ].filter(Boolean);
   const onde = { "Campeãs": ["showroom", "Campeãs e fiéis (Showroom)"], "Fiéis": ["showroom", "Campeãs e fiéis / Na hora de voltar (Showroom)"], "Novas": ["site", "2ª compra do site"], "Promissoras": ["site", "2ª compra do site"],
@@ -1206,7 +1206,8 @@ function secClientes(D) {
   const cols = ms.map(m => `<div class="c" title="${mesN(m.mes)}: ${m.clientes_novos} novas, ${m.clientes_recompra} que voltaram"><div class="lb" style="margin:0 0 3px">${m.clientes_ativos}</div>
     <i class="c-vd" style="height:${(m.clientes_recompra / top * 115).toFixed(1)}px"></i><i class="c-site" style="height:${((m.clientes_ativos - m.clientes_recompra) / top * 115).toFixed(1)}px"></i><div class="lb">${mesN(m.mes)}</div></div>`).join("");
   const jan = C.janelas.map(j => `<tr><td>em até ${j.dias} dias</td><td><span class="camp-barra" style="width:${Math.round(j.pct * 220)}px"></span> <b>${pct(j.pct)}</b></td><td class="r muted">${nf0.format(j.elegiveis)}</td></tr>`).join("");
-  const est = P.estados.slice(0, 10).map(e => `<tr><td><b>${esc(e.uf === "?" ? "Sem UF" : e.uf)}</b></td><td class="r">${nf0.format(e.clientes)}</td><td class="r">${mil(e.receita)}</td><td class="r">${pct(e.pct_receita)}</td><td class="r">${brl(e.aov)}</td><td class="r">${brl(e.receita_por_cliente)}</td><td class="r">${pct(e.pct_recorrentes)}</td></tr>`).join("");
+  const EC = P.estados_canal ? (CE === "Todos" ? P.estados : P.estados_canal[CE] || []) : P.estados;
+  const est = EC.slice(0, 10).map(e => `<tr><td><b>${esc(e.uf === "?" ? "Sem UF" : e.uf)}</b></td><td class="r">${nf0.format(e.clientes)}</td><td class="r">${mil(e.receita)}</td><td class="r">${pct(e.pct_receita)}</td><td class="r">${brl(e.aov)}</td><td class="r">${brl(e.receita_por_cliente)}</td><td class="r">${pct(e.pct_recorrentes)}</td></tr>`).join("");
   const cup = P.cupons.filter(c => c.novos >= 3).slice(0, 8).map(c => `<tr><td><b>${esc(c.cupom)}</b></td><td class="r">${nf0.format(c.novos)}</td><td class="r">${mil(c.receita)}</td><td class="r">${pct(c.pct_voltaram)}</td></tr>`).join("");
   const sd = Object.fromEntries(C.saude.itens);
   const bt = [["30d", "30 dias"], ["90d", "90 dias"], ["12m", "12 meses"], ["ano", "Este ano"], ["tudo", "Tudo"]].filter(b => C.periodos[b[0]]);
@@ -1229,13 +1230,14 @@ function secClientes(D) {
       <div class="card scroll"><h3>Quantas voltam depois da 1ª compra</h3><table><tr><th>Voltou</th><th>% das clientes</th><th class="r">Base da conta</th></tr>${jan}</table><p class="muted small" style="margin:8px 0 0">Só conta quem já teve esse tempo para voltar.</p></div>
       <div class="card" style="grid-column:1/-1"><h3>Clientes que compraram em cada mês</h3><div class="cols">${cols}</div><div class="legenda"><span><i class="c-site"></i>1ª compra</span><span><i class="c-vd"></i>Voltou a comprar</span></div></div></div></section>
     <section><div class="kicker">Onde estão · ${esc(P.label)}</div><h2>Estados e cupons</h2><div class="grid g2">
-      <div class="card scroll"><h3>Por estado</h3><table><tr><th>UF</th><th class="r">Clientes</th><th class="r">Receita</th><th class="r">%</th><th class="r">Ticket</th><th class="r">Por cliente</th><th class="r">Voltaram</th></tr>${est}</table></div>
+      <div class="card scroll"><h3>Por estado</h3>${P.estados_canal ? `<div class="periodos" style="margin:4px 0 8px">${["Site", "Showroom/WhatsApp", "Eventos", "Todos"].map(c => `<button type="button" data-ce="${c}" class="${c === CE ? "on" : ""}">${c === "Todos" ? "Todos os canais" : c}</button>`).join("")}</div><p class="muted small" style="margin:0 0 6px">${CE === "Site" ? "Só pedidos do site: mostra de onde vem a venda online, sem o peso do showroom e dos eventos (que são no Rio)." : CE === "Todos" ? "Todos os canais juntos: o RJ fica sempre na frente por causa do showroom e dos eventos." : "Só pedidos deste canal; % = parte da receita do canal."} "Voltaram" = compraram 2+ vezes ${CE === "Todos" ? "na vida" : "neste canal"}.</p>` : ""}<table><tr><th>UF</th><th class="r">Clientes</th><th class="r">Receita</th><th class="r">%</th><th class="r">Ticket</th><th class="r">Por cliente</th><th class="r">Voltaram</th></tr>${est}</table></div>
       <div class="card scroll"><h3>Cupom da 1ª compra</h3><table><tr><th>Cupom</th><th class="r">Clientes novas</th><th class="r">Receita</th><th class="r">Voltaram</th></tr>${cup || '<tr><td colspan="4" class="muted">Nenhum cupom com 3 ou mais clientes no período.</td></tr>'}</table>
         <p class="muted small" style="margin:8px 0 0">Só ${pct(sd["Aceita marketing (newsletter/SMS)"])} da base aceitou receber marketing e ${pct(sd["Com data de nascimento"])} tem aniversário cadastrado.</p></div></div></section>
     ${linkPlano(D, "clientes")}
     <p class="muted small" style="margin-top:14px"><a class="abrir" href="#/clientes/explorar">Explorar a base com filtros (estado, canal, cupom, campanha) ›</a></p>`;
 }
 function ligarClientes(D) {
+  document.querySelectorAll("[data-ce]").forEach(b => b.addEventListener("click", () => { CE = b.dataset.ce; const y = window.scrollY; $("conteudo").innerHTML = migalha(["Clientes"]) + secClientes(D); ligarClientes(D); window.scrollTo(0, y); }));
   document.querySelectorAll("[data-cp]").forEach(b => b.addEventListener("click", () => { CP = b.dataset.cp; const y = window.scrollY; $("conteudo").innerHTML = migalha(["Clientes"]) + secClientes(D); ligarClientes(D); window.scrollTo(0, y); }));
 }
 
