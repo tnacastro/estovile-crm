@@ -659,6 +659,7 @@ let FP = { dias: 30, camp: "" }, FS = null;
 const iso = d => d.toISOString().slice(0, 10);
 const addD = (s, n) => { const d = new Date(s + "T12:00:00"); d.setDate(d.getDate() + n); return iso(d); };
 function janelaF(S) {
+  if (FP.ini && FP.fim) { const n = Math.round((new Date(FP.fim) - new Date(FP.ini)) / 864e5) + 1; return { ini: FP.ini, fim: FP.fim, aIni: addD(FP.ini, -n), aFim: addD(FP.ini, -1), n }; }
   const fim = S.hoje;
   let ini;
   if (FP.dias === "mes") ini = fim.slice(0, 8) + "01";
@@ -813,7 +814,7 @@ function renderFunil() {
   const ads = porAnuncio(S, J.ini, J.fim);
   const camps = porCampanha(S, J.ini, J.fim, ads).sort((x, y) => y.roas - x.roas || y.gasto - x.gasto);
   const totG = camps.reduce((s, c) => s + c.gasto, 0);
-  $("camp-corpo").innerHTML = `<div class="card scroll"><table>
+  $("camp-corpo").innerHTML = `<p class="muted small" style="margin:0 0 8px">Período: <b>${dt(J.ini)} a ${dt(J.fim)}</b> (${J.n} dias)${FP.ini ? ", escolhido no calendário lá em cima" : ""}.</p><div class="card scroll"><table>
     <tr><th>#</th><th>Campanha</th><th>Hoje</th><th class="r">Investimento</th><th class="r">% da verba</th><th class="r">Retorno</th><th class="r">ROAS</th><th class="r">Compras</th><th class="r">Carrinhos</th><th class="r">Custo/compra</th><th class="r">CTR</th><th class="r">Anúncios ativos</th></tr>
     ${camps.map((c, i) => `<tr class="${c.gasto < 20 ? "semjulg" : ""}${c.nome === FP.camp ? " camp-on" : ""}"><td>${i + 1}</td><td><a href="#s-anuncios" class="camp-link" data-camp="${esc(c.nome)}">${esc(c.nome)}</a></td><td>${statusPill(c.ativos ? "Ativo" : "Pausado")}</td><td class="r">${brl(c.gasto)}</td><td class="r">${pct(c.gasto / totG)}</td>
       <td class="r">${brl(c.retorno)}</td><td class="r"><b style="color:${c.gasto < 20 ? "inherit" : corRoas(c.roas)}">${nf1.format(c.roas)}</b></td>
@@ -880,7 +881,7 @@ function secTrafego(D, per) {   // tráfego pago: campanhas (clique abre os anú
 function ligarFunil() {
   if (!FS) return;
   $("fn-per").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return;
-    FP.dias = isNaN(+b.dataset.d) ? b.dataset.d : +b.dataset.d;
+    FP.dias = isNaN(+b.dataset.d) ? b.dataset.d : +b.dataset.d; FP.ini = FP.fim = null;
     [...$("fn-per").children].forEach(x => x.classList.toggle("on", x === b)); renderFunil(); });
   $("so-ativos").addEventListener("change", renderFunil);
   $("sel-camp").addEventListener("change", e => { FP.camp = e.target.value; renderFunil(); });
@@ -2012,6 +2013,55 @@ function secSiteAcoes(D) {
     ${xs.slice().sort((a, b) => (b.impacto_rs || 0) - (a.impacto_rs || 0)).map(a => `<tr><td>${esc(a.acao)}${a.por_que ? `<div class="muted small">${esc(a.por_que)}</div>` : ""}</td><td class="small">${esc(a.area || "")}</td><td class="small">${esc(a.dono || "")}</td>
       <td class="small" style="white-space:nowrap"><b>${dBR(a.prazo)}</b></td><td class="small">${esc(a.meta || "")}</td><td class="r">${a.impacto_rs ? "+" + mil(a.impacto_rs) : ""}</td></tr>`).join("")}</table></div></section>`;
 }
+let SPx = { ini: null, fim: null };
+function secSitePeriodo(D) {   // qualquer período: o Lucas escolhe as datas (pedido de 28/12/26)
+  if (!D.site) return "";
+  const S = D.site, h = S.hoje, desde = S.dia.reduce((m, x) => !m || x[0] < m ? x[0] : m, "");
+  if (!SPx.ini) { SPx.fim = h; SPx.ini = addD(h, -6); }
+  const ops = [[7, "7 dias"], [10, "10 dias"], [15, "15 dias"], [30, "30 dias"], ["mes", "Mês atual"]];
+  return `<section id="s-site-per"><div class="kicker">Site · qualquer período</div><h2>ROAS e vendas no período que você escolher</h2>
+    <div class="periodos" id="sp-bt">${ops.map(o => `<button type="button" data-spd="${o[0]}">${o[1]}</button>`).join("")}</div>
+    <div class="filtros" style="margin-top:-8px"><label>De <input type="date" id="sp-ini" class="sel-camp" min="${desde}" max="${h}" value="${SPx.ini}"></label>
+      <label>até <input type="date" id="sp-fim" class="sel-camp" min="${desde}" max="${h}" value="${SPx.fim}"></label>
+      <span>As campanhas e os anúncios lá embaixo passam a usar o mesmo período.</span></div>
+    <div id="sp-corpo"></div></section>`;
+}
+function renderSitePeriodo(D) {
+  const S = D.site, el = $("sp-corpo"); if (!el) return;
+  const ini = SPx.ini, fim = SPx.fim, n = Math.round((new Date(fim) - new Date(ini)) / 864e5) + 1, aIni = addD(ini, -n), aFim = addD(ini, -1);
+  const a = somaF(S, ini, fim), b = somaF(S, aIni, aFim), dt = s => s.slice(8, 10) + "/" + s.slice(5, 7);
+  const roas = rz(a.rec_meta, a.gasto), roasB = rz(b.rec_meta, b.gasto), px = rz(a.valor, a.gasto);
+  const tl = (l, v, c) => `<div class="tile"><div class="l">${l}</div><div class="v">${v}</div><div class="c">${c || ""}</div></div>`;
+  const ant = (x, y, f, bom = true) => `${y ? ch(x / y - 1, bom) : ""} <span class="muted">antes ${f(y)}</span>`;
+  const r1 = v => v == null ? "—" : nf1.format(v);
+  const dias = []; for (let d = ini; d <= fim; d = addD(d, 1)) dias.push(d);
+  const pd = dias.map(d => { const x = somaF(S, d, d); return [d, x]; }), mx = Math.max(...pd.map(([, x]) => Math.max(x.gasto, x.rec_meta)), 1);
+  const linhas = pd.slice().reverse().map(([d, x]) => { const r = rz(x.rec_meta, x.gasto);
+    return `<tr><td>${dt(d)}</td><td><span class="camp-barra" style="width:${Math.round(x.gasto / mx * 90)}px"></span> ${brl(x.gasto)}</td><td><span class="camp-barra" style="width:${Math.round(x.rec_meta / mx * 90)}px;background:var(--good)"></span> ${brl(x.rec_meta)}</td>
+      <td class="r"><b style="color:${x.gasto ? corRoas(r) : "inherit"}">${x.gasto ? r1(r) : "—"}</b></td><td class="r">${x.ped_meta}</td><td class="r">${x.pedidos}</td><td class="r">${brl(x.receita)}</td></tr>`; }).join("");
+  el.innerHTML = `<p class="muted small" style="margin:0 0 12px"><b>${dt(ini)} a ${dt(fim)}</b> (${n} dias) comparado com os ${n} dias antes (${dt(aIni)} a ${dt(aFim)}).${fim === S.hoje ? " Hoje ainda está em andamento." : ""}</p>
+    <div class="tiles">
+      ${tl(`ROAS (UTM) <span class="muted">meta ${nf1.format(ROAS_ALVO)}</span>`, `<span style="color:${corRoas(roas)}">${r1(roas)}</span>`, `${roasB ? ch(roas / roasB - 1) : ""} <span class="muted">antes ${r1(roasB)} · pixel da Meta ${r1(px)}</span>`)}
+      ${tl("Investimento na Meta", brl(a.gasto), `<span class="muted">antes ${brl(b.gasto)}</span>`)}
+      ${tl("Receita vinda dos anúncios", brl(a.rec_meta), `${ant(a.rec_meta, b.rec_meta, brl)} · ${a.ped_meta} pedidos`)}
+      ${tl("Custo por venda (CPA)", brl(rz(a.gasto, a.ped_meta)), `<span class="muted">antes ${brl(rz(b.gasto, b.ped_meta))}</span>`)}
+      ${tl("Receita do site (tudo)", brl(a.receita), `${ant(a.receita, b.receita, brl)} · ${a.pedidos} pedidos`)}
+      ${tl("Ticket médio", brl(rz(a.receita, a.pedidos)), `<span class="muted">antes ${brl(rz(b.receita, b.pedidos))} · ${a.novas} clientes novas</span>`)}
+    </div>
+    <details class="card scroll" style="margin-top:4px"><summary><b>Dia a dia</b> <span class="muted small">(abrir)</span></summary><table>
+      <tr><th>Dia</th><th>Investimento</th><th>Receita dos anúncios (UTM)</th><th class="r">ROAS</th><th class="r">Pedidos dos anúncios</th><th class="r">Pedidos do site</th><th class="r">Receita do site</th></tr>${linhas}</table></details>
+    <p class="muted small" style="margin:8px 0 0">ROAS (UTM) = receita dos pedidos da Shopify que vieram de anúncio da Meta ÷ investimento. "Pixel da Meta" é o que a própria Meta diz que vendeu (inclui quem só viu o anúncio). A Meta conta o dia no fuso de Nova York, e a Shopify no de São Paulo: em período de poucos dias a conta pode oscilar.</p>`;
+}
+function ligarSitePeriodo(D) {
+  if (!$("sp-corpo")) return;
+  const aplicar = () => { const i = $("sp-ini").value, f = $("sp-fim").value; if (!i || !f) return;
+    SPx.ini = i <= f ? i : f; SPx.fim = i <= f ? f : i; $("sp-ini").value = SPx.ini; $("sp-fim").value = SPx.fim;
+    renderSitePeriodo(D); FP.ini = SPx.ini; FP.fim = SPx.fim; if ($("fn-per")) [...$("fn-per").children].forEach(x => x.classList.remove("on")); if (FS && $("camp-corpo")) renderFunil(); };
+  $("sp-ini").addEventListener("change", aplicar); $("sp-fim").addEventListener("change", aplicar);
+  $("sp-bt").addEventListener("click", e => { const b = e.target.closest("[data-spd]"); if (!b) return; const h = D.site.hoje;
+    $("sp-fim").value = h; $("sp-ini").value = b.dataset.spd === "mes" ? h.slice(0, 8) + "01" : addD(h, -(+b.dataset.spd - 1)); aplicar(); });
+  renderSitePeriodo(D);
+}
 function secSite12m(D) {   // indicadores dos últimos 12 meses (o ano), mês a mês
   const SB = D.site_base; if (!SB) return "";
   const M = SB.meses || {}, mAt = D.vendas.hoje.slice(0, 7), ks = Object.keys(M).filter(k => k <= mAt).slice(-12);
@@ -2107,11 +2157,11 @@ function secSiteMidia(D) {   // o plano de anúncios: campanha foco + vídeos (c
 }
 function vSite(D) {
   const c = "Site";   // top-down: ano → 12 meses → mês → funil → gargalos → cashback → campanhas → o que atacar e como → listas
-  return migalha([c]) + secAno(D, c) + secSite12m(D) + secCanalMes(D, c) + secSiteIndicadores(D) +
+  return migalha([c]) + secAno(D, c) + secSitePeriodo(D) + secSite12m(D) + secCanalMes(D, c) + secSiteIndicadores(D) +
     secFunilCheckout(D) + secSiteGargalos(D) + secCashback(D) + secTrafego(D, true) +
     secSiteAlavanca(D) + secSiteMidia(D) + secSiteAcoes(D) + secQuemChamar(D, c);
 }
-function ligarSite(D) { ligarFunilCheckout(D); ligarFunil(); ligarCashback(); ligarSite2(D); }
+function ligarSite(D) { ligarFunilCheckout(D); ligarFunil(); ligarSitePeriodo(D); ligarCashback(); ligarSite2(D); }
 function ligarSite2(D) { const s = $("cm-mes"); if (s) s.addEventListener("change", () => { CM.mes = s.value; const y = window.scrollY;
   for (const [id, f] of [["s-canal-mes", () => secCanalMes(D, "Site")], ["s-site-ind", () => secSiteIndicadores(D)], ["s-site-alav", () => secSiteAlavanca(D)]]) { const el = $(id); if (el) el.outerHTML = f(); }
   ligarSite2(D); window.scrollTo(0, y); }); }
