@@ -1292,6 +1292,7 @@ function secBenchmark(D) {
     <section id="bm-criativos"><div class="kicker">Sugestões de criativos</div><h2>O que gravar</h2><div class="grid g2">${cri}</div></section>
     <section><div class="kicker">Nós e elas</div><h2>O que fazemos diferente</h2><div class="card scroll"><table><tr><th style="min-width:140px">Ponto</th><th>Estovile</th><th>Outras marcas</th><th>O que isso quer dizer</th></tr>${comp}</table></div>
       <div class="card scroll" style="margin-top:14px"><h3>Sobre o que falam as legendas</h3><table><tr><th>Tema</th><th>Estovile</th><th>Outras marcas</th></tr>${temas}</table><p class="muted small" style="margin:8px 0 0">Por palavra-chave na legenda; um anúncio pode ter mais de um tema. Não considera o que é falado no vídeo.</p></div></section>
+    ${secPublicos(D)}
     <section id="bm-referencias"><div class="kicker">Referências</div><h2>Anúncios das outras marcas para se inspirar</h2><p class="muted" style="max-width:860px">Para aprender a estrutura, não para copiar. Clique na imagem para ver o anúncio na Biblioteca da Meta.</p>${refsBench(D)}</section>
     <section><div class="kicker">Marcas</div><h2>Marca por marca</h2><div class="card scroll"><table><tr><th>Marca</th><th class="r">Anúncios vistos</th><th class="r">Imagem</th><th class="r">Vídeo</th><th class="r">Carrossel</th><th class="r">Dias no ar (mediana)</th><th class="r">60+ dias</th><th class="r">Versões</th><th class="r">Com influenciadora</th></tr>
       ${linhaM({ marca: "Estovile", ...Ea }, true)}${B.marcas.map(m => linhaM(m)).join("")}</table></div>
@@ -1300,6 +1301,56 @@ function secBenchmark(D) {
       ${(a.mudou || []).length ? `<div class="card" style="margin-top:14px"><h3>O que mudou desde a última coleta</h3><ul class="small">${a.mudou.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>` : ""}
       <div class="nota">A Biblioteca não mostra quanto as outras marcas gastam nem vendem. Tempo no ar e número de versões são um sinal de que o anúncio funciona, não uma prova. Das marcas com muitos anúncios, entram os cerca de 100 com mais impressões.</div></section>
     ${linkPlano(D, "benchmark")}${naoSabemos(a)}`;
+}
+let PJ = "90d";
+function secPublicos(D) {   // públicos: o da Estovile (Meta, dado real) × o das concorrentes (deduzido dos anúncios)
+  const A = D.analises.publicos, M = D.publicos_meta;
+  if (!A && !M) return "";
+  const J = M && M.janelas ? M.janelas[PJ] : null, E = (A || {}).estovile || {};
+  const usd = v => v == null ? "—" : "US$ " + nf0.format(v), r1 = v => v == null ? "—" : nf1.format(v);
+  const bloco = (rows, nome, rot) => {
+    if (!rows || !rows.length) return "";
+    const g = rows.reduce((s, r) => s + r.gasto_usd, 0) || 1, c = rows.reduce((s, r) => s + r.compras, 0) || 1;
+    const xs = rows.filter(r => r.gasto_usd >= g * 0.01).slice(0, 10);
+    return `<div class="card scroll"><h3>${nome}</h3><table><tr><th>${esc(rot)}</th><th>% do gasto</th><th>% das compras</th><th class="r">ROAS</th><th class="r">Custo por compra</th></tr>
+      ${xs.map(r => { const gp = r.gasto_usd / g, cp = r.compras / c, nomeL = rot === "Idade e gênero" ? `${r.age} · ${{ female: "mulheres", male: "homens", unknown: "sem gênero" }[r.gender] || r.gender}` : rot === "Estado" ? r.region : `${r.publisher_platform} · ${(r.platform_position || "").replace(/_/g, " ")}`;
+        return `<tr><td><b>${esc(nomeL)}</b></td><td><span class="camp-barra" style="width:${Math.round(gp * 120)}px"></span> ${pct(gp)}</td><td><span class="camp-barra" style="background:var(--good);width:${Math.round(cp * 120)}px"></span> ${pct(cp)}</td>
+          <td class="r"><b style="color:${corRoas(r.roas_pixel)}">${r1(r.roas_pixel)}</b></td><td class="r">${usd(r.cpa_usd)}</td></tr>`; }).join("")}</table></div>`;
+  };
+  const conj = M ? (M.conjuntos || []).filter(c => c.status === "ACTIVE" || c.gasto_usd >= 100).slice(0, 14) : [];
+  const tconj = conj.length ? `<div class="card scroll" style="margin-top:14px"><h3>Como os conjuntos estão configurados</h3><table><tr><th>Campanha · conjunto</th><th>Hoje</th><th>Idade</th><th>Gênero</th><th>Advantage+ público</th><th>Lugar</th><th>Exclui</th><th>Interesses</th><th class="r">Gasto 365d</th><th class="r">ROAS</th></tr>
+    ${conj.map(c => `<tr><td>${esc(c.campanha || "")}<div class="muted small">${esc(c.conjunto)}</div></td><td>${statusPill(c.status === "ACTIVE" ? "Ativo" : "Pausado")}</td><td>${(c.idade || []).join("–")}</td><td class="small">${esc(c.genero)}</td><td class="small">${c.advantage_publico ? "sim" : "não"}</td>
+      <td class="small">${esc([...(c.estados || []), ...(c.cidades || [])].join(", ") || (c.paises || []).join(", ") || "Brasil")}</td><td class="small">${esc((c.publicos_excluidos || []).join(", ") || "—")}</td><td class="small">${esc((c.interesses || []).slice(0, 4).join(", ") || "—")}</td>
+      <td class="r">${usd(c.gasto_usd)}</td><td class="r"><b style="color:${corRoas(c.roas_pixel)}">${r1(c.roas_pixel)}</b></td></tr>`).join("")}</table>
+    <p class="muted small" style="margin:8px 0 0">Conjuntos ativos ou com US$ 100+ de gasto em 365 dias. Valores em dólar (moeda da conta). ROAS aqui é o do pixel da Meta (valor que ela atribui ÷ gasto).</p></div>` : "";
+  const par = { alta: "st-verde", "média": "st-amarelo", media: "st-amarelo", baixa: "st-vermelho" };
+  const conc = ((A || {}).concorrentes || []).slice().sort((a, b) => ["alta", "média", "media", "baixa"].indexOf(a.parecida_com_estovile) - ["alta", "média", "media", "baixa"].indexOf(b.parecida_com_estovile));
+  const tconc = conc.length ? `<div class="card scroll"><table><tr><th>Marca</th><th>Parecida com a Estovile</th><th>Para quem fala (deduzido)</th><th>Preço</th><th>Como fala</th><th>Leva para</th><th>Por quê</th></tr>
+    ${conc.map(c => `<tr><td><b>${esc(c.marca)}</b><div class="muted small">confiança ${esc(c.confianca || "—")}</div></td><td>${pill(esc(c.parecida_com_estovile || "—"), par[c.parecida_com_estovile] || "st-amarelo")}</td><td class="small">${esc(c.persona || "")}</td><td class="small" style="white-space:nowrap">${esc(c.faixa_preco || "")}</td><td class="small">${esc(c.como_fala || "")}</td><td class="small">${esc(c.destino || "")}</td><td class="small">${esc(c.por_que || "")}</td></tr>`).join("")}</table></div>` : "";
+  const cmp = ((A || {}).comparacao || []).map(c => `<tr><td><b>${esc(c.ponto)}</b></td><td class="small">${esc(c.estovile)}</td><td class="small">${esc(c.concorrentes)}</td><td class="small">${esc(c.leitura)}</td></tr>`).join("");
+  const ac = ((A || {}).acoes || []).map(x => `<tr><td>${esc(x.acao)}${x.por_que ? `<div class="muted small">${esc(x.por_que)}</div>` : ""}</td><td class="small">${esc(x.onde || "")}</td><td class="small">${esc(x.como || "")}</td><td class="small" style="white-space:nowrap"><b>${dBR(x.prazo)}</b></td><td class="small">${esc(x.meta || "")}</td></tr>`).join("");
+  const tl = (l, v, c) => `<div class="tile"><div class="l">${l}</div><div class="v">${v}</div><div class="c muted">${c || ""}</div></div>`;
+  const T = J ? J.total || {} : {};
+  return `<section id="bm-publicos"><div class="kicker">Públicos</div><h2>Para quem a Estovile anuncia, quem compra e para quem as outras marcas falam</h2>
+    ${A && A.veredito ? `<p class="veredito">${esc(A.veredito)}</p>` : ""}
+    <div class="nota" style="margin-bottom:14px">A Meta não mostra a segmentação dos anúncios das outras marcas no Brasil. O público delas é <b>deduzido</b> dos anúncios (idade aparente das modelos, ocasião, preço, tom e para onde o anúncio leva). O da Estovile é dado real da sua conta.</div>
+    ${J ? `<div class="periodos" id="pj-bt">${[["90d", "90 dias"], ["365d", "12 meses"]].map(o => `<button type="button" data-pj="${o[0]}" class="${o[0] === PJ ? "on" : ""}">${o[1]}</button>`).join("")}</div>
+    <div class="tiles">${tl("Investido", usd(T.gasto_usd), `${J.de ? dBR(J.de) + " a " + dBR(J.ate) : ""}`)}${tl("Compras (pixel)", nf0.format(T.compras || 0), `custo por compra ${usd(T.cpa_usd)}`)}${tl("ROAS do pixel", `<span style="color:${corRoas(T.roas_pixel)}">${r1(T.roas_pixel)}</span>`, `meta ${nf1.format(ROAS_ALVO)}`)}</div>` : ""}
+    ${E.configurado || E.quem_compra ? `<div class="grid g2">${E.configurado ? `<div class="card"><div class="kicker">O que você pede para a Meta</div><p class="small" style="margin:4px 0 0">${esc(E.configurado)}</p></div>` : ""}${E.quem_compra ? `<div class="card"><div class="kicker">Quem de fato compra</div><p class="small" style="margin:4px 0 0">${esc(E.quem_compra)}</p></div>` : ""}</div>` : ""}
+    ${E.desperdicio ? `<div class="nota" style="border-left:4px solid var(--bad);margin:12px 0"><b>Onde o dinheiro não volta:</b> ${esc(E.desperdicio)}</div>` : ""}
+    ${J ? `<div class="grid g2" style="margin-top:12px">${bloco(J.idade_genero, "Idade e gênero", "Idade e gênero")}${bloco(J.estado, "Estado", "Estado")}</div>
+      <div style="margin-top:14px">${bloco(J.posicionamento, "Onde o anúncio aparece", "Posicionamento")}</div>` : ""}
+    ${tconj}
+    ${tconc ? `<h3 style="margin:24px 0 8px">As outras marcas: para quem elas falam</h3>${tconc}` : ""}
+    ${cmp ? `<h3 style="margin:24px 0 8px">Faz sentido com o seu público?</h3><div class="card scroll"><table><tr><th>Ponto</th><th>Estovile</th><th>Outras marcas</th><th>Leitura</th></tr>${cmp}</table></div>` : ""}
+    ${A && A.faz_sentido ? `<p class="veredito" style="margin-top:14px">${esc(A.faz_sentido)}</p>` : ""}
+    ${ac ? `<h3 style="margin:24px 0 8px">O que mudar no público</h3><div class="card scroll"><table class="fr-tab"><tr><th>Ação</th><th>Onde</th><th>Como</th><th>Prazo</th><th>Meta</th></tr>${ac}</table></div><p class="muted small">Sugestões: nada muda na conta por aqui. Qualquer ajuste é simulado antes, com o seu OK, e anúncio novo nasce pausado.</p>` : ""}
+    ${A && (A.nao_sabemos || []).length ? `<div class="card" style="margin-top:12px"><h3>O que não dá para saber</h3><ul class="small">${A.nao_sabemos.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>` : ""}
+  </section>`;
+}
+function ligarPublicos(D) {
+  const b = $("pj-bt"); if (!b) return;
+  b.addEventListener("click", e => { const x = e.target.closest("[data-pj]"); if (!x) return; PJ = x.dataset.pj; const y = window.scrollY; $("bm-publicos").outerHTML = secPublicos(D); ligarPublicos(D); window.scrollTo(0, y); });
 }
 async function ligarBenchmark(D) {
   const pintar = () => document.querySelectorAll("[data-img]").forEach(x => { const s = BM_IMG && BM_IMG[x.dataset.img]; if (s) x.style.backgroundImage = `url(${s})`; else if (BM_IMG) x.classList.add("sem"); });
@@ -2305,7 +2356,7 @@ function rota() {
   else if (a === "site") { ligarFunil(); ligarFunilCheckout(D); }
   if (a === "marketing") ligarAgenda(D);
   if (a === "plano") ligarPlano(D);
-  if (a === "benchmark") ligarBenchmark(D);
+  if (a === "benchmark") { ligarBenchmark(D); ligarPublicos(D); }
   if (a === "clientes" && b !== "explorar") ligarClientes(D);
   const fr = document.querySelector("iframe.frame");   // no painel o plano de ação é um só: esconde o do CRM
   if (fr && a === "clientes") fr.addEventListener("load", () => { try { const s = fr.contentDocument.createElement("style");
