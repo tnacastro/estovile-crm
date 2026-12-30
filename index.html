@@ -372,7 +372,7 @@ svg.sankey path:hover { fill-opacity: .5; }
   <header class="top"><div class="wrap bar">
     <div class="marca">Estovile<small id="gerado"></small></div>
     <nav>
-      <a href="#/">Visão Geral</a><a href="#/showroom">Showroom</a><a href="#/eventos">Eventos</a><a href="#/site">Site</a><a href="#/estoque">Estoque</a><a href="#/marketing">Marketing</a><a href="#/benchmark">Benchmark dos Anúncios</a><a href="#/clientes">Clientes</a><a href="#/plano">Causas e Plano de Ação</a><a href="#" id="sair">Sair</a>
+      <a href="#/">Visão Geral</a><a href="#/showroom">Showroom</a><a href="#/eventos">Eventos</a><a href="#/site">Site</a><a href="#/estoque">Estoque</a><a href="#/marketing">Marketing</a><a href="#/benchmark">Benchmark dos Anúncios</a><a href="#/clientes">Clientes</a><a href="#/agentes">Agentes</a><a href="#/plano">Causas e Plano de Ação</a><a href="#" id="sair">Sair</a>
     </nav>
   </div></header>
   <main class="wrap" id="conteudo"></main>
@@ -1119,7 +1119,7 @@ async function decifrar(arquivo) {
 
 // ================= plano de ação único: as ações de todas as abas, na ordem do menu
 const ABAS_PLANO = [["showroom", "Showroom"], ["eventos", "Eventos"], ["site", "Site"], ["estoque", "Estoque"], ["marketing", "Marketing"],
-  ["benchmark", "Benchmark dos Anúncios"], ["clientes", "Clientes"], ["empresa", "Empresa"]];
+  ["benchmark", "Benchmark dos Anúncios"], ["clientes", "Clientes"], ["tiktok", "TikTok Shop"], ["agentes", "Agentes"], ["empresa", "Empresa"]];
 let PL = { aba: "", prazo: "" };
 function acoesPorAba(D) {
   const A = D.analises, ac = k => (A[k] || {}).acoes || [];
@@ -1128,7 +1128,9 @@ function acoesPorAba(D) {
   return {
     showroom: ac("venda_fisica").filter(ehShow), eventos: ac("venda_fisica").filter(a => !ehShow(a)), site: ac("funil_site"), estoque: ac("estoque"),
     marketing: M.map(x => ({ titulo: x.o_que, ate: x.ate, dono: x.dono })), benchmark: ac("benchmark"),
-    clientes: (D.clientes || {}).acoes || [], empresa: ac("saude"),
+    clientes: (D.clientes || {}).acoes || [], empresa: ac("saude"), tiktok: ac("tiktok"),
+    agentes: ["anuncios", "criativos", "busca", "oferta", "relacionamento", "aquisicao", "atendimento", "parcerias", "dados"]
+      .flatMap(k => ac(k).map(x => ({ ...x, titulo: (AGENTES.find(g => g[0] === k) || [, k])[1] + " · " + x.titulo }))),
   };
 }
 function linkPlano(D, aba) {
@@ -2228,6 +2230,76 @@ function vShowroom(D) {
       ${listasDe(D, c)}</section>`;
 }
 
+// ================= agentes de habilidade (30/12/26): um cartão por agente, detalhe em #/agentes/<id>
+const AGENTES = [
+  ["marketing", "Plano de marketing", "Plano de marketing do ano · Relatório de marketing", "#/marketing"],
+  ["anuncios", "Anúncios pagos", "Anúncios pagos · Teste A/B"],
+  ["criativos", "Criativos", "Imagem de marketing · Arte e cartaz"],
+  ["busca", "Google e IAs", "Aparecer no Google · Aparecer nas IAs · Diagnóstico de página"],
+  ["oferta", "Oferta e venda", "Preço e planos · Proposta e orçamento · Psicologia de vendas"],
+  ["relacionamento", "Relacionamento", "Reativar clientes sumidas · WhatsApp e SMS · Programa de indicação · Comunidade de clientes"],
+  ["aquisicao", "Aquisição", "Clientes em potencial · Isca digital · Prospecção por e-mail · Material de vendas"],
+  ["atendimento", "Atendimento e pesquisa", "Central de dúvidas · Pesquisa com clientes"],
+  ["parcerias", "Parcerias e imprensa", "Influenciadoras · Parcerias · Sair na imprensa (eventos: aba Eventos)"],
+  ["estoque", "Estoque", "Reposição de estoque · o que está parado", "#/estoque"],
+  ["dados", "Dados e rotinas", "Painel e análise de números · Relatórios · Resumo de reunião · Rotinas · Processos · Mapa de riscos"],
+  ["tiktok", "TikTok Shop", "Volta ao TikTok Shop: catálogo, vídeos, lives, afiliadas", "#/tiktok"],
+];
+const ROT = { st: "Status", hoje_usd_dia: "Hoje (US$/dia)", sugerido_usd_dia: "Sugerido (US$/dia)", verba_usd_dia: "US$/dia", por_que: "Por quê", o_que_fazer: "O que fazer" };
+const rotulo = k => ROT[k] || (k[0].toUpperCase() + k.slice(1)).replace(/_/g, " ");
+function valorTela(v) {
+  if (v == null) return "";
+  if (Array.isArray(v)) return v.every(x => typeof x !== "object") ? v.map(x => esc(nomear(x))).join("<br>") : v.map(x => valorTela(x)).join("<hr>");
+  if (typeof v === "object") return Object.entries(v).map(([k, x]) => `<b>${esc(rotulo(k))}:</b> ${valorTela(x)}`).join("<br>");
+  if (typeof v === "number") return nf0.format(v);
+  return esc(nomear(v));
+}
+function tabelaExtra(k, v) {   // extra genérico: lista de objetos vira tabela; objeto vira ficha
+  if (Array.isArray(v) && v.length && typeof v[0] === "object") {
+    const cols = [...new Set(v.flatMap(o => Object.keys(o)))];
+    return `<h3 style="margin:24px 0 8px">${esc(rotulo(k))}</h3><div class="card scroll"><table><tr>${cols.map(c => `<th>${esc(rotulo(c))}</th>`).join("")}</tr>
+      ${v.map(o => `<tr>${cols.map(c => `<td class="small">${valorTela(o[c])}</td>`).join("")}</tr>`).join("")}</table></div>`;
+  }
+  if (v && typeof v === "object" && !Array.isArray(v)) return `<h3 style="margin:24px 0 8px">${esc(rotulo(k))}</h3><div class="card small">${valorTela(v)}</div>`;
+  if (Array.isArray(v) && v.length) return `<h3 style="margin:24px 0 8px">${esc(rotulo(k))}</h3><div class="card small">${valorTela(v)}</div>`;
+  return "";
+}
+function secEntregas(a) {
+  const E = ((a || {}).extra || {}).entregas || [];
+  if (!E.length) return "";
+  return `<h3 style="margin:24px 0 8px">Materiais prontos para usar</h3><p class="muted small">Propostas do agente: nada foi enviado nem publicado. Revise antes de usar.</p>
+    ${E.map(e => `<details class="card ag-ent"><summary><b>${esc(e.titulo)}</b> <span class="tag">${esc(e.tipo || "")}</span>${e.para ? ` <span class="muted small">para ${esc(nomear(e.para))}</span>` : ""}${e.quando ? ` <span class="muted small">· ${esc(e.quando)}</span>` : ""}</summary>
+      <div style="white-space:pre-wrap;margin:10px 0" class="small">${esc(e.texto)}</div>
+      <div class="ag-bts"><button type="button" data-copiar-txt="${esc(e.texto)}">Copiar texto</button></div></details>`).join("")}`;
+}
+function secAgente(D, id, comCabeca = true) {
+  const a = D.analises[id], g = AGENTES.find(x => x[0] === id) || [id, id, ""];
+  if (!a) return `<section><h2>${esc(g[1])}</h2><p class="muted">Este agente ainda não rodou.</p></section>`;
+  const extra = Object.entries(a.extra || {}).filter(([k]) => k !== "entregas").map(([k, v]) => tabelaExtra(k, v)).join("");
+  return `<section id="ag-${esc(id)}">${comCabeca ? cabeca("Agente · " + g[2], g[1], a) : (a.veredito ? `<p class="veredito">${esc(a.veredito)}</p>` : "")}
+    <h3 style="margin:24px 0 8px">Diagnóstico</h3>${diagnostico(a.diagnostico)}
+    <h3 style="margin:24px 0 8px">O que fazer</h3>${acoes(a.acoes, D)}
+    ${secEntregas(a)}${extra}${naoSabemos(a)}</section>`;
+}
+function vAgentes(D, id) {
+  if (id && AGENTES.some(x => x[0] === id)) {
+    const g = AGENTES.find(x => x[0] === id);
+    if (g[3]) { location.hash = g[3]; return ""; }
+    return migalha(["Agentes", "#/agentes"], [g[1]]) + secAgente(D, id);
+  }
+  const st = a => !a ? '<span class="muted small">ainda não rodou</span>' : pill(a.status === "verde" ? "bem" : a.status === "amarelo" ? "atenção" : "problema", "st-" + a.status);
+  return migalha(["Agentes"]) + `<section><div class="kicker">12 agentes</div><h2>Agentes</h2>
+    <p class="muted" style="max-width:860px">Cada agente cuida de um grupo de habilidades: lê os números da semana, diz o que está acontecendo, o que fazer (com prazo) e entrega materiais prontos (textos, roteiros, briefings). Nenhum agente muda nada nas contas, manda mensagem ou mexe em preço.</p>
+    <div class="fundo-g">${AGENTES.map(([k, nome, hab, rota]) => { const a = D.analises[k];
+      return `<a class="fundo" href="${rota || "#/agentes/" + k}"><b>${esc(nome)} ${st(a)}</b><span class="muted small" style="display:block">${esc(hab)}</span>
+        ${a && a.veredito ? `<span class="small" style="display:block;margin-top:6px">${esc(nomear(a.veredito)).slice(0, 220)}${a.veredito.length > 220 ? "…" : ""}</span>` : ""}
+        <span class="muted small" style="display:block;margin-top:6px">${a ? `${(a.acoes || []).length} ações · ${((a.extra || {}).entregas || []).length} materiais` : ""}</span></a>`; }).join("")}</div></section>`;
+}
+function ligarAgentes() {
+  document.querySelectorAll("#conteudo [data-copiar-txt]").forEach(b => { if (b.dataset.ok) return; b.dataset.ok = 1;
+    b.addEventListener("click", async () => { await navigator.clipboard.writeText(b.dataset.copiarTxt); const t = b.textContent; b.textContent = "Copiado ✓"; setTimeout(() => b.textContent = t, 1500); }); });
+}
+
 // ================= painel único com drill-down (#/, #/site, #/showroom, #/eventos, #/tiktok, #/estoque, #/marketing, #/benchmark, #/clientes, #/plano[/aba], #/saude, #/board, #/vendas)
 const SLUG = { "Site": "site", "Showroom/WhatsApp": "showroom", "Eventos": "eventos", "TikTok Shop": "tiktok" };
 const NOME = Object.fromEntries(Object.entries(SLUG).map(([k, v]) => [v, k]));
@@ -2285,6 +2357,7 @@ function vGeral(D) {
     <a class="fundo" href="#/marketing"><b>Marketing</b><span class="muted small">O que postar e mandar em cada dia, datas dos próximos 3 meses e produtos a girar.</span></a>
     <a class="fundo" href="#/benchmark"><b>Benchmark dos Anúncios</b><span class="muted small">O que as outras marcas estão anunciando e o que gravar por causa disso.</span></a>
     <a class="fundo" href="#/clientes"><b>Clientes</b><span class="muted small">Quem compra, quem volta e quem está sumindo.</span></a>
+    <a class="fundo" href="#/agentes"><b>Agentes</b><span class="muted small">Os 12 agentes: anúncios, criativos, Google e IAs, oferta, relacionamento, aquisição, atendimento, parcerias, dados e TikTok Shop.</span></a>
     <a class="fundo" href="#/plano"><b>Causas e Plano de Ação</b><span class="muted small">O que está acontecendo e por quê, as apostas, o calendário e as ações de todas as abas.</span></a>
     <a class="fundo" href="#/saude"><b>Saúde da empresa</b><span class="muted small">Receita por mês e o que subiu ou caiu em cada canal.</span></a>
     <a class="fundo" href="#/vendas"><b>Vendas e metas</b><span class="muted small">Meta dia a dia, canais, produtos e linhas.</span></a>
@@ -2321,6 +2394,7 @@ function vAlavanca(D, slug) {
   if (slug === "site") html += secQuemChamar(D, c) + secFunilCheckout(D) + secFunil(D) + secSite(D);
   if (slug === "showroom") html += secNatal() + secQuemChamar(D, c) + secFisico(D, slug);
   if (slug === "eventos") html += secEventosNovo(D);
+  if (slug === "tiktok") html += `<div class="kicker" style="margin-top:28px">Plano de volta ao TikTok Shop</div>` + secAgente(D, "tiktok", false);
   html += `<section><div class="kicker">Mais fundo · ${esc(c)}</div><div class="fundo-g">
     <a class="fundo" href="#/vendas/${slug}"><b>Vendas de ${esc(c)}</b><span class="muted small">Meta dia a dia, produtos e linhas deste canal${slug === "site" ? ", ranking de anúncios" : ""}.</span></a>
     <a class="fundo" href="#/clientes"><b>Clientes</b><span class="muted small">Quem volta, quem está sumindo e em que grupo cada uma está.</span></a>
@@ -2348,6 +2422,7 @@ function rota() {
   else if (a === "marketing") html = migalha(["Marketing"]) + secAgenda(D) + secMarketing(D);
   else if (a === "clientes" && b === "explorar") html = vFrame("crm/?embed=1", "Explorar a base de clientes");
   else if (a === "clientes") html = migalha(["Clientes"]) + secClientes(D);
+  else if (a === "agentes") html = vAgentes(D, b);
   else if (a === "vendas") html = vFrame("vendas/?embed=1" + (NOME[b] ? "&canal=" + encodeURIComponent(NOME[b]) : ""), NOME[b] ? "Vendas de " + NOME[b] : "Vendas e metas");
   else html = vGeral(D);
   $("conteudo").innerHTML = html;
@@ -2362,6 +2437,7 @@ function rota() {
   if (fr && a === "clientes") fr.addEventListener("load", () => { try { const s = fr.contentDocument.createElement("style");
     s.textContent = '#s-plano, #teaser, a[href="#s-plano"], #abas { display: none !important; }'; fr.contentDocument.head.append(s); } catch { } });
   ligarListas();
+  if (a === "agentes" || a === "tiktok") ligarAgentes();
   if (a === "eventos") ligarEventos(D);
   if (a === "showroom") { ligarNatal(); ligarCanalMes(D, "Showroom/WhatsApp"); ligarMetaShowroom(D); ligarAbrirLista(); }
   const ativo = document.querySelector("nav a.on"); if (ativo && ativo.scrollIntoView) ativo.scrollIntoView({ block: "nearest", inline: "center" });
