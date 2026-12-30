@@ -697,7 +697,7 @@ function porAnuncio(S, ini, fim) {
   return [...A.values()].filter(a => a.gasto > 0).map(a => {
     const ad = S.ads[a.i] || ["?", -1, "?"];
     a.nome = ad[0]; a.camp = ad[1] >= 0 ? S.camp[ad[1]] : "?"; a.status = ad[2];
-    a.retorno = Math.max(a.rec, a.valor); a.roas = a.retorno / a.gasto;
+    a.retorno = a.rec; a.roas = a.retorno / a.gasto;   // só venda paga (UTM): o pixel conta PIX não pago (regra do Lucas, 30/12/26)
     return a;
   });
 }
@@ -707,7 +707,7 @@ function porCampanha(S, ini, fim, ads) {
   for (const x of S.dia) if (x[0] >= ini && x[0] <= fim) { const c = g(S.camp[x[1]]); c.gasto += x[2]; c.impr += x[3]; c.cliques += x[4]; c.carrinho += x[6]; c.checkout += x[7]; c.compras += x[8]; c.valor += x[9]; }
   for (const o of S.pedidos) if (o[0] >= ini && o[0] <= fim && o[4] >= 0 && S.camp[o[4]]) { const c = g(S.camp[o[4]]); c.ped++; c.rec += o[1]; }
   for (const a of ads) { const c = g(a.camp); c.anuncios++; if (a.status === "Ativo") c.ativos++; }
-  return [...C.values()].filter(c => c.gasto > 0).map(c => { c.retorno = Math.max(c.rec, c.valor); c.roas = c.retorno / c.gasto; return c; });
+  return [...C.values()].filter(c => c.gasto > 0).map(c => { c.retorno = c.rec; c.roas = c.retorno / c.gasto; return c; });
 }
 const statusPill = s => s === "Ativo" ? '<span class="pill st-verde">ativo</span>' : s === "Pausado" ? '<span class="pill" style="color:var(--ink2)">pausado</span>' : `<span class="pill" style="color:var(--ink2)">${esc((s || "?").toLowerCase())}</span>`;
 
@@ -726,7 +726,7 @@ function resumoCampanha(S, J, nome, camps, campsAnt, ads) {
     d.rec += o[1]; d.ped++;
   }
   const meus = ads.filter(a => a.camp === nome);
-  const comp = Math.max(c.compras, c.ped), compB = b ? Math.max(b.compras, b.ped) : null;
+  const comp = c.ped, compB = b ? b.ped : null;
   const roasMeta = rz(c.valor, c.gasto), roasUtm = rz(c.rec, c.gasto);
   const veredito = !c.ativos ? ["neutro", `Pausada hoje: sem ação. ROAS ${nf1.format(c.roas)} no período${c.roas >= ROAS_ALVO ? " (bom para reativar ou copiar)" : ""}.`] :
     c.gasto < 20 ? ["neutro", "Gastou menos de R$ 20: ainda não dá para julgar."] :
@@ -744,16 +744,16 @@ function resumoCampanha(S, J, nome, camps, campsAnt, ads) {
     <div class="tiles">
       ${tile("Investimento", brl(c.gasto), b ? `<span class="muted">antes ${brl(b.gasto)}</span>` : '<span class="muted">não rodava antes</span>')}
       ${tile("Retorno", brl(c.retorno), b ? ch(rz(c.retorno, b.retorno) - 1) : "")}
-      ${tile("ROAS", `<span style="color:${corRoas(c.roas)}">${nf1.format(c.roas)}</span>`, `<span class="muted">Meta ${roasMeta == null ? "—" : nf1.format(roasMeta)} · UTM ${roasUtm == null ? "—" : nf1.format(roasUtm)}${b ? " · antes " + nf1.format(b.roas) : ""}</span>`)}
-      ${tile("Compras", nf0.format(comp), `<span class="muted">${comp ? brl(c.gasto / comp) + " por compra" : "nenhuma ainda"}${compB != null ? " · antes " + compB : ""}</span>`)}
+      ${tile("ROAS", `<span style="color:${corRoas(c.roas)}">${nf1.format(c.roas)}</span>`, `<span class="muted">venda paga (UTM) · Meta diz ${roasMeta == null ? "—" : nf1.format(roasMeta)}${b ? " · antes " + nf1.format(b.roas) : ""}</span>`)}
+      ${tile("Vendas pagas", nf0.format(comp), `<span class="muted">${comp ? brl(c.gasto / comp) + " por venda" : "nenhuma ainda"}${c.compras > comp ? ` · Meta diz ${nf0.format(c.compras)}` : ""}${compB != null ? " · antes " + compB : ""}</span>`)}
       ${tile("Carrinhos", nf0.format(c.carrinho), `<span class="muted">${c.carrinho ? brl(c.gasto / c.carrinho) + " por carrinho" : ""} · ${nf0.format(c.cliques)} cliques</span>`)}
       ${tile("Anúncios", `${c.ativos} ativos`, `<span class="muted">de ${c.anuncios} com gasto · CTR ${pct(rz(c.cliques, c.impr))}</span>`)}
     </div>
     <div class="camp-res-g">
       <div class="card scroll"><div class="kicker">Dia a dia</div><table>
-        <tr><th>Dia</th><th>Gasto</th><th class="r">Cliques</th><th class="r">Carrinhos</th><th class="r">Compras</th><th class="r">Retorno</th></tr>
+        <tr><th>Dia</th><th>Gasto</th><th class="r">Cliques</th><th class="r">Carrinhos</th><th class="r">Vendas pagas</th><th class="r">Retorno pago</th></tr>
         ${dd.map(([d, x]) => `<tr><td>${d.slice(8, 10)}/${d.slice(5, 7)}</td><td><span class="camp-barra" style="width:${Math.round(x.gasto / maxG * 90)}px"></span> ${brl(x.gasto)}</td>
-          <td class="r">${nf0.format(x.cliques)}</td><td class="r">${nf0.format(x.carrinho)}</td><td class="r">${nf0.format(Math.max(x.compras, x.ped))}</td><td class="r">${brl(Math.max(x.valor, x.rec))}</td></tr>`).join("")}
+          <td class="r">${nf0.format(x.cliques)}</td><td class="r">${nf0.format(x.carrinho)}</td><td class="r">${nf0.format(x.ped)}</td><td class="r">${brl(x.rec)}</td></tr>`).join("")}
       </table></div>
       <div class="card"><div class="kicker">Leitura</div><ul class="small" style="margin:6px 0 0;padding-left:18px">
         ${melhor ? `<li>Melhor anúncio: <b>${esc(melhor.nome)}</b> (ROAS ${nf1.format(melhor.roas)}, ${brl(melhor.gasto)}).</li>` : ""}
