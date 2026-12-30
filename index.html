@@ -353,6 +353,7 @@ svg.sankey path:hover { fill-opacity: .5; }
 .nt-tab td { vertical-align: top; }
 .nt-tab .nt-txt { min-width: 280px; max-width: 420px; line-height: 1.4; }
 .nt-cp { margin-top: 6px; font-size: 12px; }
+.vg-sel { font: inherit; font-size: 14px; padding: 3px 6px; border: 1px solid #ddd; border-radius: 6px; background: #fff; vertical-align: middle; }
 </style>
 </head>
 <body>
@@ -1656,18 +1657,33 @@ function tabelaMetas(V) {   // metas de 2027 por alavanca (metas_vendas.json), p
     <tr><td class="muted small">Por quê</td>${ms.map(m => `<td class="small muted" style="min-width:90px;vertical-align:top">${esc(V.metas[m].por_que || "")}</td>`).join("")}<td></td><td></td></tr>
   </table></div>`;
 }
-function secIndicadores(D) {
+function periodosComp(D, M) {   // opções de comparação dos indicadores
+  const V = D.vendas, um = (m, k) => { let [y, x] = m.split("-").map(Number); x += k; while (x < 1) { x += 12; y--; } while (x > 12) { x -= 12; y++; } return `${y}-${String(x).padStart(2, "0")}`; };
+  const fimDe = m => `${m}-${String(new Date(+m.slice(0, 4), +m.slice(5, 7), 0).getDate()).padStart(2, "0")}`;
+  const ateDia = (m, d) => `${m}-${String(Math.min(d, +fimDe(m).slice(8))).padStart(2, "0")}`;
+  const nm = m => `${MES[+m.slice(5) - 1]}/${m.slice(2, 4)}`;
+  const ant = um(M.m, -1), aa = um(M.m, -12), O = [];
+  if (!M.completo) O.push(["ant_dias", `${nm(ant)} até o dia ${M.dia}`, `${ant}-01`, ateDia(ant, M.dia)]);
+  O.push(["ant", `${nm(ant)} inteiro`, `${ant}-01`, fimDe(ant)]);
+  O.push(["aa", M.completo ? `${nm(aa)} inteiro (ano passado)` : `${nm(aa)} até o dia ${M.dia} (ano passado)`, `${aa}-01`, M.completo ? fimDe(aa) : ateDia(aa, M.dia)]);
+  Object.keys(V.por_mes).sort().reverse().filter(m => m < M.m && m !== ant && m !== aa).forEach(m => O.push(["m:" + m, `${nm(m)} inteiro`, `${m}-01`, fimDe(m)]));
+  return O;
+}
+function secIndicadores(D, M) {
   const V = D.vendas; if (!V) return "";
-  const m = V.hoje.slice(0, 7), dia = +V.hoje.slice(8, 10);
-  const [y, mm] = m.split("-").map(Number), mAnt = mm === 1 ? `${y - 1}-12` : `${y}-${String(mm - 1).padStart(2, "0")}`;
-  const sm = (k, i) => Object.values(V.por_mes[k] || {}).reduce((s, x) => s + x[i], 0);
-  const tk = k => rz(sm(k, 0), sm(k, 1));
-  const C = D.clientes || {}, cm = (C.mensal || []).find(x => x.mes === m), ca = (C.mensal || []).find(x => x.mes === mAnt);
-  const S = D.site, em = k => x => x[0].slice(0, 7) === k;
-  const gasto = k => S ? S.dia.filter(em(k)).reduce((s, x) => s + x[2], 0) : 0;
-  const recMeta = k => S ? S.pedidos.filter(em(k)).filter(p => p[3]).reduce((s, p) => s + p[1], 0) : 0;
-  const roas = k => rz(recMeta(k), gasto(k));
-  // estoque: média de dias sem venda (ponderada por peças) e cobertura no ritmo dos últimos 90 dias
+  M = M || mesInfo(D);
+  const ini = `${M.m}-01`, fim = `${M.m}-${String(M.dia).padStart(2, "0")}`;
+  const O = periodosComp(D, M), cp = O.find(o => o[0] === VG.comp) || O[0];
+  const P = (a, b) => {   // tudo que dá para medir em qualquer período: pedidos pagos/atendidos, 1ª compra, Meta
+    const ps = (V.pedidos || []).filter(p => p[0] >= a && p[0] <= b);
+    const rec = ps.reduce((s, p) => s + p[2], 0), comCli = ps.filter(p => !p[4]);
+    const S = D.site, g = S ? S.dia.filter(x => x[0] >= a && x[0] <= b).reduce((s, x) => s + x[2], 0) : 0;
+    const rm = S ? S.pedidos.filter(p => p[0] >= a && p[0] <= b && p[3]).reduce((s, p) => s + p[1], 0) : 0;
+    return { rec, ped: ps.length, tk: rz(rec, ps.length), novas: ps.filter(p => p[3] && !p[4]).length,
+      recompra: rz(comCli.filter(p => !p[3]).reduce((s, p) => s + p[2], 0), comCli.reduce((s, p) => s + p[2], 0)), gasto: g, roas: g ? rm / g : null };
+  };
+  const A = P(ini, fim), B = P(cp[2], cp[3]);
+  const C = D.clientes || {};
   const it = (D.base.estoque_itens || []).filter(x => x.estoque > 0), un = it.reduce((s, x) => s + x.estoque, 0);
   const diasParado = un ? it.reduce((s, x) => s + x.estoque * (x.dias_sem_venda == null ? 365 : x.dias_sem_venda), 0) / un : null;
   const E = D.base.estoque_resumo || {}, ps = E.por_situacao || {};
@@ -1675,23 +1691,26 @@ function secIndicadores(D) {
   const parado = ["Parado", "Encalhado"].reduce((s, k) => s + ((ps[k] || {}).valor_custo || 0), 0);
   const tile = (l, v, c) => `<div class="tile"><div class="l">${l}</div><div class="v">${v}</div><div class="c">${c}</div></div>`;
   const vs = (a, b, bom = true) => b ? ch(rz(a, b) - 1, bom) : "";
-  const recShare = cm && cm.receita ? cm.receita_recompra / cm.receita : null, recShareA = ca && ca.receita ? ca.receita_recompra / ca.receita : null;
-  return `<div class="kicker" style="margin-top:26px">Indicadores da marca · ${MES[mm - 1]}/${String(y).slice(2)} até o dia ${dia}, comparado com ${MES[+mAnt.slice(5) - 1]} inteiro</div>
+  const r1 = v => v == null ? "—" : nf1.format(v);
+  return `<div class="kicker" style="margin-top:26px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">Indicadores da marca · ${MES[+M.m.slice(5) - 1]}/${M.m.slice(2, 4)} ${M.completo ? "inteiro" : "até o dia " + M.dia}, comparado com
+      <select id="vg-comp" class="vg-sel" aria-label="Comparar com">${O.map(o => `<option value="${o[0]}"${o[0] === cp[0] ? " selected" : ""}>${esc(o[1])}</option>`).join("")}</select></div>
     <div class="tiles ind-g">
-      ${tile("Ticket médio", brl(tk(m)), `${vs(tk(m), tk(mAnt))} <span class="muted">antes ${brl(tk(mAnt))} · ${nf0.format(sm(m, 1))} pedidos</span>`)}
-      ${tile("Clientes novas", cm ? nf0.format(cm.clientes_novos) : "—", `<span class="muted">${ca ? "antes " + nf0.format(ca.clientes_novos) : ""}${cm ? ` · ${nf0.format(cm.clientes_recompra)} voltaram a comprar` : ""}</span>`)}
-      ${tile("Receita de quem já era cliente", recShare == null ? "—" : pct(recShare), `${chPP(pp(recShare, recShareA))} <span class="muted">antes ${pct(recShareA)}</span>`)}
-      ${tile("Valor médio por cliente (LTV)", brl(C.ltv_medio), `<span class="muted">tudo o que cada cliente já gastou · ${nf0.format(C.clientes_total || 0)} clientes</span>`)}
-      ${tile("Investimento na Meta", brl(gasto(m)), `<span class="muted">antes ${brl(gasto(mAnt))}</span>`)}
-      ${tile("ROAS real do site (UTM)", roas(m) == null ? "—" : nf1.format(roas(m)), `<span class="muted">receita com UTM da Meta ÷ investimento · antes ${roas(mAnt) == null ? "—" : nf1.format(roas(mAnt))}</span>`)}
-      ${tile("Tempo médio sem venda no estoque", diasParado == null ? "—" : nf0.format(diasParado) + " dias", `<span class="muted">média das peças em estoque, ponderada pela quantidade</span>`)}
-      ${tile("Cobertura do estoque", cobMeses == null ? "—" : nf1.format(cobMeses) + " meses", `<span class="muted">${nf0.format(E.unidades || 0)} peças no ritmo dos últimos 90 dias</span>`)}
-      ${tile("Estoque a preço de custo", mil(E.valor_custo), `<span class="muted">${pct(rz(parado, E.valor_custo))} parado ou encalhado (${mil(parado)}) · <a class="abrir" href="#/estoque">Estoque ›</a></span>`)}
-    </div>`;
+      ${tile("Receita", mil(A.rec), `${vs(A.rec, B.rec)} <span class="muted">antes ${mil(B.rec)}</span>`)}
+      ${tile("Ticket médio", brl(A.tk), `${vs(A.tk, B.tk)} <span class="muted">antes ${brl(B.tk)} · ${nf0.format(A.ped)} pedidos (antes ${nf0.format(B.ped)})</span>`)}
+      ${tile("Clientes novas", nf0.format(A.novas), `${vs(A.novas, B.novas)} <span class="muted">antes ${nf0.format(B.novas)} · pedidos de 1ª compra</span>`)}
+      ${tile("Receita de quem já era cliente", A.recompra == null ? "—" : pct(A.recompra), `${chPP(pp(A.recompra, B.recompra))} <span class="muted">antes ${pct(B.recompra)}</span>`)}
+      ${tile("Investimento na Meta", brl(A.gasto), `${vs(A.gasto, B.gasto, false)} <span class="muted">antes ${B.gasto ? brl(B.gasto) : "— (sem dado da Meta antes de 09/02/26)"}</span>`)}
+      ${tile("ROAS real do site (UTM)", r1(A.roas), `<span class="muted">só venda paga com UTM da Meta ÷ investimento · antes ${r1(B.roas)}</span>`)}
+      ${tile("Valor médio por cliente (LTV)", brl(C.ltv_medio), `<span class="muted">hoje: tudo o que cada cliente já gastou · ${nf0.format(C.clientes_total || 0)} clientes</span>`)}
+      ${tile("Tempo médio sem venda no estoque", diasParado == null ? "—" : nf0.format(diasParado) + " dias", `<span class="muted">hoje: média das peças em estoque, ponderada pela quantidade</span>`)}
+      ${tile("Cobertura do estoque", cobMeses == null ? "—" : nf1.format(cobMeses) + " meses", `<span class="muted">hoje: ${nf0.format(E.unidades || 0)} peças no ritmo dos últimos 90 dias</span>`)}
+      ${tile("Estoque a preço de custo", mil(E.valor_custo), `<span class="muted">hoje: ${pct(rz(parado, E.valor_custo))} parado ou encalhado (${mil(parado)}) · <a class="abrir" href="#/estoque">Estoque ›</a></span>`)}
+    </div>
+    <p class="muted small">Os 6 primeiros mudam com o mês e a comparação; LTV e estoque são sempre de hoje.</p>`;
 }
 function secReceitaMes(D) {
   const V = D.vendas; if (!V) return "";
-  const m = V.hoje.slice(0, 7), pm = V.por_mes[m] || {};
+  const m = VG.mes && VG.mes < V.hoje.slice(0, 7) ? VG.mes : V.hoje.slice(0, 7), pm = V.por_mes[m] || {};
   const total = Object.values(pm).reduce((s, x) => s + x[0], 0); if (!total) return "";
   const S = D.site, site = (pm["Site"] || [0])[0];
   const meta = S ? Math.min(site, S.pedidos.filter(p => p[0].slice(0, 7) === m && p[3]).reduce((s, p) => s + p[1], 0)) : 0;
@@ -1712,7 +1731,7 @@ function secReceitaMes(D) {
   return `<section id="s-receita-mes"><div class="kicker">Financeiro · ${MES[+m.slice(5) - 1]}/${m.slice(2, 4)}</div><h2>De onde veio a receita do mês</h2>
     <p class="muted" style="max-width:860px">Da origem ao total: anúncios e outras origens do site, os canais e, no fim, quanto veio de clientes novas e de quem já comprava. Os custos entram depois, à direita do total.</p>
     <div class="card sk-card">${sankey(nodes, links, { h: 380, titulo: "Receita do mês" })}</div>
-    <p class="muted small">Receita = pedidos pagos (Shopify) e pedidos Atendidos (Bling) do mês até hoje. A divisão entre novas e quem já era cliente vem do CRM e é aplicada ao total.</p></section>`;
+    <p class="muted small">Receita = pedidos pagos (Shopify) e pedidos Atendidos (Bling) do mês escolhido (o mês atual vai até hoje). A divisão entre novas e quem já era cliente vem do CRM e é aplicada ao total.</p></section>`;
 }
 
 // ---------- aba Showroom/WhatsApp (pedido do Lucas, 22/12/26): números do mês com seletor, 24 meses, 4 frentes, estratégias
@@ -2318,15 +2337,15 @@ const NOME = Object.fromEntries(Object.entries(SLUG).map(([k, v]) => [v, k]));
 const ALAVS = ["Site", "Showroom/WhatsApp", "Eventos", "TikTok Shop"];
 let DD = null;
 
-function mesInfo(D) {
+function mesInfo(D, mSel) {   // mSel = mês escolhido na Visão Geral (30/12/26): o atual vai até hoje; outro mês = completo
   const V = D.vendas;
   if (!V) return null;
-  const hoje = V.hoje, m = hoje.slice(0, 7), dia = +hoje.slice(8, 10);
-  const dm = new Date(+m.slice(0, 4), +m.slice(5, 7), 0).getDate();
+  const hoje = V.hoje, mAtual = hoje.slice(0, 7), m = mSel && mSel < mAtual ? mSel : mAtual;
+  const dm = new Date(+m.slice(0, 4), +m.slice(5, 7), 0).getDate(), dia = m === mAtual ? +hoje.slice(8, 10) : dm;
   const pm = V.por_mes[m] || {}, mt = V.metas[m] || null, ant = V.por_mes[(+m.slice(0, 4) - 1) + m.slice(4)] || {};
   const rec = c => (pm[c] || [0])[0], ped = c => (pm[c] || [0, 0])[1];
   const total = Object.values(pm).reduce((s, x) => s + x[0], 0);
-  return { m, dia, dm, rec, ped, total, mt, ant, frac: dia / dm, totalAnt: Object.values(ant).reduce((s, x) => s + x[0], 0) };
+  return { m, dia, dm, rec, ped, total, mt, ant, frac: dia / dm, completo: m !== mAtual, totalAnt: Object.values(ant).reduce((s, x) => s + x[0], 0) };
 }
 // Eventos não seguem ritmo diário (regra do Lucas, 22/12/26): projeção = vendido + evento cadastrado (eventos_planejados.json) que ainda falta no mês
 function evAFazer(D, m) { const h = D.vendas.hoje; return ((((D.base.top_down || {}).eventos || {}).planejados) || []).filter(e => !e.sem_evento && e.data && e.data.slice(0, 7) === m && e.data > h).reduce((s, e) => s + (e.meta || 0), 0); }
@@ -2337,33 +2356,45 @@ function fracCanal(D, c, M) { if (c !== "Eventos") return M.frac; const mt = M.m
 function fracTotal(D, M) { const mt = M.mt; if (!mt || !mt.total) return M.frac; const me = (mt.canais || {})["Eventos"] || 0;
   return ((mt.total - me) * M.frac + Math.max(0, me - evAFazer(D, M.m))) / mt.total; }
 const barra = (feito, meta, frac, cor) => meta ? `<div class="barra" style="--cc:${cor}"><i style="width:${Math.min(100, feito / meta * 100)}%"></i><u style="left:${frac * 100}%" title="esperado até hoje"></u></div>` : "";
-const ritmo = (feito, meta, frac) => !meta ? "" : feito >= meta ? '<span class="ritmo ok">meta batida</span>' : feito >= meta * frac ? '<span class="ritmo ok">no ritmo</span>' : '<span class="ritmo mal">abaixo do ritmo</span>';
+const ritmo = (feito, meta, frac, fechado) => !meta ? "" : feito >= meta ? '<span class="ritmo ok">meta batida</span>' : fechado ? '<span class="ritmo mal">meta não batida</span>' : feito >= meta * frac ? '<span class="ritmo ok">no ritmo</span>' : '<span class="ritmo mal">abaixo do ritmo</span>';
 const migalha = (...itens) => `<div class="migalha"><a href="#/">Visão geral</a>${itens.map(([t, h]) => ` › ${h ? `<a href="${h}">${esc(t)}</a>` : `<b>${esc(t)}</b>`}`).join("")}</div>`;
 
-function vGeral(D) {
-  const M = mesInfo(D), T = D.base.top_down || { canais: {} }, b = D.analises.board;
-  let topo = "";
-  if (M) {
+let VG = { mes: null, comp: null };   // Visão Geral: mês escolhido e período de comparação dos indicadores (30/12/26)
+function opcoesMes(D, sel) {
+  const V = D.vendas, ms = Object.keys(V.por_mes).filter(m => m <= V.hoje.slice(0, 7)).sort().reverse();
+  return ms.map(m => `<option value="${m}"${m === sel ? " selected" : ""}>${MES[+m.slice(5) - 1]}/${m.slice(2, 4)}${m === V.hoje.slice(0, 7) ? " (até hoje)" : ""}</option>`).join("");
+}
+function secMes(D) {
+  const M = mesInfo(D, VG.mes), T = D.base.top_down || { canais: {} };
+  if (!M) return "";
     const meta = M.mt ? M.mt.total : null;
-    topo = `<section id="s-mes">
-      <div class="kicker">${MES[+M.m.slice(5, 7) - 1]}/${M.m.slice(2, 4)} · até o dia ${M.dia} de ${M.dm}</div>
-      <div class="mes-topo"><div><h2 style="margin:0">Como está o mês</h2>
+    return `<section id="s-mes">
+      <div class="kicker">${MES[+M.m.slice(5, 7) - 1]}/${M.m.slice(2, 4)} · ${M.completo ? "mês completo" : `até o dia ${M.dia} de ${M.dm}`}</div>
+      <div class="mes-topo"><div><h2 style="margin:0">Como está o mês <select id="vg-mes" class="vg-sel" aria-label="Escolher o mês">${opcoesMes(D, M.m)}</select></h2>
         <div class="big" style="font-size:44px">${mil(M.total)}</div>
-        <div class="muted">${meta ? `de ${mil(meta)} (${pct(M.total / meta)}) · esperado até hoje ${mil(meta * fracTotal(D, M))} · projeção ${mil(projTotal(D, M.m, M.dia, M.dm))}` : "sem meta cadastrada"}</div>
+        <div class="muted">${meta ? `de ${mil(meta)} (${pct(M.total / meta)})${M.completo ? (M.total >= meta ? " · meta batida" : ` · faltaram ${mil(meta - M.total)}`) : ` · esperado até hoje ${mil(meta * fracTotal(D, M))} · projeção ${mil(projTotal(D, M.m, M.dia, M.dm))}`}` : "sem meta cadastrada"}</div>
         ${barra(M.total, meta, fracTotal(D, M), "var(--accent)")}
-        <div class="muted small">Mesmo mês do ano passado: ${mil(M.totalAnt)} no mês inteiro. A marca vertical é o esperado até hoje.</div></div>
+        <div class="muted small">Mesmo mês do ano passado: ${mil(M.totalAnt)} no mês inteiro.${M.completo ? "" : " A marca vertical é o esperado até hoje."}</div></div>
       <div class="muted small" style="align-self:end">Clique numa alavanca para descer: meta, funil, campanhas, anúncios e quem atacar. No fim de cada uma, os detalhes de clientes (CRM) e de produtos e metas (Vendas).</div></div>
       <div class="alav-g">${["Showroom/WhatsApp", "Eventos", "Site", "TikTok Shop"].map(c => {
         const mt = M.mt && M.mt.canais ? M.mt.canais[c] : null, f = M.rec(c), x = T.canais[c] || {};
         const pot = (x.publicos || []).reduce((s, p) => s + p.potencial, 0);
         return `<a class="alav" href="#/${SLUG[c]}" style="--cc:${COR_ALAV[c]}"><h3>${esc(c)}</h3>
           <div class="v">${mil(f)}</div><div class="muted small">${mt ? `de ${mil(mt)} no mês (${pct(f / mt)})` : "sem meta no mês"} · ${M.ped(c)} vendas</div>
-          ${barra(f, mt, fracCanal(D, c, M), COR_ALAV[c])}${ritmo(f, mt, fracCanal(D, c, M))}
+          ${barra(f, mt, fracCanal(D, c, M), COR_ALAV[c])}${ritmo(f, mt, fracCanal(D, c, M), M.completo)}
           <div class="small" style="margin-top:6px">12 meses: <b>${mil(x.receita_12m)}</b> (${pct(x.participacao)})${x.variacao_90d == null ? "" : ` · 90 dias ${ch(x.variacao_90d)}`}</div>
           <div class="small muted">${pot ? `Quem atacar: ${nf0.format((x.publicos || []).reduce((s, p) => s + p.n, 0))} clientes, potencial +${mil(pot)}` : esc(x.nota || "")}</div>
           <span class="ir">Abrir ${esc(c)} ›</span></a>`;
-      }).join("")}</div>${secIndicadores(D)}</section>`;
-  }
+      }).join("")}</div>${secIndicadores(D, M)}</section>`;
+}
+function ligarMes(D) {
+  const re = () => { $("s-mes").outerHTML = secMes(D); const r = $("s-receita-mes"); if (r) r.outerHTML = secReceitaMes(D); ligarMes(D); };
+  const a = $("vg-mes"); if (a) a.addEventListener("change", () => { VG.mes = a.value; VG.comp = null; re(); });
+  const c = $("vg-comp"); if (c) c.addEventListener("change", () => { VG.comp = c.value; re(); });
+}
+function vGeral(D) {
+  const b = D.analises.board;
+  const topo = secMes(D);
   const fundo = `<section><div class="kicker">Mais fundo</div><div class="fundo-g">
     <a class="fundo" href="#/estoque"><b>Estoque</b><span class="muted small">O que está parado e por qual canal escoar.</span></a>
     <a class="fundo" href="#/marketing"><b>Marketing</b><span class="muted small">O que postar e mandar em cada dia, datas dos próximos 3 meses e produtos a girar.</span></a>
@@ -2440,6 +2471,7 @@ function rota() {
   if (a === "site" && D.site_base) ligarSite(D);
   else if (a === "site") { ligarFunil(); ligarFunilCheckout(D); }
   if (a === "marketing") ligarAgenda(D);
+  if (!a) ligarMes(D);
   if (a === "plano") ligarPlano(D);
   if (a === "benchmark") { ligarBenchmark(D); ligarPublicos(D); }
   if (a === "clientes" && b !== "explorar") ligarClientes(D);
