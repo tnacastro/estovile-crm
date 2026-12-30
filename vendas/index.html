@@ -626,7 +626,7 @@ function renderAds() {
   const A = {}, get = i => A[i] ||= { i, nome: D.meta.ads[i]?.[0] ?? "?", camp: D.meta.camp[D.meta.ads[i]?.[1]] ?? "—", st: D.meta.ads[i]?.[2] ?? "?", g: 0, imp: 0, cl: 0, atc: 0, cp: 0, val: 0, rec: 0, ped: 0 };
   AD.filter(r => noPer(r.d, F.ini, F.fim)).forEach(r => { const z = get(r.a); z.g += r.g; z.imp += r.imp; z.cl += r.cl; z.atc += r.atc; z.cp += r.cp; z.val += r.val; });
   ORD.filter(o => o.canal === SITE && o.ad >= 0 && noPer(o.d, F.ini, F.fim) && A[o.ad]).forEach(o => { A[o.ad].rec += o.v; A[o.ad].ped++; });
-  const all = Object.values(A).map(z => ({ ...z, ret: Math.max(z.rec, z.val), roas: div(Math.max(z.rec, z.val), z.g), roasU: div(z.rec, z.g), roasM: div(z.val, z.g), cpc: div(z.g, z.cl), cAtc: div(z.g, z.atc), saldo: Math.max(z.rec, z.val) - z.g }));
+  const all = Object.values(A).map(z => ({ ...z, ret: z.rec, roas: div(z.rec, z.g), roasU: div(z.rec, z.g), roasM: div(z.val, z.g), cpc: div(z.g, z.cl), cAtc: div(z.g, z.atc), saldo: z.rec - z.g }));   // só venda paga (UTM): o pixel conta PIX não pago (30/12/26)
   const ref = notaAds(all);                    // a régua é a conta toda no período (ativos e pausados)
   all.forEach(z => { [z.cls, z.clsC] = classe(z, min); });
   const pool = all.filter(z => !soAtivos || z.st === "Ativo");
@@ -637,7 +637,7 @@ function renderAds() {
   const grupo = c => aval.filter(z => z.cls === c), tg = (c, extra = "") => { const g = grupo(c); return `${n0(g.length)} anúncios · ${brl(sum(g, z => z.g))}${extra}`; };
   const corte = grupo("Cortar"), corteAtivos = corte.filter(z => z.st === "Ativo");
   $("ads-lead").innerHTML = `${dBRy(F.ini)} a ${dBRy(F.fim)} · ROAS da conta no período <b>${xx(ref.base)}</b> (= nota 50). `
-    + `A nota junta <b>retorno</b> (o maior entre receita UTM e valor que a Meta atribui), <b>investimento</b> (quanto mais gastou, mais o resultado real pesa; com pouco gasto a nota fica perto do esperado), `
+    + `A nota junta <b>retorno</b> (só venda paga, pela UTM: o valor da Meta conta PIX não pago e fica só de referência), <b>investimento</b> (quanto mais gastou, mais o resultado real pesa; com pouco gasto a nota fica perto do esperado), `
     + `<b>carrinhos</b> (contra o ritmo da conta: ${pct(ref.conv)} dos carrinhos viram compra) e <b>CTR</b> (peso pequeno). Anúncios com menos de ${brl(min)} ${todos ? "aparecem no fim, sem posição" : `ficam de fora (${n0(fora.length)} anúncios, ${brl(sum(fora, z => z.g))})`}: quase não rodaram.`;
   $("ads-res").innerHTML = tile("Cortar (nota < 25)", n0(corte.length), `${brl(sum(corte, z => z.g))} gastos · retorno ${brl(sum(corte, z => z.ret))}` + (corteAtivos.length ? ` · <b class="down">${corteAtivos.length} ainda ativos</b>` : ""), "Gastaram o suficiente e o retorno ficou muito abaixo da conta", true)
     + tile("Atenção / Observar (25–44)", n0(grupo("Atenção").length + grupo("Observar").length), `${brl(sum(grupo("Atenção").concat(grupo("Observar")), z => z.g))} gastos`, "Abaixo da média. Observar = gastou menos de R$ 80, ainda pouco dado")
@@ -674,7 +674,7 @@ function renderAtivas(all, min) {
     if (st !== "Ativo") return;
     const z = por[i] || { i, nome, g: 0, ret: 0, rec: 0, val: 0, atc: 0, cp: 0, ped: 0, roas: null, nota: null, cls: "Sem gasto", clsC: "" };
     const c = D.meta.camp[ci] || "Sem campanha";
-    (grupos[c] ||= []).push({ ...z, criado, vendas: Math.max(z.ped || 0, z.cp || 0), cls: z.g >= min ? z.cls : (z.g ? "Pouco investimento" : "Sem gasto") });
+    (grupos[c] ||= []).push({ ...z, criado, vendas: z.ped || 0, cls: z.g >= min ? z.cls : (z.g ? "Pouco investimento" : "Sem gasto") });
   });
   const camps = Object.entries(grupos).map(([c, ads]) => {
     const g = sum(ads, a => a.g), r = sum(ads, a => a.ret), top = ads.reduce((m, a) => a.g > (m?.g || 0) ? a : m, null);
@@ -683,7 +683,7 @@ function renderAtivas(all, min) {
   }).sort((a, b) => b.g - a.g);
   $("ativas-sub").textContent = `${camps.length} campanhas · ${sum(camps, c => c.n)} anúncios rodando`;
   $("ativas-lead").innerHTML = `Status da última atualização (${esc(D.gerado_em)}). Números do período escolhido no topo (${dBRy(F.ini)} a ${dBRy(F.fim)}). `
-    + `Vendas = o maior entre pedidos com a UTM do anúncio e compras que a Meta atribui; retorno idem. Nota e situação: as do ranking acima.`;
+    + `Vendas e retorno = só pedidos pagos com a UTM do anúncio (a Meta conta PIX não pago). Nota e situação: as do ranking acima.`;
   const rc = v => v == null ? "—" : `<span class="${v < 1 ? "down" : v < 2 ? "warn" : "up"}">${xx(v)}</span>`;
   const st = F.atsort.res ||= { k: "g", asc: false };
   tabela($("ativas-resumo"), [
