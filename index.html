@@ -372,7 +372,7 @@ svg.sankey path:hover { fill-opacity: .5; }
   <header class="top"><div class="wrap bar">
     <div class="marca">Estovile<small id="gerado"></small></div>
     <nav>
-      <a href="#/">Visão Geral</a><a href="#/showroom">Showroom</a><a href="#/eventos">Eventos</a><a href="#/site">Site</a><a href="#/estoque">Estoque</a><a href="#/marketing">Marketing</a><a href="#/benchmark">Benchmark dos Anúncios</a><a href="#/clientes">Clientes</a><a href="#/agentes">Agentes</a><a href="#/plano">Causas e Plano de Ação</a><a href="#" id="sair">Sair</a>
+      <a href="#/">Visão Geral</a><a href="#/showroom">Showroom</a><a href="#/eventos">Eventos</a><a href="#/site">Site</a><a href="#/estoque">Estoque</a><a href="#/marketing">Marketing</a><a href="#/benchmark">Benchmark dos Anúncios</a><a href="#/clientes">Clientes</a><a href="#/plano">Causas e Plano de Ação</a><a href="#" id="sair">Sair</a>
     </nav>
   </div></header>
   <main class="wrap" id="conteudo"></main>
@@ -1119,18 +1119,18 @@ async function decifrar(arquivo) {
 
 // ================= plano de ação único: as ações de todas as abas, na ordem do menu
 const ABAS_PLANO = [["showroom", "Showroom"], ["eventos", "Eventos"], ["site", "Site"], ["estoque", "Estoque"], ["marketing", "Marketing"],
-  ["benchmark", "Benchmark dos Anúncios"], ["clientes", "Clientes"], ["tiktok", "TikTok Shop"], ["agentes", "Agentes"], ["empresa", "Empresa"]];
+  ["benchmark", "Benchmark dos Anúncios"], ["clientes", "Clientes"], ["tiktok", "TikTok Shop"], ["empresa", "Empresa"]];
 let PL = { aba: "", prazo: "" };
 function acoesPorAba(D) {
   const A = D.analises, ac = k => (A[k] || {}).acoes || [];
   const ehShow = a => /showroom|mala|hora de voltar|campe/i.test(a.titulo) || !/evento|pré-venda|back to work|bazar/i.test(a.titulo);
   const M = (A.marketing || {}).ritmo || [];
+  const ag = k => ac(k).map(x => ({ ...x, titulo: (AGENTES.find(g => g[0] === k) || [, k])[1] + " · " + x.titulo }));
   return {
-    showroom: ac("venda_fisica").filter(ehShow), eventos: ac("venda_fisica").filter(a => !ehShow(a)), site: ac("funil_site"), estoque: ac("estoque"),
-    marketing: M.map(x => ({ titulo: x.o_que, ate: x.ate, dono: x.dono })), benchmark: ac("benchmark"),
-    clientes: (D.clientes || {}).acoes || [], empresa: ac("saude"), tiktok: ac("tiktok"),
-    agentes: ["anuncios", "criativos", "busca", "oferta", "relacionamento", "aquisicao", "atendimento", "parcerias", "dados"]
-      .flatMap(k => ac(k).map(x => ({ ...x, titulo: (AGENTES.find(g => g[0] === k) || [, k])[1] + " · " + x.titulo }))),
+    showroom: ac("venda_fisica").filter(ehShow).concat(ag("relacionamento")), eventos: ac("venda_fisica").filter(a => !ehShow(a)).concat(ag("parcerias")),
+    site: ac("funil_site").concat(ag("anuncios"), ag("oferta"), ag("busca"), ag("atendimento")), estoque: ac("estoque"),
+    marketing: M.map(x => ({ titulo: x.o_que, ate: x.ate, dono: x.dono })), benchmark: ac("benchmark").concat(ag("criativos")),
+    clientes: ((D.clientes || {}).acoes || []).concat(ag("aquisicao")), empresa: ac("saude").concat(ag("dados")), tiktok: ac("tiktok"),
   };
 }
 function linkPlano(D, aba) {
@@ -2211,8 +2211,8 @@ function secSiteMidia(D) {   // o plano de anúncios: campanha foco + vídeos (c
 function vSite(D) {
   const c = "Site";   // top-down: ano → 12 meses → mês → funil → gargalos → cashback → campanhas → o que atacar e como → listas
   return migalha([c]) + secAno(D, c) + secSitePeriodo(D) + secSite12m(D) + secCanalMes(D, c) + secSiteIndicadores(D) +
-    secFunilCheckout(D) + secSiteGargalos(D) + secCashback(D) + secTrafego(D, true) +
-    secSiteAlavanca(D) + secSiteMidia(D) + secSiteAcoes(D) + secQuemChamar(D, c);
+    secFunilCheckout(D) + secSiteGargalos(D) + secCashback(D) + secTrafego(D, true) + secAjuda(D, ["anuncios"], "Verba e testes A/B nas campanhas") +
+    secSiteAlavanca(D) + secSiteMidia(D) + secSiteAcoes(D) + secAjuda(D, ["oferta", "busca", "atendimento"], "Para o site vender mais: oferta, busca e dúvidas") + secQuemChamar(D, c);
 }
 function ligarSite(D) { ligarFunilCheckout(D); ligarFunil(); ligarSitePeriodo(D); ligarCashback(); ligarSite2(D); }
 function ligarSite2(D) { const s = $("cm-mes"); if (s) s.addEventListener("change", () => { CM.mes = s.value; const y = window.scrollY;
@@ -2224,7 +2224,7 @@ function ligarAbrirLista() {
 }
 function vShowroom(D) {
   const c = "Showroom/WhatsApp";
-  return migalha([c]) + secAno(D, c) + secCanalMes(D, c) + secMetaShowroom(D) + secFrentes(D) + secNatal(D) +
+  return migalha([c]) + secAno(D, c) + secCanalMes(D, c) + secMetaShowroom(D) + secFrentes(D) + secAjuda(D, ["relacionamento"], "Reativar, indicar e cuidar da comunidade") +
     `<section><div class="kicker">${esc(c)} · listas</div><h2>Quem chamar</h2>
       <p class="muted" style="max-width:860px">As listas ficam fechadas: abra só a que for usar, ou baixe a planilha. Cada pessoa está em uma lista só no painel inteiro.</p>
       ${listasDe(D, c)}</section>`;
@@ -2281,6 +2281,18 @@ function secAgente(D, id, comCabeca = true) {
     <h3 style="margin:24px 0 8px">O que fazer</h3>${acoes(a.acoes, D)}
     ${secEntregas(a)}${extra}${naoSabemos(a)}</section>`;
 }
+function secAjuda(D, ids, titulo) {   // desde 30/12/26 os agentes ficam dentro da análise que eles ajudam (não há mais aba Agentes)
+  const xs = ids.filter(id => D.analises[id]);
+  if (!xs.length) return "";
+  return `<section class="ajuda"><div class="kicker">Ajuda dos agentes</div><h2>${esc(titulo)}</h2>
+    <p class="muted small" style="max-width:860px">O que os agentes prepararam para esta parte: o que fazer, com prazo, e os materiais prontos para copiar. Nada foi enviado nem mudado nas contas.</p>
+    ${xs.map(id => { const a = D.analises[id], g = AGENTES.find(x => x[0] === id) || [id, id, ""];
+      const extra = Object.entries(a.extra || {}).filter(([k]) => k !== "entregas").map(([k, v]) => tabelaExtra(k, v)).join("");
+      return `<div class="ag-bloco" id="ag-${esc(id)}"><h3 style="margin:22px 0 4px">${esc(g[1])} ${a.status ? pill(a.status === "verde" ? "bem" : a.status === "amarelo" ? "atenção" : "problema", "st-" + a.status) : ""}</h3>
+        <div class="muted small">${esc(g[2])}</div>${a.veredito ? `<p class="veredito" style="font-size:16px">${esc(nomear(a.veredito))}</p>` : ""}
+        ${acoes(a.acoes, D)}${secEntregas(a)}
+        <details class="card" style="margin-top:10px"><summary>Diagnóstico e tabelas do agente</summary>${diagnostico(a.diagnostico)}${extra}${naoSabemos(a)}</details></div>`; }).join("")}</section>`;
+}
 function vAgentes(D, id) {
   if (id && AGENTES.some(x => x[0] === id)) {
     const g = AGENTES.find(x => x[0] === id);
@@ -2296,7 +2308,7 @@ function vAgentes(D, id) {
         <span class="muted small" style="display:block;margin-top:6px">${a ? `${(a.acoes || []).length} ações · ${((a.extra || {}).entregas || []).length} materiais` : ""}</span></a>`; }).join("")}</div></section>`;
 }
 function ligarAgentes() {
-  document.querySelectorAll("#conteudo [data-copiar-txt]").forEach(b => { if (b.dataset.ok) return; b.dataset.ok = 1;
+  document.querySelectorAll("#conteudo .ag-ent [data-copiar-txt]").forEach(b => { if (b.dataset.ok) return; b.dataset.ok = 1;
     b.addEventListener("click", async () => { await navigator.clipboard.writeText(b.dataset.copiarTxt); const t = b.textContent; b.textContent = "Copiado ✓"; setTimeout(() => b.textContent = t, 1500); }); });
 }
 
@@ -2357,7 +2369,6 @@ function vGeral(D) {
     <a class="fundo" href="#/marketing"><b>Marketing</b><span class="muted small">O que postar e mandar em cada dia, datas dos próximos 3 meses e produtos a girar.</span></a>
     <a class="fundo" href="#/benchmark"><b>Benchmark dos Anúncios</b><span class="muted small">O que as outras marcas estão anunciando e o que gravar por causa disso.</span></a>
     <a class="fundo" href="#/clientes"><b>Clientes</b><span class="muted small">Quem compra, quem volta e quem está sumindo.</span></a>
-    <a class="fundo" href="#/agentes"><b>Agentes</b><span class="muted small">Os 12 agentes: anúncios, criativos, Google e IAs, oferta, relacionamento, aquisição, atendimento, parcerias, dados e TikTok Shop.</span></a>
     <a class="fundo" href="#/plano"><b>Causas e Plano de Ação</b><span class="muted small">O que está acontecendo e por quê, as apostas, o calendário e as ações de todas as abas.</span></a>
     <a class="fundo" href="#/saude"><b>Saúde da empresa</b><span class="muted small">Receita por mês e o que subiu ou caiu em cada canal.</span></a>
     <a class="fundo" href="#/vendas"><b>Vendas e metas</b><span class="muted small">Meta dia a dia, canais, produtos e linhas.</span></a>
@@ -2392,8 +2403,8 @@ function vAlavanca(D, slug) {
       ${barra(f, mt, fracCanal(D, c, M), COR_ALAV[c])}${ritmo(f, mt, fracCanal(D, c, M))}</div><div></div></div>` : ""}
     <div style="margin-top:18px;display:grid;grid-template-columns:minmax(0,1fr);gap:14px">${A.card.replace('class="td-c"', 'class="td-c so"')}</div></section>`;
   if (slug === "site") html += secQuemChamar(D, c) + secFunilCheckout(D) + secFunil(D) + secSite(D);
-  if (slug === "showroom") html += secNatal() + secQuemChamar(D, c) + secFisico(D, slug);
-  if (slug === "eventos") html += secEventosNovo(D);
+  if (slug === "showroom") html += secQuemChamar(D, c) + secFisico(D, slug);
+  if (slug === "eventos") html += secEventosNovo(D) + secAjuda(D, ["parcerias"], "Influenciadoras, marcas parceiras e imprensa");
   if (slug === "tiktok") html += `<div class="kicker" style="margin-top:28px">Plano de volta ao TikTok Shop</div>` + secAgente(D, "tiktok", false);
   html += `<section><div class="kicker">Mais fundo · ${esc(c)}</div><div class="fundo-g">
     <a class="fundo" href="#/vendas/${slug}"><b>Vendas de ${esc(c)}</b><span class="muted small">Meta dia a dia, produtos e linhas deste canal${slug === "site" ? ", ranking de anúncios" : ""}.</span></a>
@@ -2415,14 +2426,13 @@ function rota() {
   if (!a) html = vGeral(D);
   else if (NOME[a]) html = vAlavanca(D, a);
   else if (a === "board") html = migalha(["Board completo"]) + secBoard(D) + secAlavancas(D);
-  else if (a === "plano") html = migalha(["Causas e Plano de Ação"]) + secCausas(D) + secPlano(D) + secTodasAcoes(D) + secSemanas(D);
+  else if (a === "plano") html = migalha(["Causas e Plano de Ação"]) + secCausas(D) + secAjuda(D, ["dados"], "Andamento, rotinas e riscos") + secPlano(D) + secTodasAcoes(D) + secSemanas(D);
   else if (a === "saude") html = migalha(["Saúde da empresa"]) + secSaude(D);
   else if (a === "benchmark") html = migalha(["Benchmark dos Anúncios"]) + secBenchmark(D);
   else if (a === "estoque") html = migalha(["Estoque"]) + secEstoque(D);
-  else if (a === "marketing") html = migalha(["Marketing"]) + secAgenda(D) + secMarketing(D);
+  else if (a === "marketing") html = migalha(["Marketing"]) + secAgenda(D) + secMarketing(D) + secAjuda(D, ["criativos"], "Imagens, artes e cartazes para produzir");
   else if (a === "clientes" && b === "explorar") html = vFrame("crm/?embed=1", "Explorar a base de clientes");
-  else if (a === "clientes") html = migalha(["Clientes"]) + secClientes(D);
-  else if (a === "agentes") html = vAgentes(D, b);
+  else if (a === "clientes") html = migalha(["Clientes"]) + secClientes(D) + secAjuda(D, ["aquisicao"], "Trazer clientes novas");
   else if (a === "vendas") html = vFrame("vendas/?embed=1" + (NOME[b] ? "&canal=" + encodeURIComponent(NOME[b]) : ""), NOME[b] ? "Vendas de " + NOME[b] : "Vendas e metas");
   else html = vGeral(D);
   $("conteudo").innerHTML = html;
@@ -2437,9 +2447,9 @@ function rota() {
   if (fr && a === "clientes") fr.addEventListener("load", () => { try { const s = fr.contentDocument.createElement("style");
     s.textContent = '#s-plano, #teaser, a[href="#s-plano"], #abas { display: none !important; }'; fr.contentDocument.head.append(s); } catch { } });
   ligarListas();
-  if (a === "agentes" || a === "tiktok") ligarAgentes();
+  ligarAgentes();
   if (a === "eventos") ligarEventos(D);
-  if (a === "showroom") { ligarNatal(); ligarCanalMes(D, "Showroom/WhatsApp"); ligarMetaShowroom(D); ligarAbrirLista(); }
+  if (a === "showroom") { ligarCanalMes(D, "Showroom/WhatsApp"); ligarMetaShowroom(D); ligarAbrirLista(); }
   const ativo = document.querySelector("nav a.on"); if (ativo && ativo.scrollIntoView) ativo.scrollIntoView({ block: "nearest", inline: "center" });
   window.scrollTo(0, 0);
   if (a === "plano" && PL.aba) $("todas-acoes").scrollIntoView();
